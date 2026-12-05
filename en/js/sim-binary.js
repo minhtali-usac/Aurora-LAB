@@ -11,7 +11,11 @@
  *   Hằng số = 86 400 s · (1 km/s)³ / (2π · GM☉), GM☉ danh định theo IAU 2015 B3.
  * Khung quỹ đạo 3D (binary3d.js, three.js) chỉ tải khi vào chế độ này; không có WebGL thì vẽ phẳng trên canvas.
  * Trung thực về tỉ lệ: thời gian được tua nhanh; quỹ đạo theo tỉ lệ thật; bán kính sao theo tỉ lệ thật khi nguồn có,
- * nếu không là minh họa; bề rộng vạch trong ô phóng to được thu hẹp để dễ đọc vị trí (minh họa). */
+ * nếu không là minh họa; bề rộng vạch trong ô phóng to được thu hẹp để dễ đọc vị trí (minh họa).
+ * Sao đôi che khuất: khoảng cách hai tâm trên bầu trời d = r √(cos²u + sin²u cos²i) (theo bán trục lớn a). Khi d < r_A + r_B
+ * sao ở xa hơn bị che một phần; độ sáng bề mặt theo luật tối rìa bậc hai I(μ) = 1 − u(1 − μ) − v(1 − μ)², cộng theo
+ * từng vòng tròn đồng tâm. Đường cong ánh sáng tính ở 550 nm; bỏ qua méo dạng do thủy triều và ánh sáng phản xạ giữa
+ * hai sao. Người học khớp góc i của mô hình với các điểm đo để tìm i, rồi ghép với K để ra khối lượng thật. */
 (function () {
   'use strict';
   const AL = window.AL, D = AL.DATA, S = AL.SimStar, { fmt, clamp } = AL;
@@ -22,6 +26,10 @@
   const CYCLE = [24, 12, 6]; // giây thật cho một vòng quỹ đạo: chậm · vừa · nhanh
   const COL = ['#ffc861', '#6fd6ff']; // màu nhận diện sao A, B (không phải màu thật của sao); binary3d.js dùng cùng màu
   const MAXPTS = 160;
+  const LC_NM = 550; // bước sóng tính đường cong ánh sáng
+  const NB = 160; // số ô pha của đường cong ánh sáng đo được
+  const LD0 = [0.3, 0.2]; // hệ số tối rìa khi nguồn không cho (minh họa)
+  const FIT_TOL = 0.6; // độ: khớp được khi i của mô hình lệch dưới mức này
 
   const kepler = (M, e) => {
     let E = e < 0.8 ? M : Math.PI;
@@ -32,10 +40,25 @@
   const decOf = (x) => (String(x).split('.')[1] || '').length;
   const sgn = (v, d = 1) => (v >= 0 ? '+' : '−') + fmt(Math.abs(v), d);
   const rgbOf = (h) => AL.hexRGB(h);
+  // phần ánh sáng còn thấy của sao ở sau (bán kính R1) khi sao ở trước (R2) có tâm cách d trên bầu trời
+  const occ = (R1, R2, d, u, v) => {
+    if (d >= R1 + R2) return 1;
+    const N = 60;
+    let tot = 0, hid = 0;
+    for (let k = 0; k < N; k++) {
+      const r = ((k + 0.5) / N) * R1, m = 1 - Math.sqrt(1 - (r / R1) ** 2), w = (1 - u * m - v * m * m) * r;
+      let f;
+      if (d < 1e-9) f = r < R2 ? 1 : 0;
+      else { const c = (r * r + d * d - R2 * R2) / (2 * r * d); f = c <= -1 ? 1 : c >= 1 ? 0 : Math.acos(c) / Math.PI; }
+      tot += w; hid += w * f;
+    }
+    return 1 - hid / tot;
+  };
 
   Object.assign(S, {
     sysId: 'mizar', bt: 0, play: true, speed: 1, iDeg: null, meas: [], auto: false, autoNext: 0,
-    optB: { model: false, arrows: true }, wonB: false, binSeen: false, said: {},
+    fitI: null, fitOK: false, wonE: false, phot: null,
+    optB: { model: false, arrows: true, lc: true }, wonB: false, binSeen: false, said: {},
     b3: null, big3d: false, b3fail: false, b3load: null, on3d: false, flash: 0, drag: false, stT: 0, orb: null, box3: null, rvBox: null,
   });
   // màu chip mỗi hệ = màu thật của sao sáng hơn
@@ -89,12 +112,125 @@
     return ((B.K[0] + B.K[1]) * B.P * 86400 * Math.sqrt(1 - B.e * B.e)) / (TAU * Math.sin(B.i * RAD)) / RSUN_KM;
   };
   S.starRad = function () { const B = this.sys(), a = this.aRsun(); return B.R ? B.R.map((R) => Math.max(0.03, R / a)) : [0.05, 0.05]; };
-  S.massFrom = function (K1, K2) {
-    const B = this.sys(), f = MK * (1 - B.e * B.e) ** 1.5 * (K1 + K2) ** 2 * B.P, s3 = Math.sin(this.incl() * RAD) ** 3;
+  // iDeg = null: chưa biết góc nghiêng nên chỉ có M sin³i
+  S.massFrom = function (K1, K2, iDeg) {
+    const B = this.sys(), f = MK * (1 - B.e * B.e) ** 1.5 * (K1 + K2) ** 2 * B.P;
+    if (iDeg == null) return { ms: [f * K2, f * K1], m: null };
+    const s3 = Math.sin(iDeg * RAD) ** 3;
     return { ms: [f * K2, f * K1], m: [(f * K2) / s3, (f * K1) / s3] };
+  };
+  // góc nghiêng dùng để cân: i người học khớp được; hệ che khuất (eb) thì phải tự tìm i; hệ khác dùng i đo bằng phương pháp khác
+  S.iUse = function () {
+    if (this.fitOK) return this.fitI;
+    return this.sys().eb && this.iDeg == null ? null : this.incl();
   };
   // ánh sáng mỗi sao ở bước sóng nm (tương đối)
   S.lightAt = function (nm) { const B = this.sys(); return B.T.map((T, j) => (B.R ? B.R[j] ** 2 : 1) * planck(nm, T)); };
+
+  // ---------- Che khuất · đường cong ánh sáng ----------
+  S.ldOf = function () { return this.sys().ld || [LD0, LD0]; };
+  // tỉ phần ánh sáng của mỗi sao ở 550 nm (đã tính tối rìa), tổng bằng 1
+  S.lcLum = function () {
+    const B = this.sys();
+    if (B._lum) return B._lum;
+    const ld = this.ldOf(), L = B.T.map((T, j) => (B.R ? B.R[j] ** 2 : 1) * planck(LC_NM, T) * (1 - ld[j][0] / 3 - ld[j][1] / 6));
+    return (B._lum = L.map((x) => x / (L[0] + L[1])));
+  };
+  // ở thời điểm t, góc nghiêng iDeg: phần còn thấy của mỗi sao và độ sáng chung (1 = không che)
+  S.lcAt = function (t, iDeg) {
+    const B = this.sys(), e = B.e, i = iDeg * RAD;
+    const ph = (((t / B.P) % 1) + 1) % 1, E = kepler(TAU * ph, e);
+    const nu = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2));
+    const r = 1 - e * Math.cos(E), u = nu + B.w * RAD;
+    const d = r * Math.sqrt(Math.cos(u) ** 2 + (Math.sin(u) * Math.cos(i)) ** 2);
+    const rad = this.starRad(), ld = this.ldOf(), L = this.lcLum(), vis = [1, 1];
+    // sin u · sin i > 0: sao A ở xa hơn (Z dương), bị B che
+    if (Math.sin(u) * Math.sin(i) > 0) vis[0] = occ(rad[0], rad[1], d, ld[0][0], ld[0][1]);
+    else vis[1] = occ(rad[1], rad[0], d, ld[1][0], ld[1][1]);
+    return { vis, f: L[0] * vis[0] + L[1] * vis[1] };
+  };
+  // đường cong một chu kỳ (NB + 1 điểm), nhớ vài góc gần nhất
+  S.lcModel = function (iDeg) {
+    const key = this.sysId + '|' + iDeg;
+    this._lc = this._lc || [];
+    const hit = this._lc.find((c) => c.key === key);
+    if (hit) return hit.f;
+    const P = this.sys().P, f = [];
+    for (let k = 0; k <= NB; k++) f.push(this.lcAt((k / NB) * P, iDeg).f);
+    this._lc.unshift({ key, f }); this._lc.length = Math.min(this._lc.length, 4);
+    return f;
+  };
+  S.lcDepth = function () { return 1 - Math.min(...this.lcModel(this.incl())); };
+  // mặt quỹ đạo nhìn từ hai phía (i và 180° − i) cho cùng một đường cong
+  S.iEff = function () { const i = this.incl(); return i <= 90 ? i : 180 - i; };
+  S.visNow = function () {
+    const key = this.sysId + '|' + this.incl() + '|' + this.bt;
+    if (this._vis && this._vis.key === key) return this._vis.v;
+    const v = this.lcAt(this.bt, this.incl());
+    this._vis = { key, v };
+    return v;
+  };
+  // “đo” độ sáng liên tục khi thời gian trôi: mỗi ô pha ghi một điểm
+  S.observe = function () {
+    const key = this.sysId + '|' + this.incl();
+    if (!this.phot || this.phot.key !== key) this.phot = { key, pts: new Array(NB).fill(null), n: 0 };
+    const B = this.sys(), ph = (((this.bt / B.P) % 1) + 1) % 1, k = Math.min(NB - 1, Math.floor(ph * NB));
+    if (this.phot.pts[k]) return;
+    this.phot.pts[k] = { t: this.bt, f: this.visNow().f }; this.phot.n++;
+  };
+  S.coverage = function () { return this.phot ? this.phot.n / NB : 0; };
+  // độ lệch căn quân phương giữa mô hình (i thử) và các điểm đo
+  S.fitRes = function () {
+    if (this.fitI == null || !this.phot || !this.phot.n) return null;
+    let s = 0, n = 0, omin = 1;
+    for (const p of this.phot.pts) if (p) { s += (p.f - this.lcAt(p.t, this.fitI).f) ** 2; n++; omin = Math.min(omin, p.f); }
+    return { rms: Math.sqrt(s / n), omin, mmin: Math.min(...this.lcModel(this.fitI)) };
+  };
+  // hệ che khuất: góc nghiêng thật được giấu cho tới khi người học tự khớp ra
+  S.hideI = function () { return !!this.sys().eb && this.iDeg == null && !this.fitOK; };
+  S.setFit = function (v) {
+    this.fitI = v;
+    if (this.fitSlider) this.fitSlider.setValue(`${fmt(v, 1)}°`);
+    this.checkFit();
+  };
+  S.checkFit = function () {
+    const ok = this.fitI != null && this.lcDepth() > 0.003 && this.coverage() >= 0.95 && Math.abs(this.fitI - this.iEff()) <= FIT_TOL;
+    if (this.lcDepth() > 0.003 && this.coverage() >= 0.95 && !this.said.lc) {
+      this.said.lc = true;
+      AL.app.say('A full orbit! The brightness dipped twice, exactly when the two lines in the zoom box merged: the stars are then lined up with Earth and the front star covers the back one. Now drag “Model i” until the dashed line matches the measured points.', 'think');
+    }
+    if (ok !== this.fitOK) {
+      this.fitOK = ok;
+      this.paintRes(); AL.app.renderChallenge();
+      if (ok) {
+        const A = this.analyze();
+        if (!this.said.fit && !(A && A.m)) { this.said.fit = true; AL.app.say(`Matched: i ≈ ${fmt(this.fitI, 1)}°. Now take spectra to measure both stars’ K; combined with this i, they give the true masses.`); }
+        this.checkWin();
+      }
+    }
+    this.paintFit();
+  };
+  S.paintFit = function () {
+    const el = this.fitEl; if (!el || !el.isConnected) return;
+    const depth = this.lcDepth(), cov = this.coverage(), R = this.fitRes();
+    let html, cls = 'note';
+    if (depth <= 0.003) html = `Seen from Earth, the two stars of ${this.sys().name} do not eclipse each other at this inclination, so the brightness stays constant and this method cannot measure i. Choose β Aurigae, or drag i in step 4 close to 90°.`;
+    else if (cov < 0.95) html = `Measuring brightness: ${fmt(cov * 100, 0)}% of an orbit so far. Let time run for a full orbit.`;
+    else if (this.fitI == null) html = 'A full orbit measured. Drag the slider until the dashed line (model) matches the measured brightness points.';
+    else if (this.fitOK) { html = `✓ Matched! Inclination i ≈ <b>${fmt(this.fitI, 1)}°</b>. The model is now only ${fmt(R.rms * 100, 2)}% of the brightness away from the measurements.`; cls = 'bin-ok'; }
+    else {
+      const deeper = R.mmin < R.omin;
+      html = `Model vs measurements: off by ${fmt(R.rms * 100, 2)}% of the brightness. The model dips ${deeper ? 'deeper' : 'shallower'} than the data, so try ${deeper ? 'decreasing' : 'increasing'} i.`;
+    }
+    el.className = cls; el.innerHTML = html;
+    // bước 4 (đổi góc nghiêng giả định) chỉ mở với hệ che khuất sau khi đã tự tìm được i
+    const hide = this.hideI();
+    if (this.iWrap) this.iWrap.style.display = hide ? 'none' : '';
+    if (this.iLock) this.iLock.style.display = hide ? '' : 'none';
+    // bảng thông số công bố (chế độ đầy đủ) mở hàng góc nghiêng ngay khi khớp xong
+    const tbl = this.tblEl;
+    if (tbl && tbl.isConnected && tbl._hide !== hide) { const t = this.binTable(); tbl.replaceWith(t); this.tblEl = t; }
+  };
 
   // ---------- Bố cục ----------
   S.layoutBin = function () {
@@ -103,9 +239,23 @@
       // đồ thị vận tốc thay màn hình phổ, ô phóng to giữ nguyên; khung quỹ đạo chiếm phần bên trái, dưới ô câu hỏi
       const q = document.querySelector('.stage-q'), qb = q && q.offsetHeight ? q.offsetTop + q.offsetHeight + 10 : 78;
       this.box3 = { x: 10, y: qb, w: Math.max(140, this.scr.x0 - 34), h: Math.max(140, h - qb - 12) };
+      // cột phải: ô phóng to thấp lại để đồ thị vận tốc (và đường cong ánh sáng) có thêm chỗ
+      const zb = this.zoom.y1, zH = clamp((zb - this.scr.y0) * 0.24, 72, 100);
+      this.scr = { ...this.scr, y1: zb - zH - 10 };
+      this.zoom = { ...this.zoom, y0: zb - zH };
+      // màn hình thấp: không đủ chỗ cho hai đồ thị chồng nhau thì đặt đường cong ánh sáng dưới khung 3D
+      this.lcBox = null;
+      if (this.optB.lc && this.scr.y1 - this.scr.y0 < 230) {
+        const lh = clamp(h * 0.26, 84, 130), b = this.box3;
+        this.lcBox = { x0: b.x, x1: b.x + b.w, y0: b.y + b.h - lh, y1: b.y + b.h };
+        b.h = Math.max(90, b.h - lh - 8);
+      }
     } else {
+      this.lcBox = null;
       const y0 = this.scr.y0;
-      this.scr = { x0: w * 0.03, x1: w * 0.97, y0, y1: y0 + clamp(h * 0.27, 130, 230) };
+      // có thêm đường cong ánh sáng thì đồ thị cao hơn
+      const lc = this.optB.lc;
+      this.scr = { x0: w * 0.03, x1: w * 0.97, y0, y1: y0 + clamp(h * (lc ? 0.34 : 0.27), lc ? 190 : 130, lc ? 300 : 230) };
       const zy = this.scr.y1 + 10;
       this.zoom = { x0: w * 0.03, x1: w * 0.97, y0: zy, y1: zy + clamp(h * 0.15, 70, 104) };
       const by = this.zoom.y1 + 10;
@@ -122,10 +272,11 @@
     const B = this.sys();
     if (this.play && !this.drag) this.bt += (dt * B.P) / CYCLE[this.speed];
     this.orb = this.orbitAt(this.bt);
+    this.observe();
     if (this.auto && this.play && this.bt >= this.autoNext) this.capture(true);
     this.flash = Math.max(0, this.flash - dt * 2.2);
     this.t = t;
-    if ((this.stT -= dt) <= 0) { this.stT = 0.2; this.statusBin(); }
+    if ((this.stT -= dt) <= 0) { this.stT = 0.2; this.statusBin(); this.checkFit(); }
   };
 
   // ---------- Phổ chồng của hai sao ----------
@@ -136,7 +287,7 @@
     return (B._n = m);
   };
   S.binFlux = function (minFw = 0) {
-    const B = this.sys(), o = this.orb || this.orbitAt(this.bt);
+    const B = this.sys(), o = this.orb || this.orbitAt(this.bt), vis = this.visNow().vis;
     const comps = [0, 1].map((j) => {
       const act = [];
       for (const l of D.starLines) {
@@ -144,7 +295,8 @@
         const d = at(l.k, B.ci[j]); if (d <= 0.004) continue;
         act.push({ l, d, x: l.nm * (1 + o.v[j] / C_KMS), fw: Math.max(fwOf(l, B.ci[j]), minFw) });
       }
-      return { act, T: B.T[j], wt: B.R ? B.R[j] ** 2 : 1 };
+      // sao đang bị che chỉ góp phần ánh sáng còn thấy, nên vạch của nó nhạt đi trong lúc che khuất
+      return { act, T: B.T[j], wt: (B.R ? B.R[j] ** 2 : 1) * vis[j] };
     });
     const tell = this.earthA > 0.004 ? D.starLines.filter((l) => l.tell).map((l) => ({ l, d: l.k * this.earthA, x: l.nm, fw: Math.max(0.35, minFw) })) : [];
     const n = this.binNorm(B);
@@ -195,7 +347,27 @@
     if (!this.orb) this.orb = this.orbitAt(this.bt);
     if (!(this.b3 && this.on3d)) this.drawOrbit2D(c);
     this.drawRV(c);
+    if (this.lcBox) this.drawLCBox(c);
     this.drawZoomBin(c);
+  };
+  // đường cong ánh sáng trong khung riêng (màn hình thấp), cùng thang thời gian hai chu kỳ với đồ thị vận tốc
+  S.drawLCBox = function (c) {
+    const z = this.lcBox, B = this.sys(), span = 2 * B.P, pad = 14;
+    c.fillStyle = '#05070c'; c.beginPath(); c.roundRect(z.x0, z.y0, z.x1 - z.x0, z.y1 - z.y0, 10); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 1; c.stroke();
+    const x0 = z.x0 + 44, x1 = z.x1 - pad, y0 = z.y0 + 26, y1 = z.y1 - 20;
+    const X = (t) => x0 + ((((t % span) + span) % span) / span) * (x1 - x0);
+    this.lcPlot = { x0, x1, y0, y1, span };
+    const xs = niceStep(span, Math.max(3, Math.round((x1 - x0) / 60)));
+    c.font = `500 9px ${MONO}`; c.textAlign = 'center'; c.textBaseline = 'top';
+    for (let t = 0; t <= span + 1e-9; t += xs) {
+      const x = x0 + (t / span) * (x1 - x0);
+      c.fillStyle = 'rgba(255,255,255,.05)'; c.fillRect(x - 0.5, y0, 1, y1 - y0);
+      c.fillStyle = 'rgba(190,200,215,.6)'; c.fillText(fmt(t, xs < 1 ? 1 : 0), x, y1 + 4);
+    }
+    const xc = X(this.bt);
+    c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(xc - 0.5, y0, 1, y1 - y0);
+    this.drawLC(c, { x0, x1, y0, y1, span, X, labelY: z.y0 + 6 });
   };
 
   // Khung quỹ đạo phẳng (khi chưa tải được 3D): nhìn chếch từ trên xuống, Trái Đất ở bên phải
@@ -252,10 +424,13 @@
 
     const span = 2 * B.P, Kt = Math.max(B.K[0], B.K[1]) * (1 + B.e) * 1.12;
     const vlo = Math.min(B.g - Kt, 0), vhi = Math.max(B.g + Kt, 0);
-    const px0 = s.x0 + 44, px1 = s.x1 - pad, py0 = s.y0 + hdr + 18, py1 = s.y1 - 26;
+    // đường cong ánh sáng (nếu bật) nằm ngay dưới, chung trục thời gian (trừ khi đã đặt riêng dưới khung 3D)
+    const lc = this.optB.lc && !this.lcBox, top = s.y0 + hdr + 18, bot = s.y1 - 26;
+    const lcH = lc ? Math.max(40, (bot - top) * 0.4) : 0, gap = lc ? 24 : 0;
+    const px0 = s.x0 + 44, px1 = s.x1 - pad, py0 = top, py1 = bot - lcH - gap, ly0 = bot - lcH, ly1 = bot;
     const X = (t) => px0 + ((((t % span) + span) % span) / span) * (px1 - px0);
     const Y = (v) => py1 - ((v - vlo) / (vhi - vlo)) * (py1 - py0);
-    this.rvBox = { x0: px0, x1: px1, y0: py0, y1: py1, span };
+    this.rvBox = { x0: px0, x1: px1, y0: py0, y1: bot, span };
     // chú thích ký hiệu
     c.font = `500 9.5px ${BODY}`; c.textBaseline = 'middle'; c.textAlign = 'left';
     {
@@ -282,13 +457,15 @@
     for (let t = 0; t <= span + 1e-9; t += xs) {
       const x = px0 + (t / span) * (px1 - px0);
       c.fillStyle = 'rgba(255,255,255,.05)'; c.fillRect(x - 0.5, py0, 1, py1 - py0);
-      c.fillStyle = 'rgba(190,200,215,.6)'; c.fillText(fmt(t, xs < 1 ? 1 : 0), x, py1 + 5);
+      if (lc) c.fillRect(x - 0.5, ly0, 1, ly1 - ly0);
+      c.fillStyle = 'rgba(190,200,215,.6)'; c.fillText(fmt(t, xs < 1 ? 1 : 0), x, bot + 5);
     }
     c.textAlign = 'right'; c.fillStyle = 'rgba(170,180,195,.65)'; c.font = `500 9px ${BODY}`;
-    c.fillText('days', px1, py1 + 15);
+    c.fillText('days', px1, bot + 15);
     // một chu kỳ P
     const xP = px0 + 0.5 * (px1 - px0);
-    c.setLineDash([2, 4]); c.strokeStyle = 'rgba(255,214,150,.35)'; c.beginPath(); c.moveTo(xP, py0); c.lineTo(xP, py1); c.stroke(); c.setLineDash([]);
+    c.setLineDash([2, 4]); c.strokeStyle = 'rgba(255,214,150,.35)'; c.beginPath(); c.moveTo(xP, py0); c.lineTo(xP, bot); c.stroke(); c.setLineDash([]);
+    if (lc) this.drawLC(c, { x0: px0, x1: px1, y0: ly0, y1: ly1, span, X, labelY: py1 + 8 });
     c.font = `600 9.5px ${MONO}`; c.fillStyle = 'rgba(255,214,150,.75)'; c.textAlign = 'left'; c.textBaseline = 'top';
     c.fillText(`P = ${fmt(B.P, B.P < 10 ? 2 : 1)} days`, xP + 4, py0 + 2);
     // vận tốc khối tâm γ
@@ -298,7 +475,7 @@
       c.font = `600 9.5px ${MONO}`; c.fillStyle = 'rgba(255,255,255,.7)'; c.textAlign = 'left'; c.textBaseline = 'bottom';
       c.fillText(`γ = ${sgn(B.g)}`, px0 + 4, y - 2);
     }
-    c.save(); c.beginPath(); c.rect(px0 - 6, py0 - 6, px1 - px0 + 12, py1 - py0 + 12); c.clip();
+    c.save(); c.beginPath(); c.rect(px0 - 6, py0 - 6, px1 - px0 + 12, bot - py0 + 12); c.clip();
     // đường cong lý thuyết
     if (this.optB.model) {
       const pts = this.modelCurve();
@@ -323,6 +500,7 @@
     // thời điểm hiện tại
     const xc = X(this.bt);
     c.fillStyle = 'rgba(255,255,255,.28)'; c.fillRect(xc - 0.5, py0, 1, py1 - py0);
+    if (lc) c.fillRect(xc - 0.5, py1, 1, bot - py1);
     [0, 1].forEach((j) => {
       const y = Y(o.v[j]);
       c.strokeStyle = COL[j]; c.lineWidth = 1.6; c.beginPath(); c.arc(xc, y, 6, 0, TAU); c.stroke();
@@ -338,6 +516,49 @@
       c.fillText('drag on the graph to scrub through time', cx, cy + 10, px1 - px0 - 12);
     }
     c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 1; c.beginPath(); c.roundRect(s.x0 + 0.5, s.y0 + 0.5, W - 1, H - 1, 11); c.stroke();
+  };
+  // Đường cong ánh sáng: điểm = độ sáng đo được (ghi liên tục khi thời gian trôi), nét đứt = mô hình ở góc i người học chọn
+  S.drawLC = function (c, b) {
+    const B = this.sys(), depth = this.lcDepth(), w = b.x1 - b.x0;
+    const fit = this.fitI != null ? this.lcModel(this.fitI) : null;
+    // thang cố định theo hệ đang xem để đồ thị không nhảy khi kéo i; hệ không che khuất thì thang ±2%
+    const dd = Math.max(0.02, depth), lo = Math.min(1 - dd * 1.2, fit ? Math.min(...fit) - dd * 0.05 : 1), hi = 1 + dd * 0.18;
+    const Y = (f) => b.y1 - ((f - lo) / (hi - lo)) * (b.y1 - b.y0);
+    // nhãn ở khe giữa hai đồ thị
+    c.font = `700 9.5px ${DISP}`; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(190,200,215,.8)';
+    c.fillText(w > 300 ? 'LIGHT CURVE' : 'BRIGHTNESS', b.x0 - 30, b.labelY + 6);
+    if (fit) {
+      c.font = `600 9.5px ${MONO}`; c.textAlign = 'right'; c.fillStyle = this.fitOK ? '#7dff72' : 'rgba(255,214,150,.85)';
+      c.fillText(`model i = ${fmt(this.fitI, 1)}°`, b.x1, b.labelY + 6);
+    }
+    // lưới: 100% và vài mức dưới
+    c.font = `500 9px ${MONO}`; c.textAlign = 'right'; c.textBaseline = 'middle';
+    const st = niceStep((hi - lo) * 100, 2) / 100;
+    for (let f = Math.ceil(lo / st) * st; f <= hi + 1e-9; f += st) {
+      const y = Math.round(Y(f)) + 0.5;
+      c.fillStyle = Math.abs(f - 1) < 1e-9 ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.06)'; c.fillRect(b.x0, y - 0.5, w, 1);
+      c.fillStyle = 'rgba(190,200,215,.6)'; c.fillText(fmt(f * 100, st < 0.01 ? 1 : 0) + '%', b.x0 - 6, y);
+    }
+    c.save(); c.beginPath(); c.rect(b.x0 - 4, b.y0 - 4, w + 8, b.y1 - b.y0 + 8); c.clip();
+    // mô hình của người học, vẽ trên hai chu kỳ
+    if (fit) {
+      c.strokeStyle = this.fitOK ? 'rgba(125,255,114,.85)' : 'rgba(255,214,150,.8)'; c.lineWidth = 1.4; c.setLineDash([5, 4]); c.beginPath();
+      for (let k = 0; k <= 2 * NB; k++) { const x = b.x0 + (k / (2 * NB)) * w, y = Y(fit[k % NB]); k ? c.lineTo(x, y) : c.moveTo(x, y); }
+      c.stroke(); c.setLineDash([]);
+    }
+    // điểm đo (mỗi điểm hiện ở cả hai chu kỳ)
+    c.fillStyle = 'rgba(230,236,245,.85)';
+    if (this.phot) for (const p of this.phot.pts) {
+      if (!p) continue;
+      const ph = (((p.t / B.P) % 1) + 1) % 1, y = Y(p.f);
+      for (const x of [b.x0 + (ph / 2) * w, b.x0 + ((ph + 1) / 2) * w]) c.fillRect(x - 1.2, y - 1.2, 2.4, 2.4);
+    }
+    // độ sáng lúc này
+    const f = this.visNow().f;
+    c.strokeStyle = '#ffffff'; c.lineWidth = 1.5; c.beginPath(); c.arc(b.X(this.bt), Y(f), 4.5, 0, TAU); c.stroke();
+    c.restore();
+    c.font = `500 9px ${BODY}`; c.textAlign = 'left'; c.textBaseline = 'bottom'; c.fillStyle = 'rgba(170,180,195,.65)';
+    if (depth <= 0.003 && w > 260) c.fillText('the stars do not eclipse: brightness stays constant', b.x0 + 6, b.y1 - 3);
   };
   // ký hiệu: 0 = sao A (tròn) · 1 = sao B (thoi) · 2 = vạch chập (tròn rỗng)
   S.mark = function (c, x, y, kind, r) {
@@ -369,7 +590,8 @@
     // dải phổ: ánh sáng hai sao cộng lại, mỗi sao một bộ vạch ở vận tốc của nó (bề rộng vạch thu hẹp: minh họa)
     // độ đậm được nâng để vạch đang đo đạt cỡ 0,85 (minh họa); tỉ lệ ánh sáng giữa hai sao giữ nguyên, nên vạch vẫn nhạt
     // đi khi tách đôi và đậm lại khi chập
-    const fw = (cfg.fwv / C_KMS) * l0, Lt = this.lightAt(l0), wt = Lt.map((x) => x / (Lt[0] + Lt[1]));
+    const vis = this.visNow().vis, Lt = this.lightAt(l0).map((x, j) => x * vis[j]);
+    const fw = (cfg.fwv / C_KMS) * l0, wt = Lt.map((x) => x / (Lt[0] + Lt[1]));
     const boost = 0.85 / Math.max(0.05, at(Ln.k, B.ci[0]), at(Ln.k, B.ci[1]));
     const comp = [0, 1].map((j) => D.starLines.filter((q) => !q.tell && !q.w && Math.abs(q.nm - l0) < (a1 - a0)).map((q) => ({ x: q.nm * (1 + o.v[j] / C_KMS), d: Math.min(1, at(q.k, B.ci[j]) * boost) })));
     const flux = (nm) => {
@@ -441,13 +663,21 @@
     const ext = (j) => pts.reduce(([lo, hi], m) => [Math.min(lo, m.v[j]), Math.max(hi, m.v[j])], [Infinity, -Infinity]);
     const [a0, a1] = ext(0), [b0, b1] = ext(1), K = [(a1 - a0) / 2, (b1 - b0) / 2];
     if (!(K[0] > 0.05 && K[1] > 0.05)) return { n: pts.length, K, weak: true };
-    const B = this.sys(), M = this.massFrom(K[0], K[1]);
-    const err = Math.max(Math.abs(M.m[0] / B.M[0] - 1), Math.abs(M.m[1] / B.M[1] - 1));
+    const B = this.sys(), M = this.massFrom(K[0], K[1], this.iUse());
+    const err = M.m ? Math.max(Math.abs(M.m[0] / B.M[0] - 1), Math.abs(M.m[1] / B.M[1] - 1)) : null;
     return { n: pts.length, K, ...M, err };
   };
+  // hệ sao đôi che khuất dùng cho thử thách thứ hai
+  const EB_ID = () => D.BIN_ORDER.find((id) => D.binaries[id].eb);
   S.checkWin = function () {
     const A = this.analyze(), B = this.sys();
-    if (this.wonB || !A || A.weak || A.n < 4 || A.err >= 0.05) return;
+    if (!A || A.weak || A.n < 4 || A.err == null || A.err >= 0.05) return;
+    if (B.eb && this.iDeg == null && this.fitOK && !this.wonE) {
+      this.wonE = this.wonB = true;
+      AL.app.win(`True masses weighed! ${B.name}: inclination i ≈ ${fmt(this.fitI, 1)}° from the light curve, star A about ${fmt(A.m[0], 2)} M☉ and star B about ${fmt(A.m[1], 2)} M☉, within 5% of the published result.`);
+      return;
+    }
+    if (this.wonB) return;
     this.wonB = true;
     AL.app.win(`Weighed! ${B.name}: star A is about ${fmt(A.m[0], 2)} M☉ and star B about ${fmt(A.m[1], 2)} M☉, within 5% of the published result.`);
   };
@@ -470,6 +700,7 @@
   S.setSys = function (id) {
     if (id === this.sysId) return;
     this.sysId = id; this.meas = []; this.iDeg = null; this.bt = 0; this.autoNext = 0; this.flash = 0;
+    this.fitI = null; this.fitOK = false; this.phot = null;
     AL.store.set({ line: null });
     this.orb = this.orbitAt(this.bt);
     AL.app.refreshPanel(); AL.app.renderChallenge(); this.status(); AL.app.accent();
@@ -492,18 +723,21 @@
     if (this.incl() === was) return;
     if (this.meas.length) { this.meas = []; if (!this.said.incl) { this.said.incl = true; AL.app.say('Changing the inclination changes the measured radial velocities, so the old measurements have been cleared. See whether the lines still split when i is near 0°!', 'think'); } }
     this.orb = this.orbitAt(this.bt);
+    // góc nhìn đổi thì đường cong ánh sáng đổi: đo lại từ đầu
+    this.phot = null; this.observe(); this.fitOK = false;
     if (this.iSlider) sync ? this.iSlider.sync(this.incl(), this.iText()) : this.iSlider.setValue(this.iText());
-    this.paintRes(); AL.app.renderChallenge(); this.updateExplain();
+    this.paintRes(); AL.app.renderChallenge(); this.updateExplain(); this.paintFit();
   };
-  S.scrub = function (x) {
-    const r = this.rvBox; if (!r) return;
+  S.scrub = function (x, box) {
+    const r = box || this.rvBox; if (!r) return;
     const f = clamp((x - r.x0) / (r.x1 - r.x0), 0, 0.9999), base = Math.floor(this.bt / r.span) * r.span;
-    this.bt = base + f * r.span; this.orb = this.orbitAt(this.bt); this.statusBin();
+    this.bt = base + f * r.span; this.orb = this.orbitAt(this.bt); this.observe(); this.statusBin();
   };
   S.pointerBin = function (type, x, y) {
-    const r = this.rvBox, inPlot = r && x >= r.x0 - 6 && x <= r.x1 + 6 && y >= r.y0 - 12 && y <= r.y1 + 12;
-    if (type === 'down' && inPlot) { this.drag = true; this.setPlay(false); this.scrub(x); return true; }
-    if (type === 'move') { if (this.drag) this.scrub(x); AL.app.cursor(inPlot || this.drag ? 'ew-resize' : 'default'); }
+    const inBox = (r) => r && x >= r.x0 - 6 && x <= r.x1 + 6 && y >= r.y0 - 12 && y <= r.y1 + 12;
+    const lcp = this.lcBox ? this.lcPlot : null, hit = inBox(this.rvBox) ? this.rvBox : inBox(lcp) ? lcp : null;
+    if (type === 'down' && hit) { this.drag = hit; this.setPlay(false); this.scrub(x, hit); return true; }
+    if (type === 'move') { if (this.drag) this.scrub(x, this.drag); AL.app.cursor(hit || this.drag ? 'ew-resize' : 'default'); }
     if (type === 'up' || type === 'leave') this.drag = false;
   };
 
@@ -529,11 +763,11 @@
   S.state3d = function () {
     const B = this.sys(), o = this.orb || this.orbitAt(this.bt), inc = this.incl();
     return {
-      key: this.sysId + '|' + inc, sys: this.sysId, i0: B.i, pos: o.pos, vel: o.vel,
+      key: this.sysId + '|' + inc + '|' + this.hideI(), sys: this.sysId, i0: B.i, pos: o.pos, vel: o.vel,
       vref: (Math.max(B.K[0], B.K[1]) / Math.sin(B.i * RAD)) * (1 + B.e),
       path: () => this.orbitPath(), rad: this.starRad(), col: B.T.map((T) => hex(bbRGB(T))), tag: COL,
       i: inc, arrows: this.optB.arrows, names: this.opt.names,
-      txt: { i: `i = ${fmt(inc, 1)}°`, note: this.scaleNote() },
+      txt: { i: this.hideI() ? 'i = ?' : `i = ${fmt(inc, 1)}°`, note: this.scaleNote() },
     };
   };
 
@@ -550,12 +784,27 @@
     return `<p>Many “stars” are really two stars orbiting a common ${T('barycentre', 'barycenter')}. When star A approaches us, star B recedes, and vice versa, so each dark line splits in two and merges again on a regular cycle: this is a ${T('spectroscopic binary', 'sb2')}.</p>` +
       `<p><b>${B.name}</b> (${B.vi}). ${B.blurb}</p>` +
       `<p>Measuring the velocity many times gives two ${T('velocity curves', 'rvcurve')} in antiphase. The heavier star sits closer to the barycentre and so moves more slowly: the ${T('velocity semi-amplitude', 'semiamp')} K is inversely proportional to mass, M<sub>A</sub> / M<sub>B</sub> = K<sub>B</sub> / K<sub>A</sub>. Add the period P and Kepler’s law gives M sin³i. A spectrum measures only the velocity along our line of sight, so the orbit’s ${T('inclination', 'inclination')} i must be known before each star can be weighed.</p>` +
-      `<p class="src">Sources: ${B.src} The orbit is computed with Kepler’s laws from these parameters. ${B.tnote ? B.tnote + ' ' : ''}Line strengths and widths are illustrative.</p>`;
+      `<p>If the orbit is seen almost edge-on, the two stars take turns covering each other on every orbit: this is an ${T('eclipsing binary', 'eclipsing')}. ${T('The light curve', 'lightcurve')} dips exactly when the two lines merge, when the stars line up with Earth. The closer i is to 90°, the more the stars cover each other and the deeper the dip, so fitting a model to the measurements gives i. The bottom of each dip is rounded rather than flat because of ${T('limb darkening', 'limbdark')}.</p>` +
+      `<p class="src">Sources: ${B.src} The orbit is computed with Kepler’s laws from these parameters. ${B.tnote ? B.tnote + ' ' : ''}Line strengths and widths are illustrative. The light curve is computed at 550 nm, ignoring tidal distortion and light reflected between the stars${B.ld ? '' : '; limb-darkening coefficients are illustrative'}.</p>`;
   };
   S.paintRes = function () {
     const el = this.resEl; if (!el || !el.isConnected) return;
     const B = this.sys(), A = this.analyze(), nBl = this.meas.filter((m) => m.blend).length, inc = this.incl();
-    const src = `<p class="note">P = ${fmt(B.P, 2)} days and e = ${fmt(B.e, B.e < 0.01 ? 4 : 2)} come from the published source; ${this.iDeg == null ? `i = ${fmt(inc, 1)}° was measured by another method` : `i = ${fmt(inc, 1)}° is an assumed angle`}.</p>`;
+    const iTxt = this.fitOK ? `i = ${fmt(this.fitI, 1)}° found by you from the light curve`
+      : B.eb && this.iDeg == null ? 'i is unknown and must be found in step 3 from the light curve'
+        : this.iDeg == null ? `i = ${fmt(inc, 1)}° measured by another method` : `i = ${fmt(inc, 1)}° is an assumed angle`;
+    const src = `<p class="note">P = ${fmt(B.P, 2)} days and e = ${fmt(B.e, B.e < 0.01 ? 4 : 2)} come from the published source; ${iTxt}.</p>`;
+    if (A && !A.weak && !A.m) {
+      el.innerHTML =
+        `<dl class="kv">` +
+        `<dt>Measurements</dt><dd>${A.n}${nBl ? ` <span class="muted">· plus ${nBl} with blended lines</span>` : ''}</dd>` +
+        `<dt>Semi-amplitude K</dt><dd>K<sub>A</sub> ≈ <b>${fmt(A.K[0], 1)}</b> · K<sub>B</sub> ≈ <b>${fmt(A.K[1], 1)}</b> km/s</dd>` +
+        `<dt>Mass ratio</dt><dd>M<sub>B</sub> / M<sub>A</sub> = K<sub>A</sub> / K<sub>B</sub> ≈ <b>${fmt(A.K[0] / A.K[1], 2)}</b></dd>` +
+        `<dt>M sin³i</dt><dd>A ≈ ${fmt(A.ms[0], 2)} · B ≈ ${fmt(A.ms[1], 2)} M☉</dd>` +
+        `</dl>` +
+        '<p class="note">The spectrum alone gives M sin³i. The true masses need the inclination i: find it in step 3 by fitting the light curve.</p>' + src;
+      return;
+    }
     if (!A || A.weak) {
       el.innerHTML = (A && A.weak
         ? '<p class="note">The two stars’ lines are not split enough to measure the velocity semi-amplitude. At this inclination the spectrum barely shows that this is a binary.</p>'
@@ -585,25 +834,34 @@
       ['Argument of periastron ω of star A', `${f(B.w)}°`],
       ['Semi-amplitude K<sub>A</sub> · K<sub>B</sub>', `${f(B.K[0])} · ${f(B.K[1])} km/s`],
       ['Barycentre velocity γ', `${sgn(B.g, decOf(B.g))} km/s`],
-      ['Inclination i', `${f(B.i)}°`],
+      ['Inclination i', this.hideI() ? 'hidden until you find it yourself in step 3' : `${f(B.i)}°`],
       ['Masses M<sub>A</sub> · M<sub>B</sub>', `${f(B.M[0])} · ${f(B.M[1])} M☉`],
       ['Radii R<sub>A</sub> · R<sub>B</sub>', B.R ? `${f(B.R[0])} · ${f(B.R[1])} R☉` : 'not given by the source'],
       ['Temperatures T<sub>A</sub> · T<sub>B</sub>', `${kfmt(B.T[0])} · ${kfmt(B.T[1])} K${B.tnote ? ' (typical)' : ''}`],
-    ].map(([k, v]) => ({ cells: [k, v] }));
-    return AL.ui.table(['Parameter', 'Value'], rows);
+      B.ld ? ['Limb darkening (u, v) of A · B', `${f(B.ld[0][0])}, ${f(B.ld[0][1])} · ${f(B.ld[1][0])}, ${f(B.ld[1][1])}`] : null,
+    ].filter(Boolean).map(([k, v]) => ({ cells: [k, v] }));
+    const tbl = AL.ui.table(['Parameter', 'Value'], rows);
+    tbl._hide = this.hideI();
+    return tbl;
   };
   S.panelBin = function () {
     const ui = AL.ui, h = AL.h, B = this.sys(), full = AL.store.state.mode === 'full';
-    const grid = ui.elGrid(D.BIN_ORDER, this.sysId, (id) => this.setSys(id), { sub: (id) => `P = ${fmt(D.binaries[id].P, 1)} days` });
-    grid.classList.add('el-grid-3');
+    const grid = ui.elGrid(D.BIN_ORDER, this.sysId, (id) => this.setSys(id), { sub: (id) => `P = ${fmt(D.binaries[id].P, 1)} days${D.binaries[id].eb ? ' · eclipsing' : ''}` });
+    grid.classList.add('el-grid-2');
     const playBtn = h('button', { type: 'button', class: 'btn-ghost btn-play', 'aria-pressed': String(!this.play), onclick: () => this.setPlay(!this.play) }, this.play ? '⏸ Pause' : '▶ Resume');
     this.playBtn = playBtn;
     const speed = ui.seg([[0, 'Slow'], [1, 'Medium'], [2, 'Fast']], this.speed, (v) => { this.speed = v; AL.app.refreshPanel(); });
     speed.setAttribute('aria-label', 'Time speed');
     this.iSlider = ui.slider({ value: this.incl(), min: 5, max: 175, step: 0.5, label: 'Inclination i', valueText: this.iText(), ends: ['5°', '175°'], onInput: (v) => this.setIncl(v) });
+    this.iWrap = h('div', null, this.iSlider,
+      ui.note('A spectrum only “sees” the velocity along our line of sight, equal to the true velocity times sin i. At 90° we see the orbit edge-on, so the lines split the most; near 0° or 180° we look straight down on it and the lines barely split. Changing the angle clears the old measurements.'));
+    this.iLock = ui.note(`For ${B.name}, the inclination is what you need to find yourself in step 3. Once it is matched, this slider unlocks so you can try other viewing angles.`);
+    this.fitSlider = ui.slider({ value: this.fitI == null ? 60 : this.fitI, min: 45, max: 90, step: 0.1, label: 'Model i', valueText: this.fitI == null ? 'drag to try' : `${fmt(this.fitI, 1)}°`, ends: ['45°', '90°'], onInput: (v) => this.setFit(v) });
+    this.fitEl = h('p', { class: 'note' });
     const res = h('div', { class: 'bin-res' }); this.resEl = res;
     const exp = ui.explain('Spectroscopic binary', this.explainBin(), 'spectra'); this.explainEl = exp.body;
-    requestAnimationFrame(() => this.paintRes());
+    this.tblEl = full ? this.binTable() : null;
+    requestAnimationFrame(() => { this.paintRes(); this.paintFit(); });
     return [
       ui.step(1, 'Choose a binary system', null, grid, ui.note(`${B.name}: ${B.vi}. The two stars are so close together that an ordinary telescope sees just one point of light.`)),
       ui.step(2, 'Measure velocities', ui.linkBtn('Clear measurements', () => this.clearMeas()),
@@ -611,32 +869,44 @@
         h('div', { class: 'row bin-time' }, playBtn, speed),
         ui.check('Take a few spectra automatically each orbit', this.auto, (v) => this.setAuto(v)),
         ui.note(`Time is sped up: one orbit (${fmt(B.P, 2)} days) takes ${CYCLE[this.speed]} seconds. Pause, then drag on the graph to land exactly on a peak or trough.`)),
-      ui.step(3, 'Orbital inclination', ui.linkBtn('Back to measured value', () => this.setIncl(null, true)), this.iSlider,
-        ui.note('A spectrum only “sees” the velocity along our line of sight, equal to the true velocity times sin i. At 90° we see the orbit edge-on, so the lines split the most; near 0° or 180° we look straight down on it and the lines barely split. Changing the angle clears the old measurements.')),
-      ui.step(4, 'Show on the simulation', null,
-        ui.check('Model curves (from the published orbit)', this.optB.model, (v) => (this.optB.model = v)),
+      ui.step(3, 'Find i from the light curve', null, this.fitSlider, this.fitEl,
+        ui.note('The dashed line is the brightness computed for the i you choose, with the stars’ radii and limb-darkening coefficients taken from the source (real studies fit these together with i). Only 45° to 90° is needed: viewing the orbit from the other side (180° − i) gives the same curve.')),
+      ui.step(4, 'Try other viewing angles', ui.linkBtn('Back to measured value', () => this.setIncl(null, true)), this.iWrap, this.iLock),
+      ui.step(5, 'Show on the simulation', null,
+        ui.check('Light curve below the velocity graph', this.optB.lc, (v) => { this.optB.lc = v; this.layout(); }),
+        ui.check('Model velocity curves (from the published orbit)', this.optB.model, (v) => (this.optB.model = v)),
         ui.check('Velocity arrows in the 3D view', this.optB.arrows, (v) => (this.optB.arrows = v)),
         ui.check('O₂ lines of Earth’s atmosphere', this.opt.earth, (v) => (this.opt.earth = v)),
         ui.check('Labels', this.opt.names, (v) => (this.opt.names = v))),
       ui.block('Weigh two stars', res),
       exp,
-      full ? ui.block('Published parameters · ' + B.name, this.binTable(), ui.note(B.src)) : null,
+      full ? ui.block('Published parameters · ' + B.name, this.tblEl, ui.note(B.src)) : null,
     ];
   };
+  // hai chặng: cân một hệ bất kỳ, rồi cân khối lượng thật của hệ che khuất (tự tìm i từ đường cong ánh sáng)
   S.challengeBin = function () {
-    const A = this.analyze();
+    const A = this.analyze(), lech = A && A.err != null ? `off by ${fmt(A.err * 100, 0)}%` : null;
+    if (!this.wonB) {
+      return {
+        text: 'Weigh two stars: measure the masses of a binary system to within 5%',
+        prog: lech, done: false,
+        action: this.meas.length ? null : { label: 'Take spectrum', fn: () => this.capture() },
+      };
+    }
+    const E = D.binaries[EB_ID()], here = this.sysId === EB_ID();
     return {
-      text: 'Weigh two stars: measure the masses of a binary system to within 5%',
-      prog: this.wonB ? null : A && !A.weak ? `off by ${fmt(A.err * 100, 0)}%` : null,
-      done: this.wonB,
-      action: this.meas.length ? null : { label: 'Take spectrum', fn: () => this.capture() },
+      text: `Weigh the true masses of ${E.name}: find the inclination i yourself from the light curve, error under 5%`,
+      prog: this.wonE || !here ? null : lech,
+      done: this.wonE,
+      action: here ? null : { label: 'Choose ' + E.name, fn: () => this.setSys(EB_ID()) },
     };
   };
   S.peekBin = function () { return [AL.ui.primary('Take spectrum', () => this.capture())]; };
   S.binAccent = function () { return this.sys().color; };
   S.resetBin = function () {
     Object.assign(this, { bin: false, sysId: 'mizar', bt: 0, play: true, speed: 1, iDeg: null, meas: [], auto: false, autoNext: 0, wonB: false, flash: 0, drag: false, orb: null });
-    this.optB = { model: false, arrows: true };
+    Object.assign(this, { fitI: null, fitOK: false, wonE: false, phot: null });
+    this.optB = { model: false, arrows: true, lc: true };
     this.show3d(false);
   };
 })();

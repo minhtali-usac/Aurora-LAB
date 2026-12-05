@@ -342,6 +342,14 @@
       blurb: 'Two yellow giants on an almost circular orbit (e ≈ 0.001) with a 104-day period. The whole system is moving away from us at about 30 km/s, so both curves swing around γ rather than around 0.',
       src: 'Torres et al. (2015): P, e, ω, K, γ, i, masses, radii and temperatures.',
     },
+    // sao đôi che khuất: eb = người học tự tìm i từ đường cong ánh sáng; ld = hệ số tối rìa bậc hai [u, v] của A, B
+    betaaur: {
+      sym: 'β Aur', name: 'β Aurigae', vi: 'Menkalinan, in Auriga', P: 3.96004673, e: 0.00183, w: 90.47, K: [107.46, 111.49], g: -17.06, i: 76.8,
+      M: [2.376, 2.291], R: [2.762, 2.568], T: [9350, 9200], ci: [2, 2], cls: ['A1m IV', 'A1m IV'], line: 'MgII-448.1',
+      eb: true, ld: [[0.21, 0.248], [0.187, 0.277]],
+      blurb: 'Two nearly identical A-type stars orbiting each other every 4 days. The orbit is seen almost edge-on, so the stars partly eclipse each other: the brightness dips slightly twice per orbit. The light curve gives the inclination i, so the true mass of each star can be weighed.',
+      src: 'Southworth et al. (2007): P, e, ω, i, radii, masses, limb-darkening coefficients and temperatures; K and γ from the orbit of Smith (1948), as used by Southworth et al. (2007) and Behr et al. (2011).',
+    },
   };
   const BIN_ORDER = Object.keys(binaries);
 
@@ -380,6 +388,9 @@
     semiamp: 'Velocity semi-amplitude K: half the difference between a star’s largest and smallest radial velocity. In a binary, the two stars’ K values are inversely proportional to their masses.',
     rvcurve: 'Radial-velocity curve: a graph of measured radial velocity against time. In a binary, the two curves repeat every period P and are always in antiphase.',
     inclination: 'Orbital inclination i: the angle between the orbit’s axis and our line of sight from Earth. i = 90° means we see the orbit edge-on; i near 0° means we look straight down on it, and the radial velocity is then almost zero.',
+    eclipsing: 'Eclipsing binary: a binary whose orbit is seen almost edge-on from Earth, so on every orbit the two stars take turns passing in front of each other and the combined brightness dips twice.',
+    lightcurve: 'Light curve: a graph of an object’s brightness against time. For an eclipsing binary, the depth and shape of the dips reveal the inclination i and the sizes of the two stars.',
+    limbdark: 'Limb darkening: a star’s disc is brightest at the centre and darker towards the edge, because near the edge we only see the cooler outer gas. This rounds off the bottom of an eclipse instead of leaving it flat.',
   };
 
   const quiz = {
@@ -437,6 +448,9 @@
       { q: 'Why does a spectrum alone usually give only M · sin³i, not the true mass?',
         a: ['Because a spectrum measures only the part of the velocity along our line of sight, which depends on the orbital inclination i', 'Because the stars are too far away', 'Because Earth’s atmosphere absorbs starlight', 'Because the two stars have different colours'], c: 0,
         why: 'The Doppler effect gives only the velocity component along the line of sight, equal to the true velocity times sin i. Other observations, such as interferometry or the two stars eclipsing each other, are needed to find i before each star can be weighed.' },
+      { q: 'When are the dips in an eclipsing binary’s light curve deepest?',
+        a: ['When the orbit is closer to edge-on (i closer to 90°), so the stars cover more of each other', 'When the two stars are further from Earth', 'When the orbital period is longer', 'When the two stars are heavier'], c: 0,
+        why: 'When the two stars line up with Earth, the separation of their centres on the sky is a · cos i. The closer i is to 90°, the smaller this separation, the more of the disc is covered and the deeper the dip. That is why the eclipse depth reveals i.' },
     ],
   };
 
@@ -469,6 +483,8 @@
       'Pause, then drag on the velocity graph to land exactly on the peaks and troughs: an accurate K means an accurate mass.',
       'Drag the inclination i towards 0°: the orbit lies almost flat on the sky and the lines barely split. That is why many binaries are so hard to detect.',
       'Try Spica: star B is lighter so it moves faster, and its lines swing further than star A’s.',
+      'Choose β Aurigae and let time run for a full orbit: the brightness dips twice, exactly when the two lines merge. Drag “Model i” until the dashed line matches the measured points.',
+      'Open “View from Earth” in the 3D view while the brightness dips: you will see one star partly covering the other.',
     ],
   };
 
@@ -500,11 +516,12 @@
     astro17:   { kind: 'book',  au: 'Fraknoi, A., Morrison, D., & Wolff, S. C.', y: '2022', t: 'Astronomy 2e. Chapter 17: Analyzing Starlight', src: 'OpenStax, Rice University (free)', url: 'https://openstax.org/books/astronomy-2e/pages/17-introduction', use: 'The seven spectral classes O–M: temperature, colour and characteristic lines (Table 17.2); measuring stellar motion from spectra.' },
     gray:      { kind: 'book',  au: 'Gray, R. O., & Corbally, C. J.', y: '2009', t: 'Stellar Spectral Classification', src: 'Princeton University Press', use: 'Classification criteria: He II, He I, Mg II 448.1 nm, Ca II H and K, the G band, TiO bands.' },
     iauB3:     { kind: 'paper', au: 'Prša, A., Harmanec, P., Torres, G., et al.', y: '2016', t: 'Nominal values for selected solar and planetary quantities: IAU 2015 Resolution B3', src: 'The Astronomical Journal, 152(2), 41', doi: '10.3847/0004-6256/152/2/41', use: 'Nominal effective temperature of the Sun: 5 772 K.' },
-    behr2011:  { kind: 'paper', au: 'Behr, B. B., Cenko, A. T., Hajian, A. R., McMillan, R. S., Murison, M., Meade, J., & Hindsley, R.', y: '2011', t: 'Stellar astrophysics with a dispersed Fourier transform spectrograph. II. Orbits of double-lined spectroscopic binaries', src: 'The Astronomical Journal, 142(1), 6', doi: '10.1088/0004-6256/142/1/6', use: 'Orbit and masses of the two stars of Mizar A (Table 8).' },
+    behr2011:  { kind: 'paper', au: 'Behr, B. B., Cenko, A. T., Hajian, A. R., McMillan, R. S., Murison, M., Meade, J., & Hindsley, R.', y: '2011', t: 'Stellar astrophysics with a dispersed Fourier transform spectrograph. II. Orbits of double-lined spectroscopic binaries', src: 'The Astronomical Journal, 142(1), 6', doi: '10.1088/0004-6256/142/1/6', use: 'Orbit and masses of the two stars of Mizar A (Table 8); the orbit of Smith (1948) for β Aurigae (Table 7).' },
     hummel1998:{ kind: 'paper', au: 'Hummel, C. A., Mozurkewich, D., Armstrong, J. T., Hajian, A. R., Elias, N. M., II, & Hutter, D. J.', y: '1998', t: 'Navy Prototype Optical Interferometer observations of the double stars Mizar A and Matar', src: 'The Astronomical Journal, 116(5), 2536–2548', doi: '10.1086/300602', use: 'Orbital inclination of Mizar A, i = 60.5°, measured by interferometry.' },
     pickering1890:{ kind: 'paper', au: 'Pickering, E. C.', y: '1890', t: 'On the spectrum of ζ Ursae Majoris', src: 'American Journal of Science, 3rd series, 39, 46–47', use: 'Discovery of the first spectroscopic binary: Mizar’s K line splits periodically.' },
     tkachenko2016:{ kind: 'paper', au: 'Tkachenko, A., Matthews, J. M., Aerts, C., et al.', y: '2016', t: 'Stellar modelling of Spica, a high-mass spectroscopic binary with a β Cep variable primary component', src: 'Monthly Notices of the Royal Astronomical Society, 458(2), 1964–1976', doi: '10.1093/mnras/stw255', use: 'Orbit, masses, radii and temperatures of the two stars of Spica.' },
     torres2015:{ kind: 'paper', au: 'Torres, G., Claret, A., Pavlovski, K., & Dotter, A.', y: '2015', t: 'Capella (α Aurigae) revisited: New binary orbit, physical properties, and evolutionary state', src: 'The Astrophysical Journal, 807(1), 26', doi: '10.1088/0004-637X/807/1/26', use: 'Orbit, masses, radii and temperatures of the two stars of Capella.' },
+    southworth2007:{ kind: 'paper', au: 'Southworth, J., Bruntt, H., & Buzasi, D. L.', y: '2007', t: 'Eclipsing binaries observed with the WIRE satellite. II. β Aurigae and non-linear limb darkening in light curves', src: 'Astronomy & Astrophysics, 467(3), 1215–1226', doi: '10.1051/0004-6361:20077184', use: 'Light curve of β Aurigae: inclination i, radii, masses and limb-darkening coefficients of the two stars.' },
   };
   const REF_ORDER = Object.keys(refs);
   REF_ORDER.forEach((k, i) => { refs[k].id = k; refs[k].n = i + 1; });

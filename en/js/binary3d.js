@@ -224,6 +224,8 @@ export function create(host, get, opt = {}) {
     frame(cam.aspect);
     if (!moved && !tween) go(view, true); // người xem chưa tự xoay thì đặt lại cho vừa khung mới
     wrap.classList.toggle('b3d-small', r.width < 460 || r.height < 340);
+    wrap.classList.toggle('b3d-tiny', r.height < 200); // khung rất thấp: bỏ dòng chú thích để khỏi đè lên hai sao
+
   };
   const ro = new ResizeObserver(fit); ro.observe(wrap);
   let running = false, raf = 0, last = performance.now();

@@ -341,6 +341,14 @@
       blurb: 'Hai sao khổng lồ màu vàng, quỹ đạo gần như tròn (e ≈ 0,001), chu kỳ 104 ngày. Cả hệ đang lùi xa ta khoảng 30 km/s, nên hai đường cong dao động quanh γ chứ không quanh 0.',
       src: 'Torres và cs. (2015): P, e, ω, K, γ, i, khối lượng, bán kính và nhiệt độ.',
     },
+    // sao đôi che khuất: eb = người học tự tìm i từ đường cong ánh sáng; ld = hệ số tối rìa bậc hai [u, v] của A, B
+    betaaur: {
+      sym: 'β Aur', name: 'β Aurigae', vi: 'Menkalinan, chòm Ngự Phu', P: 3.96004673, e: 0.00183, w: 90.47, K: [107.46, 111.49], g: -17.06, i: 76.8,
+      M: [2.376, 2.291], R: [2.762, 2.568], T: [9350, 9200], ci: [2, 2], cls: ['A1m IV', 'A1m IV'], line: 'MgII-448.1',
+      eb: true, ld: [[0.21, 0.248], [0.187, 0.277]],
+      blurb: 'Hai sao loại A gần giống nhau, quay quanh nhau trong 4 ngày. Mặt quỹ đạo nghiêng gần ngang tầm nhìn nên hai sao che nhau một phần: mỗi vòng độ sáng tụt nhẹ hai lần. Từ đường cong ánh sáng ta tìm được góc nghiêng i, nên cân được khối lượng thật của từng sao.',
+      src: 'Southworth và cs. (2007): P, e, ω, i, bán kính, khối lượng, hệ số tối rìa và nhiệt độ; K và γ theo quỹ đạo của Smith (1948), lấy qua Southworth và cs. (2007) và Behr và cs. (2011).',
+    },
   };
   const BIN_ORDER = Object.keys(binaries);
 
@@ -379,6 +387,9 @@
     semiamp: 'Biên độ vận tốc K: nửa khoảng chênh giữa vận tốc xuyên tâm lớn nhất và nhỏ nhất của một sao. Với sao đôi, K của hai sao tỉ lệ nghịch với khối lượng của chúng.',
     rvcurve: 'Đường cong vận tốc xuyên tâm: đồ thị vận tốc xuyên tâm đo được theo thời gian. Với sao đôi, hai đường cong lặp lại sau mỗi chu kỳ P và luôn ngược pha nhau.',
     inclination: 'Góc nghiêng i của quỹ đạo: góc giữa trục quỹ đạo và hướng nhìn từ Trái Đất. i = 90° là nhìn ngang mặt quỹ đạo; i gần 0° là nhìn thẳng xuống, khi đó vận tốc xuyên tâm gần như bằng 0.',
+    eclipsing: 'Sao đôi che khuất: hệ sao đôi có mặt quỹ đạo gần như ngang tầm nhìn từ Trái Đất, nên mỗi vòng hai sao lần lượt che nhau và độ sáng chung tụt xuống hai lần.',
+    lightcurve: 'Đường cong ánh sáng: đồ thị độ sáng của một thiên thể theo thời gian. Với sao đôi che khuất, độ sâu và hình dạng các lần tụt sáng cho biết góc nghiêng i và kích thước hai sao.',
+    limbdark: 'Tối rìa: đĩa sao sáng nhất ở giữa và tối dần ra mép, vì ở mép ta chỉ nhìn thấy lớp khí ngoài, lạnh hơn. Hiệu ứng này làm đáy của lần che khuất tròn lại thay vì phẳng.',
   };
 
   const quiz = {
@@ -436,6 +447,9 @@
       { q: 'Vì sao chỉ dùng quang phổ thì thường mới tính được M · sin³i, chưa ra khối lượng thật?',
         a: ['Vì quang phổ chỉ đo được phần vận tốc dọc theo hướng nhìn, phần này phụ thuộc góc nghiêng i của quỹ đạo', 'Vì sao ở quá xa', 'Vì khí quyển Trái Đất hấp thụ ánh sáng sao', 'Vì hai sao có màu khác nhau'], c: 0,
         why: 'Hiệu ứng Doppler chỉ cho thành phần vận tốc dọc đường nhìn, bằng vận tốc thật nhân với sin i. Cần thêm quan sát khác, như giao thoa kế hay hai sao che khuất nhau, để biết i rồi mới cân được từng sao.' },
+      { q: 'Đường cong ánh sáng của một sao đôi che khuất có lần tụt sáng càng sâu khi nào?',
+        a: ['Khi mặt quỹ đạo càng gần ngang tầm nhìn (i càng gần 90°), hai sao che nhau càng nhiều', 'Khi hai sao càng ở xa Trái Đất', 'Khi chu kỳ quỹ đạo càng dài', 'Khi hai sao càng nặng'], c: 0,
+        why: 'Lúc hai sao thẳng hàng với Trái Đất, khoảng cách giữa hai tâm trên bầu trời bằng a · cos i. i càng gần 90° thì khoảng cách này càng nhỏ, phần đĩa sao bị che càng lớn và độ sáng tụt càng sâu. Vì vậy độ sâu lần che khuất cho biết i.' },
     ],
   };
 
@@ -468,6 +482,8 @@
       'Tạm dừng rồi kéo trên đồ thị vận tốc để tới đúng đỉnh và đáy: đo K chính xác thì khối lượng mới chính xác.',
       'Kéo góc nghiêng i về gần 0°: quỹ đạo gần như nằm phẳng trên bầu trời, vạch gần như không tách. Vì thế nhiều sao đôi rất khó phát hiện.',
       'Thử Spica: sao B nhẹ hơn nên chạy nhanh hơn, vạch của nó dao động mạnh hơn vạch của sao A.',
+      'Chọn β Aurigae và để thời gian chạy hết một vòng: độ sáng tụt hai lần, đúng lúc hai vạch chập vào nhau. Kéo “i của mô hình” cho nét đứt trùng các điểm đo.',
+      'Mở “Nhìn từ Trái Đất” trong khung 3D lúc độ sáng tụt xuống: bạn sẽ thấy một sao đang che một phần sao kia.',
     ],
   };
 
@@ -499,11 +515,12 @@
     astro17:   { kind: 'book',  au: 'Fraknoi, A., Morrison, D., & Wolff, S. C.', y: '2022', t: 'Astronomy 2e. Chương 17: Analyzing Starlight', src: 'OpenStax, Rice University (miễn phí)', url: 'https://openstax.org/books/astronomy-2e/pages/17-introduction', use: 'Bảy loại quang phổ O–M: nhiệt độ, màu và vạch đặc trưng (bảng 17.2); đo chuyển động của sao từ quang phổ.' },
     gray:      { kind: 'book',  au: 'Gray, R. O., & Corbally, C. J.', y: '2009', t: 'Stellar Spectral Classification', src: 'Princeton University Press', use: 'Tiêu chí phân loại quang phổ: He II, He I, Mg II 448,1 nm, Ca II H và K, dải G, dải TiO.' },
     iauB3:     { kind: 'paper', au: 'Prša, A., Harmanec, P., Torres, G., và cs.', y: '2016', t: 'Nominal values for selected solar and planetary quantities: IAU 2015 Resolution B3', src: 'The Astronomical Journal, 152(2), 41', doi: '10.3847/0004-6256/152/2/41', use: 'Nhiệt độ hiệu dụng danh định của Mặt Trời: 5 772 K.' },
-    behr2011:  { kind: 'paper', au: 'Behr, B. B., Cenko, A. T., Hajian, A. R., McMillan, R. S., Murison, M., Meade, J., & Hindsley, R.', y: '2011', t: 'Stellar astrophysics with a dispersed Fourier transform spectrograph. II. Orbits of double-lined spectroscopic binaries', src: 'The Astronomical Journal, 142(1), 6', doi: '10.1088/0004-6256/142/1/6', use: 'Quỹ đạo và khối lượng hai sao của Mizar A (bảng 8).' },
+    behr2011:  { kind: 'paper', au: 'Behr, B. B., Cenko, A. T., Hajian, A. R., McMillan, R. S., Murison, M., Meade, J., & Hindsley, R.', y: '2011', t: 'Stellar astrophysics with a dispersed Fourier transform spectrograph. II. Orbits of double-lined spectroscopic binaries', src: 'The Astronomical Journal, 142(1), 6', doi: '10.1088/0004-6256/142/1/6', use: 'Quỹ đạo và khối lượng hai sao của Mizar A (bảng 8); quỹ đạo của Smith (1948) cho β Aurigae (bảng 7).' },
     hummel1998:{ kind: 'paper', au: 'Hummel, C. A., Mozurkewich, D., Armstrong, J. T., Hajian, A. R., Elias, N. M., II, & Hutter, D. J.', y: '1998', t: 'Navy Prototype Optical Interferometer observations of the double stars Mizar A and Matar', src: 'The Astronomical Journal, 116(5), 2536–2548', doi: '10.1086/300602', use: 'Góc nghiêng quỹ đạo của Mizar A, i = 60,5°, đo bằng giao thoa kế.' },
     pickering1890:{ kind: 'paper', au: 'Pickering, E. C.', y: '1890', t: 'On the spectrum of ζ Ursae Majoris', src: 'American Journal of Science, 3rd series, 39, 46–47', use: 'Phát hiện sao đôi quang phổ đầu tiên: vạch K của Mizar tách đôi theo chu kỳ.' },
     tkachenko2016:{ kind: 'paper', au: 'Tkachenko, A., Matthews, J. M., Aerts, C., và cs.', y: '2016', t: 'Stellar modelling of Spica, a high-mass spectroscopic binary with a β Cep variable primary component', src: 'Monthly Notices of the Royal Astronomical Society, 458(2), 1964–1976', doi: '10.1093/mnras/stw255', use: 'Quỹ đạo, khối lượng, bán kính và nhiệt độ hai sao của Spica.' },
     torres2015:{ kind: 'paper', au: 'Torres, G., Claret, A., Pavlovski, K., & Dotter, A.', y: '2015', t: 'Capella (α Aurigae) revisited: New binary orbit, physical properties, and evolutionary state', src: 'The Astrophysical Journal, 807(1), 26', doi: '10.1088/0004-637X/807/1/26', use: 'Quỹ đạo, khối lượng, bán kính và nhiệt độ hai sao của Capella.' },
+    southworth2007:{ kind: 'paper', au: 'Southworth, J., Bruntt, H., & Buzasi, D. L.', y: '2007', t: 'Eclipsing binaries observed with the WIRE satellite. II. β Aurigae and non-linear limb darkening in light curves', src: 'Astronomy & Astrophysics, 467(3), 1215–1226', doi: '10.1051/0004-6361:20077184', use: 'Đường cong ánh sáng của β Aurigae: góc nghiêng i, bán kính, khối lượng và hệ số tối rìa hai sao.' },
   };
   const REF_ORDER = Object.keys(refs);
   REF_ORDER.forEach((k, i) => { refs[k].id = k; refs[k].n = i + 1; });
