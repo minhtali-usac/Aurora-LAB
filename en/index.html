@@ -11,7 +11,11 @@
 <meta property="og:description" content="The USAC Astronomy Club's virtual lab: atoms emitting photons, the aurora by altitude, flames and the spectroscope.">
 <meta property="og:image" content="https://auroralab.clbtvusac.com/og-logo.png">
 <link rel="icon" type="image/png" href="../assets/img/favicon.png">
-<link rel="apple-touch-icon" href="../assets/img/favicon.png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aurora-LAB">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
@@ -44,6 +48,10 @@
           <span class="lbl">USACodex</span>
         </button>
       <nav class="hdr-menu" id="hdr-menu" aria-label="Tools">
+        <button type="button" class="hbtn hbtn-install" id="install-btn" title="Install Aurora-LAB as an app that also works offline" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="lbl">Install app</span>
+        </button>
         <button type="button" class="hbtn" data-action="reset" title="Reset the laboratory">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span class="lbl">Reset</span>
@@ -326,6 +334,9 @@
       <li><kbd>Space</kbd> main action (add energy, insert the spectroscope, change view)</li>
       <li><kbd>?</kbd> open help · <kbd>Esc</kbd> close window</li>
     </ul>
+    <h3>Using it offline</h3>
+    <p>After you first open it with an internet connection, Aurora-LAB is saved on your device and keeps working offline, in both English and Vietnamese.</p>
+    <p>To open it like an app: in Chrome, Edge or on an Android phone, choose <b>Install app</b> from the <b>⋯</b> menu at the top. On an iPhone or iPad, open it in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>
   </div>
 </dialog>
 
@@ -411,6 +422,7 @@
 <script src="js/codex.js"></script>
 <script src="js/app.js"></script>
 <script src="js/buddy.js"></script>
+<script src="js/pwa.js"></script>
 <script type="module" src="js/mascot3d.js"></script>
 </body>
 </html>

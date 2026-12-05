@@ -846,5 +846,17 @@
  "600,0 nm": "600.0 nm",
  "486,1 nm": "486.1 nm",
  "434,0 nm": "434.0 nm",
- "410,2 nm": "410.2 nm"
+ "410,2 nm": "410.2 nm",
+ "<button type=\"button\" class=\"hbtn hbtn-install\" id=\"install-btn\" title=\"Cài Aurora-LAB như một ứng dụng, dùng được khi không có mạng\" hidden>": "<button type=\"button\" class=\"hbtn hbtn-install\" id=\"install-btn\" title=\"Install Aurora-LAB as an app that also works offline\" hidden>",
+ "<span class=\"lbl\">Cài ứng dụng</span>": "<span class=\"lbl\">Install app</span>",
+ "<h3>Dùng khi không có mạng</h3>": "<h3>Using it offline</h3>",
+ "<p>Sau lần mở đầu tiên có mạng, Aurora-LAB được lưu vào máy và vẫn chạy khi mất kết nối, kể cả bản tiếng Anh.</p>": "<p>After you first open it with an internet connection, Aurora-LAB is saved on your device and keeps working offline, in both English and Vietnamese.</p>",
+ "<p>Muốn mở nhanh như một ứng dụng: trên Chrome, Edge hay điện thoại Android, bấm <b>Cài ứng dụng</b> trong menu <b>⋯</b> ở góc trên. Trên iPhone, iPad, mở bằng Safari, bấm <b>Chia sẻ</b> rồi chọn <b>Thêm vào MH chính</b>.</p>": "<p>To open it like an app: in Chrome, Edge or on an Android phone, choose <b>Install app</b> from the <b>⋯</b> menu at the top. On an iPhone or iPad, open it in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>",
+ "Đã cài Aurora-LAB! Từ giờ bạn mở nó như một ứng dụng, kể cả khi không có mạng.": "Aurora-LAB is installed! You can now open it like an app, even without an internet connection.",
+ "Mất kết nối mạng rồi, nhưng phòng thí nghiệm vẫn chạy bình thường nhé.": "You are offline now, but the lab keeps working as usual.",
+ "Aurora-LAB vừa có bản cập nhật. Tải lại trang khi bạn sẵn sàng để dùng bản mới nhất.": "Aurora-LAB has just been updated. Reload the page when you are ready to use the latest version.",
+ "Aurora-LAB đã được lưu vào máy: lần sau bạn có thể mở và dùng ngay cả khi không có mạng.": "Aurora-LAB is now saved on this device: next time you can open and use it even without an internet connection.",
+ "Aurora-LAB · Phát xạ và Cực quang": "Aurora-LAB · Emission and the Aurora",
+ "Phòng thí nghiệm ảo của CLB Thiên văn USAC: nguyên tử phát photon, cực quang theo độ cao, ngọn lửa và kính phân quang.": "The USAC Astronomy Club's virtual lab: atoms emitting photons, the aurora by altitude, flames and the spectroscope.",
+ "Ngọn lửa và kính phân quang": "Flame and spectroscope"
 }

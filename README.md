@@ -47,6 +47,7 @@ Ba thí nghiệm của Aurora-LAB cùng xoay quanh một ý tưởng nền tản
 | ∑ **Công thức chuẩn** | Mọi công thức và ký hiệu hiển thị bằng LaTeX (KaTeX). |
 | 🎚️ **Hai chế độ** | *Cơ bản* gọn cho người mới; *Đầy đủ* thêm số liệu năng lượng, bảng chuyển mức, biểu đồ cường độ theo độ cao. |
 | 📱 **Mọi thiết bị** | Giao diện co giãn cho máy tính, máy tính bảng và điện thoại; phím tắt `1` `2` `3`, `Space`, `?`. |
+| 📶 **Dùng khi không có mạng** | Sau lần mở đầu tiên, cả bản tiếng Việt và tiếng Anh được lưu vào máy và chạy khi mất kết nối. Có thể cài như một ứng dụng trên máy tính và điện thoại. |
 
 ## Hình ảnh
 
@@ -101,14 +102,28 @@ cd aurora-lab
 python -m http.server 8765
 ```
 
-Mở <http://localhost:8765>. Cần kết nối mạng để tải phông chữ, three.js và KaTeX từ CDN.
+Mở <http://localhost:8765>. Lần đầu cần kết nối mạng để tải phông chữ, three.js và KaTeX từ CDN; sau đó service worker lưu chúng lại. Trên `localhost`, service worker luôn lấy mã mới từ máy chủ trước, nên sửa mã là thấy ngay.
+
+Sau khi sửa nội dung, chạy lại hai script dưới đây (workflow triển khai cũng tự chạy chúng):
+
+```bash
+node tools/build-en.mjs
+```
+
+```bash
+node tools/build-sw.mjs
+```
+
+`build-sw.mjs` ghi danh sách tệp và mã phiên bản vào `sw.js`; khi nội dung đổi, trình duyệt của người dùng sẽ tự tải bản mới.
 
 ## Cấu trúc mã nguồn
 
 ```
 en/                   Bản tiếng Anh, TỰ SINH bởi tools/build-en.mjs (đừng sửa tay)
-tools/                Từ điển dịch (en.json) và script sinh bản tiếng Anh
+tools/                Từ điển dịch (en.json), script sinh bản tiếng Anh và script cập nhật sw.js
 index.html            Khung trang, các hộp thoại (USACodex, Trợ giúp, Giới thiệu, Kiểm tra nhanh)
+manifest.webmanifest  Thông tin để cài Aurora-LAB như một ứng dụng
+sw.js                 Service worker: lưu trang vào máy để dùng khi không có mạng
 assets/css/style.css  Toàn bộ giao diện
 assets/js/
   data.js           Cơ sở dữ liệu duy nhất: nguyên tố, mức năng lượng, vạch phổ, thuật ngữ, câu hỏi, tài liệu tham khảo
@@ -125,6 +140,7 @@ assets/js/
   buddy.js          Sên phi hành gia: menu, phản ứng theo ngữ cảnh, di chuyển
   mascot3d.js       Mô hình 3D của Sên phi hành gia
   fx.js             Hiệu ứng pháo giấy khi hoàn thành thử thách
+  pwa.js            Đăng ký service worker, nút “Cài ứng dụng”, thông báo khi có bản mới
 docs/gioi-thieu/      Ảnh chụp màn hình dùng trong README
 ```
 

@@ -1,0 +1,24 @@
+{
+  "name": "Aurora-LAB · Phát xạ và Cực quang",
+  "short_name": "Aurora-LAB",
+  "description": "Phòng thí nghiệm ảo của CLB Thiên văn USAC: nguyên tử phát photon, cực quang theo độ cao, ngọn lửa và kính phân quang.",
+  "lang": "vi",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#040509",
+  "theme_color": "#040509",
+  "categories": ["education", "science"],
+  "icons": [
+    { "src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nguyên tử phát photon", "url": "./#nguyen-tu", "icons": [{ "src": "assets/img/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Cực quang theo độ cao", "url": "./#cuc-quang", "icons": [{ "src": "assets/img/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Ngọn lửa và kính phân quang", "url": "./#ngon-lua", "icons": [{ "src": "assets/img/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

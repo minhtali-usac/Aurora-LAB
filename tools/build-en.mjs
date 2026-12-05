@@ -25,7 +25,11 @@ for (const f of JS_FILES) {
   for (const l of literals(src)) {
     const s = src.slice(l.start, l.end);
     if (!needs(s)) continue;
-    out += src.slice(at, l.start) + tr(s);
+    // bản dịch có dấu nháy trùng với dấu bọc chuỗi (ví dụ "You've" trong '…') thì thoát nó
+    const t = tr(s);
+    // (không áp cho template literal: backtick lồng trong ${…} là hợp lệ)
+    const q = l.q === '`' ? null : l.q;
+    out += src.slice(at, l.start) + (q && t !== s ? t.replace(new RegExp(`(?<!\\\\)${q}`, 'g'), '\\' + q) : t);
     at = l.end;
   }
   out += src.slice(at);
@@ -47,4 +51,15 @@ html = html
   .replace(/<a class="hbtn lang-btn"[^>]*>EN<\/a>/, '<a class="hbtn lang-btn" id="lang-btn" href="../" lang="vi" hreflang="vi" title="Chuyển sang tiếng Việt" aria-label="Tiếng Việt">VI</a>')
   .replace(/\{,\}/g, '.');
 writeFileSync('en/index.html', html);
+
+// Manifest để cài bản tiếng Anh như một ứng dụng riêng (đường dẫn tính từ en/)
+const man = JSON.parse(read('manifest.webmanifest'));
+man.name = tr(man.name);
+man.description = tr(man.description);
+man.lang = 'en';
+man.scope = '../'; // bấm nút VI vẫn ở trong cửa sổ ứng dụng
+const up = (o) => ({ ...o, src: '../' + o.src });
+man.icons = man.icons.map(up);
+man.shortcuts = man.shortcuts.map((s) => ({ ...s, name: tr(s.name), icons: s.icons.map(up) }));
+writeFileSync('en/manifest.webmanifest', JSON.stringify(man, null, 2) + '\n');
 console.log(missing ? `XONG nhưng còn thiếu ${missing} bản dịch` : 'XONG: en/ đã đầy đủ');

@@ -1027,6 +1027,8 @@ body::before {
 .hdr-menu.open { display: flex; }
 .hdr-menu .hbtn { justify-content: flex-start; }
 .hdr-menu .hbtn .lbl { display: inline; }
+.hbtn[hidden] { display: none; }
+.hbtn-install { color: var(--brand); }
 .hbtn-codex { color: var(--text); border-color: var(--line-2); background: var(--surface); }
 .hbtn-codex:hover { border-color: var(--line-3); }
 @media (max-width: 560px) { .hbtn-codex .lbl { display: none; } }

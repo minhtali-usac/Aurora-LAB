@@ -28,6 +28,8 @@ jobs:
           node-version: 22
       - name: Sinh bản tiếng Anh (en/) từ mã tiếng Việt
         run: node tools/build-en.mjs
+      - name: Cập nhật danh sách tệp dùng khi không có mạng (sw.js)
+        run: node tools/build-sw.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

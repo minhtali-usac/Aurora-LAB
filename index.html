@@ -11,7 +11,11 @@
 <meta property="og:description" content="Phòng thí nghiệm ảo của CLB Thiên văn USAC: nguyên tử phát photon, cực quang theo độ cao, ngọn lửa và kính phân quang.">
 <meta property="og:image" content="https://auroralab.clbtvusac.com/og-logo.png">
 <link rel="icon" type="image/png" href="assets/img/favicon.png">
-<link rel="apple-touch-icon" href="assets/img/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aurora-LAB">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
@@ -44,6 +48,10 @@
           <span class="lbl">USACodex</span>
         </button>
       <nav class="hdr-menu" id="hdr-menu" aria-label="Công cụ">
+        <button type="button" class="hbtn hbtn-install" id="install-btn" title="Cài Aurora-LAB như một ứng dụng, dùng được khi không có mạng" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span class="lbl">Cài ứng dụng</span>
+        </button>
         <button type="button" class="hbtn" data-action="reset" title="Đặt lại phòng thí nghiệm">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span class="lbl">Đặt lại</span>
@@ -326,6 +334,9 @@
       <li><kbd>Space</kbd> thao tác chính (cấp năng lượng, đưa kính phân quang vào, đổi góc nhìn)</li>
       <li><kbd>?</kbd> mở hướng dẫn · <kbd>Esc</kbd> đóng cửa sổ</li>
     </ul>
+    <h3>Dùng khi không có mạng</h3>
+    <p>Sau lần mở đầu tiên có mạng, Aurora-LAB được lưu vào máy và vẫn chạy khi mất kết nối, kể cả bản tiếng Anh.</p>
+    <p>Muốn mở nhanh như một ứng dụng: trên Chrome, Edge hay điện thoại Android, bấm <b>Cài ứng dụng</b> trong menu <b>⋯</b> ở góc trên. Trên iPhone, iPad, mở bằng Safari, bấm <b>Chia sẻ</b> rồi chọn <b>Thêm vào MH chính</b>.</p>
   </div>
 </dialog>
 
@@ -411,6 +422,7 @@
 <script src="assets/js/codex.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/buddy.js"></script>
+<script src="assets/js/pwa.js"></script>
 <script type="module" src="assets/js/mascot3d.js"></script>
 </body>
 </html>
