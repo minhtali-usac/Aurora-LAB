@@ -315,6 +315,35 @@
     O2: { sym: 'O₂', name: 'Oxygen phân tử', vi: 'khí quyển Trái Đất', color: '#9aa7b8' },
   };
 
+  // ---------- Sao đôi quang phổ (hai bộ vạch, chế độ “Sao đôi” của thí nghiệm Đọc phổ sao) ----------
+  // Thông số quỹ đạo lấy nguyên từ nguồn ghi ở src (A là sao chính theo quy ước của bài báo):
+  //  P chu kỳ (ngày) · e tâm sai · w góc cận tinh ω của sao A (độ) · K biên độ vận tốc xuyên tâm của A, B (km/s)
+  //  g vận tốc khối tâm γ (km/s) · i góc nghiêng quỹ đạo (độ) · M khối lượng công bố (M☉) để đối chiếu
+  //  R bán kính (R☉), null nếu nguồn không cho · T nhiệt độ hiệu dụng (K) dùng vẽ phổ liên tục
+  //  ci vị trí trên thang O…M (0…6) chỉ dùng chọn độ sâu vạch (minh họa) · line vạch mặc định trong ô phóng to
+  const binaries = {
+    mizar: {
+      sym: 'Mizar', name: 'Mizar A', vi: 'ζ¹ Ursae Majoris, chòm Đại Hùng', P: 20.5385, e: 0.5415, w: 105.21, K: [66.479, 66.012], g: -7.342, i: 60.5,
+      M: [2.2224, 2.2381], R: null, T: [9000, 9000], ci: [2, 2], cls: ['A', 'A'], line: 'MgII-448.1',
+      blurb: 'Hai sao lùn loại A gần giống hệt nhau, quỹ đạo rất dẹt (e ≈ 0,54). Đây là sao đôi quang phổ đầu tiên được phát hiện: năm 1889, E. C. Pickering thấy vạch K của nó lúc đơn, lúc tách đôi theo chu kỳ.',
+      tnote: 'Nguồn chỉ cho loại quang phổ (hai sao lùn loại A sớm), nên nhiệt độ 9 000 K là giá trị đại diện của loại A.',
+      src: 'Behr và cs. (2011): P, e, ω, K, γ và khối lượng; Hummel và cs. (1998): góc nghiêng i đo bằng giao thoa kế; Pickering (1890).',
+    },
+    spica: {
+      sym: 'Spica', name: 'Spica', vi: 'α Virginis, chòm Xử Nữ', P: 4.0145, e: 0.133, w: 255.6, K: [123.7, 196.1], g: -0.5, i: 63.1,
+      M: [11.43, 7.21], R: [7.47, 3.74], T: [25300, 20585], ci: [1, 1], cls: ['B', 'B'], line: 'He-447.1',
+      blurb: 'Hai sao loại B rất nóng, nặng gấp khoảng 11 và 7 lần Mặt Trời, quay quanh nhau chỉ trong 4 ngày. Sao B nhẹ hơn nên chạy nhanh hơn: vạch của nó dao động mạnh hơn.',
+      src: 'Tkachenko và cs. (2016): P, e, ω, K, γ, i, khối lượng, bán kính và nhiệt độ.',
+    },
+    capella: {
+      sym: 'Capella', name: 'Capella', vi: 'α Aurigae, chòm Ngự Phu', P: 104.02128, e: 0.00089, w: 342.6, K: [25.9611, 26.86], g: 29.9387, i: 137.156,
+      M: [2.5687, 2.4828], R: [11.98, 8.83], T: [4970, 5730], ci: [4.8, 4], cls: ['G8 III', 'G0 III'], line: 'Fe-438.4',
+      blurb: 'Hai sao khổng lồ màu vàng, quỹ đạo gần như tròn (e ≈ 0,001), chu kỳ 104 ngày. Cả hệ đang lùi xa ta khoảng 30 km/s, nên hai đường cong dao động quanh γ chứ không quanh 0.',
+      src: 'Torres và cs. (2015): P, e, ω, K, γ, i, khối lượng, bán kính và nhiệt độ.',
+    },
+  };
+  const BIN_ORDER = Object.keys(binaries);
+
   const terms = {
     photon: 'Hạt ánh sáng: một “gói” năng lượng $E = \\dfrac{hc}{\\lambda}$. Bước sóng λ quyết định màu.',
     electron: 'Hạt mang điện âm ở lớp vỏ nguyên tử; chỉ được ở những mức năng lượng nhất định.',
@@ -345,6 +374,11 @@
     radialvel: 'Vận tốc xuyên tâm: phần vận tốc của sao dọc theo đường nhìn từ Trái Đất. Quy ước: âm là đang tiến lại gần, dương là đang lùi ra xa.',
     telluric: 'Vạch của khí quyển Trái Đất: oxygen (O₂) trong không khí hấp thụ quanh 686,7 và 759,4 nm. Các vạch này không dịch chuyển theo chuyển động của sao.',
     fraunhofer: 'Năm 1814, Joseph von Fraunhofer ghi lại hơn 570 vạch tối trong phổ Mặt Trời và đặt tên các vạch đậm nhất bằng chữ cái A, B, C, D…',
+    sb2: 'Sao đôi quang phổ: hai sao quá gần nhau, kính thiên văn không tách được, nhưng quang phổ cho thấy hai bộ vạch dịch Doppler ngược chiều nhau theo chu kỳ.',
+    barycenter: 'Khối tâm: điểm cân bằng của hai sao. Cả hai cùng quay quanh điểm này; sao nặng hơn ở gần khối tâm hơn và chuyển động chậm hơn.',
+    semiamp: 'Biên độ vận tốc K: nửa khoảng chênh giữa vận tốc xuyên tâm lớn nhất và nhỏ nhất của một sao. Với sao đôi, K của hai sao tỉ lệ nghịch với khối lượng của chúng.',
+    rvcurve: 'Đường cong vận tốc xuyên tâm: đồ thị vận tốc xuyên tâm đo được theo thời gian. Với sao đôi, hai đường cong lặp lại sau mỗi chu kỳ P và luôn ngược pha nhau.',
+    inclination: 'Góc nghiêng i của quỹ đạo: góc giữa trục quỹ đạo và hướng nhìn từ Trái Đất. i = 90° là nhìn ngang mặt quỹ đạo; i gần 0° là nhìn thẳng xuống, khi đó vận tốc xuyên tâm gần như bằng 0.',
   };
 
   const quiz = {
@@ -392,6 +426,17 @@
         a: ['Ngôi sao đang lùi ra xa chúng ta', 'Ngôi sao đang tiến lại gần', 'Ngôi sao đang nguội đi', 'Ngôi sao có nhiều hydrogen hơn'], c: 0,
         why: 'Hiệu ứng Doppler: nguồn lùi xa thì bước sóng nhận được dài ra, Δλ = λ · v / c. Với v = 30 km/s, vạch Hα 656,3 nm chỉ dịch khoảng 0,07 nm, nhưng máy quang phổ hiện đại đo được độ dịch còn nhỏ hơn thế rất nhiều.' },
     ],
+    binary: [
+      { q: 'Trong phổ của một sao đôi quang phổ, mỗi vạch tối lúc tách đôi, lúc chập lại theo chu kỳ. Vì sao?',
+        a: ['Hai sao luân phiên nóng lên và nguội đi', 'Khi sao này tiến lại gần thì sao kia lùi ra xa, nên vạch của chúng dịch Doppler ngược chiều nhau', 'Khí quyển Trái Đất làm các vạch rung lên', 'Kính phân quang bị lệch theo thời gian'], c: 1,
+        why: 'Hai sao quay quanh khối tâm chung, luôn ở hai phía của nó. Lúc một sao tiến lại thì sao kia lùi ra, vạch của hai sao dịch ngược chiều nên tách đôi; khi cả hai chuyển động ngang so với hướng nhìn, vạch chập lại.' },
+      { q: 'Biên độ vận tốc của sao A là 120 km/s, của sao B là 40 km/s. Sao nào nặng hơn?',
+        a: ['Sao A, nặng gấp 3 lần sao B', 'Sao B, nặng gấp 3 lần sao A', 'Hai sao nặng bằng nhau', 'Không thể biết nếu chưa có chu kỳ'], c: 1,
+        why: 'Hai sao quay cùng chu kỳ quanh khối tâm; sao nặng hơn ở gần khối tâm hơn nên chạy chậm hơn: M_A / M_B = K_B / K_A = 40 / 120, tức sao B nặng gấp 3 lần sao A.' },
+      { q: 'Vì sao chỉ dùng quang phổ thì thường mới tính được M · sin³i, chưa ra khối lượng thật?',
+        a: ['Vì quang phổ chỉ đo được phần vận tốc dọc theo hướng nhìn, phần này phụ thuộc góc nghiêng i của quỹ đạo', 'Vì sao ở quá xa', 'Vì khí quyển Trái Đất hấp thụ ánh sáng sao', 'Vì hai sao có màu khác nhau'], c: 0,
+        why: 'Hiệu ứng Doppler chỉ cho thành phần vận tốc dọc đường nhìn, bằng vận tốc thật nhân với sin i. Cần thêm quan sát khác, như giao thoa kế hay hai sao che khuất nhau, để biết i rồi mới cân được từng sao.' },
+    ],
   };
 
   const tips = {
@@ -417,6 +462,12 @@
       'Kéo thanh “Vận tốc xuyên tâm” rồi nhìn ô phóng to: vạch của sao dịch đi, còn vạch O₂ của khí quyển Trái Đất thì đứng yên.',
       'Sao loại M có những dải TiO rộng với mép sắc ở phía xanh, rất dễ nhận ra.',
       'Bấm vào một vạch tối trên thanh phổ để biết nó do nguyên tố nào hấp thụ.',
+    ],
+    binary: [
+      'Bấm “Chụp phổ” lúc hai vạch tách xa nhất: khi đó một sao đang lao về phía ta nhanh nhất, sao kia lùi ra xa nhanh nhất.',
+      'Tạm dừng rồi kéo trên đồ thị vận tốc để tới đúng đỉnh và đáy: đo K chính xác thì khối lượng mới chính xác.',
+      'Kéo góc nghiêng i về gần 0°: quỹ đạo gần như nằm phẳng trên bầu trời, vạch gần như không tách. Vì thế nhiều sao đôi rất khó phát hiện.',
+      'Thử Spica: sao B nhẹ hơn nên chạy nhanh hơn, vạch của nó dao động mạnh hơn vạch của sao A.',
     ],
   };
 
@@ -448,6 +499,11 @@
     astro17:   { kind: 'book',  au: 'Fraknoi, A., Morrison, D., & Wolff, S. C.', y: '2022', t: 'Astronomy 2e. Chương 17: Analyzing Starlight', src: 'OpenStax, Rice University (miễn phí)', url: 'https://openstax.org/books/astronomy-2e/pages/17-introduction', use: 'Bảy loại quang phổ O–M: nhiệt độ, màu và vạch đặc trưng (bảng 17.2); đo chuyển động của sao từ quang phổ.' },
     gray:      { kind: 'book',  au: 'Gray, R. O., & Corbally, C. J.', y: '2009', t: 'Stellar Spectral Classification', src: 'Princeton University Press', use: 'Tiêu chí phân loại quang phổ: He II, He I, Mg II 448,1 nm, Ca II H và K, dải G, dải TiO.' },
     iauB3:     { kind: 'paper', au: 'Prša, A., Harmanec, P., Torres, G., và cs.', y: '2016', t: 'Nominal values for selected solar and planetary quantities: IAU 2015 Resolution B3', src: 'The Astronomical Journal, 152(2), 41', doi: '10.3847/0004-6256/152/2/41', use: 'Nhiệt độ hiệu dụng danh định của Mặt Trời: 5 772 K.' },
+    behr2011:  { kind: 'paper', au: 'Behr, B. B., Cenko, A. T., Hajian, A. R., McMillan, R. S., Murison, M., Meade, J., & Hindsley, R.', y: '2011', t: 'Stellar astrophysics with a dispersed Fourier transform spectrograph. II. Orbits of double-lined spectroscopic binaries', src: 'The Astronomical Journal, 142(1), 6', doi: '10.1088/0004-6256/142/1/6', use: 'Quỹ đạo và khối lượng hai sao của Mizar A (bảng 8).' },
+    hummel1998:{ kind: 'paper', au: 'Hummel, C. A., Mozurkewich, D., Armstrong, J. T., Hajian, A. R., Elias, N. M., II, & Hutter, D. J.', y: '1998', t: 'Navy Prototype Optical Interferometer observations of the double stars Mizar A and Matar', src: 'The Astronomical Journal, 116(5), 2536–2548', doi: '10.1086/300602', use: 'Góc nghiêng quỹ đạo của Mizar A, i = 60,5°, đo bằng giao thoa kế.' },
+    pickering1890:{ kind: 'paper', au: 'Pickering, E. C.', y: '1890', t: 'On the spectrum of ζ Ursae Majoris', src: 'American Journal of Science, 3rd series, 39, 46–47', use: 'Phát hiện sao đôi quang phổ đầu tiên: vạch K của Mizar tách đôi theo chu kỳ.' },
+    tkachenko2016:{ kind: 'paper', au: 'Tkachenko, A., Matthews, J. M., Aerts, C., và cs.', y: '2016', t: 'Stellar modelling of Spica, a high-mass spectroscopic binary with a β Cep variable primary component', src: 'Monthly Notices of the Royal Astronomical Society, 458(2), 1964–1976', doi: '10.1093/mnras/stw255', use: 'Quỹ đạo, khối lượng, bán kính và nhiệt độ hai sao của Spica.' },
+    torres2015:{ kind: 'paper', au: 'Torres, G., Claret, A., Pavlovski, K., & Dotter, A.', y: '2015', t: 'Capella (α Aurigae) revisited: New binary orbit, physical properties, and evolutionary state', src: 'The Astrophysical Journal, 807(1), 26', doi: '10.1088/0004-637X/807/1/26', use: 'Quỹ đạo, khối lượng, bán kính và nhiệt độ hai sao của Capella.' },
   };
   const REF_ORDER = Object.keys(refs);
   REF_ORDER.forEach((k, i) => { refs[k].id = k; refs[k].n = i + 1; });
@@ -488,9 +544,9 @@
 
   AL.DATA = {
     species, flame, FLAME_ORDER, extra, aurora, terms, quiz, tips, index, refs, REF_ORDER,
-    stars, STAR_ORDER, starLines,
+    stars, STAR_ORDER, starLines, binaries, BIN_ORDER,
     line: (id) => index[id],
-    sp: (id) => species[id] || extra[id] || starSpecies[id] || stars[id],
+    sp: (id) => species[id] || extra[id] || starSpecies[id] || stars[id] || binaries[id],
     lineId: lid,
   };
 })();

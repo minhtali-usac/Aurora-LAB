@@ -74,13 +74,18 @@
 
   const S = (AL.SimStar = {
     id: 'star',
-    question: 'What does a star’s light tell us about it?',
+    bin: false, // chế độ “Sao đôi quang phổ” (sim-binary.js)
     cur: 'sG', ci: 4, ciF: 4, v: 0, vD: 0,
     split: false, p: 0, earthA: 1,
     opt: { planck: true, earth: true, waves: true, names: true },
     waves: [], waveT: 0, myst: null, lastMyst: null, score: 0, won: false, refHover: null,
     W: 0, H: 0, stars: new AL.Stars(120, 41),
   });
+  Object.defineProperty(S, 'question', {
+    get() { return this.bin ? 'How can we weigh the stars?' : 'What does a star’s light tell us about it?'; },
+  });
+  // dùng chung với sim-binary.js
+  S._h = { planck, bbRGB, hex, kfmt, at, prof, fwOf, BY_ID, C_KMS, MONO, BODY, DISP };
 
   S.init = function () {
     for (const id of ORDER) D.stars[id].color = hex(bbRGB(D.stars[id].T));
@@ -105,6 +110,7 @@
       this.sx = w * 0.16; this.sy = this.zoom.y1 + (h - this.zoom.y1) * 0.42; this.gx = w * 0.5;
     }
     this.R = clamp(Math.min(w, h) * (wide ? 0.075 : 0.05), 16, 54);
+    if (this.bin) this.layoutBin();
   };
 
   // ---------- Thông số đang hiển thị (nội suy khi đổi loại sao) ----------
@@ -147,10 +153,11 @@
   // ---------- Cập nhật ----------
   S.update = function (dt, t) {
     if (!this.W) return;
+    this.earthA = clamp(this.earthA + (this.opt.earth ? dt : -dt) * 3, 0, 1);
+    if (this.bin) { this.updateBin(dt, t); return; }
     const k = Math.min(1, dt * 5);
     this.ciF += (this.ci - this.ciF) * k; if (Math.abs(this.ci - this.ciF) < 0.002) this.ciF = this.ci;
     this.vD += (this.v - this.vD) * Math.min(1, dt * 8);
-    this.earthA = clamp(this.earthA + (this.opt.earth ? dt : -dt) * 3, 0, 1);
     this.p = clamp(this.p + (this.split ? dt / 0.7 : -dt / 0.3), 0, 1);
     // sóng ánh sáng phát ra quanh sao (minh họa)
     this.waveT += dt;
@@ -165,6 +172,7 @@
   S.draw = function (c, w, h, t) {
     c.fillStyle = '#030408'; c.fillRect(0, 0, w, h);
     this.stars.draw(c, 0, 0, w, h, t, 0.5);
+    if (this.bin) { this.drawBin(c, w, h, t); return; }
     const F = this.fluxFn((2 * 400) / Math.max(120, this.scr.x1 - this.scr.x0 - 28));
     this.drawWaves(c, t);
     this.drawBeam(c, F);
@@ -454,7 +462,7 @@
     this.split = on == null ? !this.split : on;
     AL.app.refreshPanel(); this.status(); this.updateExplain();
   };
-  S.primary = function () { this.toggleSplit(); };
+  S.primary = function () { if (this.bin) this.capture(); else this.toggleSplit(); };
   S.choose = function (id) {
     if (this.myst) return this.guess(id);
     this.setClass(id);
@@ -472,6 +480,7 @@
     return `${this.v > 0 ? '+' : '−'}${Math.abs(this.v)} km/s · ${this.v > 0 ? 'receding' : 'approaching'}`;
   };
   S.pointer = function (type, x, y) {
+    if (this.bin) return this.pointerBin(type, x, y);
     const near = Math.hypot(x - this.sx, y - this.sy) < this.R * 1.5 || (Math.abs(x - this.gx) < 30 && Math.abs(y - this.sy) < 22);
     if (type === 'down' && near) { this.toggleSplit(); return true; }
     if (type === 'move') AL.app.cursor(near ? 'pointer' : 'default');
@@ -479,6 +488,7 @@
 
   // ---------- Ngôi sao bí ẩn ----------
   S.startMystery = function () {
+    if (this.bin) this.setBin(false, true);
     const opts = ORDER.filter((s) => s !== this.cur && s !== this.lastMyst);
     const id = opts[Math.floor(Math.random() * opts.length)];
     const speed = 30 + Math.round(Math.random() * 21) * 10;
@@ -519,6 +529,7 @@
 
   // ---------- Thanh phổ dùng chung ----------
   S.spectrum = function () {
+    if (this.bin) return this.spectrumBin();
     const ref = this.refHover;
     const refs = ref ? D.starLines.filter((l) => !l.tell && at(l.k, ORDER.indexOf(ref)) > 0.3).map((l) => ({ id: l.id, nm: l.nm, w: l.w || 0 })) : [];
     if (this.p <= 0) return { lines: [], refs, empty: 'The starlight is not split yet: click “Through the spectroscope”' };
@@ -533,6 +544,7 @@
 
   // ---------- Trạng thái & giải thích ----------
   S.status = function () {
+    if (this.bin) return this.statusBin(true);
     const s = this.cls(), sel = AL.store.state.line, L = sel && BY_ID.get(sel);
     const hint = this.split ? 'Click a dark line on the spectrum bar for details' : 'Press <b>Through the spectroscope</b> or <kbd>Space</kbd>';
     if (this.myst) { AL.app.status('<span class="rk">?</span> Mystery star<span class="rs">compare the dark lines to find the spectral class</span>', hint); return; }
@@ -545,6 +557,7 @@
   };
 
   S.explainHTML = function () {
+    if (this.bin) return this.explainBin();
     const T = AL.term, s = this.cls();
     if (this.myst) return `<p>A star’s colour only hints at its temperature. To be sure, compare the ${T('dark lines', 'absorption')} with reference lines: hover over each class in step 1 and its reference lines appear as small marks on the spectrum bar.</p><p class="muted">Hints: He II only appears in O-type stars, hydrogen is strongest in A-type stars, Ca II H and K are strong in G–K stars, and TiO bands mark M-type stars.</p>`;
     if (!this.split) return `<p>The eye only sees that this class ${s.sym} star is <b>${s.look}</b>. The colour already hints at its temperature, but to learn what the star is made of and how it is moving, split its light with a ${T('spectroscope', 'spectroscope')}.</p>`;
@@ -558,7 +571,14 @@
   };
   S.updateExplain = function () { if (this.explainEl) this.explainEl.innerHTML = this.explainHTML(); };
 
+  // Chọn chế độ: một ngôi sao · sao đôi quang phổ
+  S.modePick = function () {
+    const el = AL.ui.seg([['one', 'One star'], ['bin', 'Spectroscopic binary']], this.bin ? 'bin' : 'one', (v) => this.setBin(v === 'bin'));
+    el.classList.add('seg-top'); el.setAttribute('aria-label', 'Experiment mode');
+    return el;
+  };
   S.panel = function () {
+    if (this.bin) return [this.modePick(), ...this.panelBin()];
     const ui = AL.ui, full = AL.store.state.mode === 'full', M = this.myst;
     const exp = ui.explain(M ? 'How to analyse' : 'Observe', this.explainHTML(), 'spectra');
     this.explainEl = exp.body;
@@ -575,6 +595,7 @@
       ends: ['← approaching', 'receding →'], onInput: (v) => this.setV(v),
     });
     return [
+      M ? null : this.modePick(),
       step1,
       ui.step(2, 'Through the spectroscope', null,
         ui.primary(this.split ? 'Remove spectroscope' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Through the spectroscope', () => this.toggleSplit(), 'Space'),
@@ -604,6 +625,7 @@
   };
 
   S.challenge = function () {
+    if (this.bin) return this.challengeBin();
     return { text: 'Identify the spectral class of 3 mystery stars', prog: `${Math.min(3, this.score)}/3`, done: this.won, action: this.myst ? null : { label: 'Start', fn: () => this.startMystery() } };
   };
 
@@ -611,15 +633,17 @@
     if (ch.line) this.status();
     return ch.mode;
   };
-  S.enter = function () { this.status(); };
-  S.leave = function () { this.refHover = null; };
-  S.accent = function () { return this.myst ? '#ff8a2b' : this.cls().color || '#fff2e0'; };
+  S.enter = function () { this.status(); if (this.bin) this.show3d(true); };
+  S.leave = function () { this.refHover = null; this.show3d(false); };
+  S.accent = function () { return this.bin ? this.binAccent() : this.myst ? '#ff8a2b' : this.cls().color || '#fff2e0'; };
   S.reset = function () {
     this.setClass('sG'); this.ciF = this.ci; this.v = 0; this.vD = 0; this.split = false; this.p = 0;
     this.myst = null; this.score = 0; this.won = false; this.refHover = null;
     this.opt = { planck: true, earth: true, waves: true, names: true };
+    this.resetBin();
   };
   S.peek = function () {
+    if (this.bin) return this.peekBin();
     return [AL.ui.primary(this.split ? 'Remove spectroscope' : 'Through the spectroscope', () => this.toggleSplit())];
   };
 })();

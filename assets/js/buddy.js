@@ -45,11 +45,15 @@
       'Vạch hydrogen đậm nhất ở sao loại A. Thử so sao A với sao G (như Mặt Trời) xem khác nhau thế nào.',
       'Kéo thanh “Vận tốc xuyên tâm” và nhìn ô phóng to: vạch của sao trượt đi, còn vạch O₂ của khí quyển Trái Đất đứng yên.',
       'Sẵn sàng chưa? Bấm “Bắt đầu” ở ô Thử thách để xác định loại của một ngôi sao bí ẩn.',
+      'Chuyển sang “Sao đôi quang phổ” ở đầu bảng điều khiển: hai ngôi sao quay quanh nhau, và quang phổ giúp ta cân được từng sao.',
     ],
+    binary: D.tips.binary,
   };
   const CONCEPT = { atom: 'emit', aurora: 'quench', flame: 'spectra', star: 'spectra' };
-  const nextIx = { atom: 0, aurora: 0, flame: 0, star: 0 };
+  const nextIx = { atom: 0, aurora: 0, flame: 0, star: 0, binary: 0 };
   const tab = () => (AL.store && AL.store.state.tab) || 'atom';
+  // gợi ý theo chế độ: thí nghiệm Đọc phổ sao có chế độ sao đôi riêng
+  const topic = () => (tab() === 'star' && AL.SimStar && AL.SimStar.bin ? 'binary' : tab());
 
   // ---------- Menu ----------
   let menu;
@@ -79,7 +83,7 @@
   }
   function close() { if (menu) { menu.hidden = true; $('#mascot').setAttribute('aria-expanded', 'false'); } }
 
-  function hint() { const t = tab(), l = NEXT[t]; say(l[nextIx[t]++ % l.length], 'think'); }
+  function hint() { const t = topic(), l = NEXT[t]; say(l[nextIx[t]++ % l.length], 'think'); }
   function explain() {
     const dlg = document.querySelector('dialog[open]');
     if (dlg && dlg.id === 'codex') { const k = $('#cx-key'); say('Điều quan trọng nhất của bài này: ' + (k ? k.textContent : ''), 'think'); return; }

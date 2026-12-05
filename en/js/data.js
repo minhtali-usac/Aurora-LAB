@@ -316,6 +316,35 @@
     O2: { sym: 'O₂', name: 'Molecular oxygen', vi: 'Earth’s atmosphere', color: '#9aa7b8' },
   };
 
+  // ---------- Sao đôi quang phổ (hai bộ vạch, chế độ “Sao đôi” của thí nghiệm Đọc phổ sao) ----------
+  // Thông số quỹ đạo lấy nguyên từ nguồn ghi ở src (A là sao chính theo quy ước của bài báo):
+  //  P chu kỳ (ngày) · e tâm sai · w góc cận tinh ω của sao A (độ) · K biên độ vận tốc xuyên tâm của A, B (km/s)
+  //  g vận tốc khối tâm γ (km/s) · i góc nghiêng quỹ đạo (độ) · M khối lượng công bố (M☉) để đối chiếu
+  //  R bán kính (R☉), null nếu nguồn không cho · T nhiệt độ hiệu dụng (K) dùng vẽ phổ liên tục
+  //  ci vị trí trên thang O…M (0…6) chỉ dùng chọn độ sâu vạch (minh họa) · line vạch mặc định trong ô phóng to
+  const binaries = {
+    mizar: {
+      sym: 'Mizar', name: 'Mizar A', vi: 'ζ¹ Ursae Majoris, in Ursa Major', P: 20.5385, e: 0.5415, w: 105.21, K: [66.479, 66.012], g: -7.342, i: 60.5,
+      M: [2.2224, 2.2381], R: null, T: [9000, 9000], ci: [2, 2], cls: ['A', 'A'], line: 'MgII-448.1',
+      blurb: 'Two nearly identical A-type dwarfs on a very eccentric orbit (e ≈ 0.54). It was the first spectroscopic binary ever found: in 1889 E. C. Pickering saw its K line sometimes single, sometimes split in two, on a regular cycle.',
+      tnote: 'The source gives only the spectral type (two early A-type dwarfs), so the 9 000 K temperature is a typical value for A-type stars.',
+      src: 'Behr et al. (2011): P, e, ω, K, γ and masses; Hummel et al. (1998): inclination i measured by interferometry; Pickering (1890).',
+    },
+    spica: {
+      sym: 'Spica', name: 'Spica', vi: 'α Virginis, in Virgo', P: 4.0145, e: 0.133, w: 255.6, K: [123.7, 196.1], g: -0.5, i: 63.1,
+      M: [11.43, 7.21], R: [7.47, 3.74], T: [25300, 20585], ci: [1, 1], cls: ['B', 'B'], line: 'He-447.1',
+      blurb: 'Two very hot B-type stars, about 11 and 7 times the mass of the Sun, orbiting each other in just 4 days. Star B is lighter, so it moves faster: its lines swing further.',
+      src: 'Tkachenko et al. (2016): P, e, ω, K, γ, i, masses, radii and temperatures.',
+    },
+    capella: {
+      sym: 'Capella', name: 'Capella', vi: 'α Aurigae, in Auriga', P: 104.02128, e: 0.00089, w: 342.6, K: [25.9611, 26.86], g: 29.9387, i: 137.156,
+      M: [2.5687, 2.4828], R: [11.98, 8.83], T: [4970, 5730], ci: [4.8, 4], cls: ['G8 III', 'G0 III'], line: 'Fe-438.4',
+      blurb: 'Two yellow giants on an almost circular orbit (e ≈ 0.001) with a 104-day period. The whole system is moving away from us at about 30 km/s, so both curves swing around γ rather than around 0.',
+      src: 'Torres et al. (2015): P, e, ω, K, γ, i, masses, radii and temperatures.',
+    },
+  };
+  const BIN_ORDER = Object.keys(binaries);
+
   const terms = {
     photon: 'A particle of light: a “packet” of energy $E = \\dfrac{hc}{\\lambda}$. The wavelength λ sets the colour.',
     electron: 'A negatively charged particle in the atom’s outer shells; it can only be at certain energy levels.',
@@ -346,6 +375,11 @@
     radialvel: 'Radial velocity: the part of a star’s velocity along our line of sight from Earth. Convention: negative means approaching, positive means receding.',
     telluric: 'Telluric lines: oxygen (O₂) in Earth’s air absorbs around 686.7 and 759.4 nm. These lines do not shift with the star’s motion.',
     fraunhofer: 'In 1814 Joseph von Fraunhofer recorded more than 570 dark lines in the solar spectrum and labelled the strongest ones with the letters A, B, C, D…',
+    sb2: 'Spectroscopic binary: two stars too close together for a telescope to separate, but whose spectrum shows two sets of lines Doppler-shifting in opposite directions on a regular cycle.',
+    barycenter: 'Barycentre: the balance point of two stars. Both orbit around it; the heavier star sits closer to it and moves more slowly.',
+    semiamp: 'Velocity semi-amplitude K: half the difference between a star’s largest and smallest radial velocity. In a binary, the two stars’ K values are inversely proportional to their masses.',
+    rvcurve: 'Radial-velocity curve: a graph of measured radial velocity against time. In a binary, the two curves repeat every period P and are always in antiphase.',
+    inclination: 'Orbital inclination i: the angle between the orbit’s axis and our line of sight from Earth. i = 90° means we see the orbit edge-on; i near 0° means we look straight down on it, and the radial velocity is then almost zero.',
   };
 
   const quiz = {
@@ -393,6 +427,17 @@
         a: ['The star is moving away from us', 'The star is approaching', 'The star is cooling down', 'The star has more hydrogen'], c: 0,
         why: 'Doppler effect: a receding source gives longer received wavelengths, Δλ = λ · v / c. At v = 30 km/s the Hα line at 656.3 nm shifts by only about 0.07 nm, yet modern spectrographs measure shifts far smaller than that.' },
     ],
+    binary: [
+      { q: 'In the spectrum of a spectroscopic binary, each dark line splits in two and merges again on a regular cycle. Why?',
+        a: ['The two stars take turns heating up and cooling down', 'While one star approaches, the other recedes, so their lines are Doppler-shifted in opposite directions', 'Earth’s atmosphere makes the lines wobble', 'The spectroscope drifts over time'], c: 1,
+        why: 'The two stars orbit a common barycentre, always on opposite sides of it. When one approaches the other recedes, so their lines shift in opposite directions and split; when both move across our line of sight, the lines merge.' },
+      { q: 'Star A has a velocity semi-amplitude of 120 km/s, star B 40 km/s. Which star is heavier?',
+        a: ['Star A, 3 times as heavy as star B', 'Star B, 3 times as heavy as star A', 'Both stars have the same mass', 'Impossible to tell without the period'], c: 1,
+        why: 'Both stars orbit the barycentre with the same period; the heavier one sits closer to it and so moves more slowly: M_A / M_B = K_B / K_A = 40 / 120, so star B is 3 times as heavy as star A.' },
+      { q: 'Why does a spectrum alone usually give only M · sin³i, not the true mass?',
+        a: ['Because a spectrum measures only the part of the velocity along our line of sight, which depends on the orbital inclination i', 'Because the stars are too far away', 'Because Earth’s atmosphere absorbs starlight', 'Because the two stars have different colours'], c: 0,
+        why: 'The Doppler effect gives only the velocity component along the line of sight, equal to the true velocity times sin i. Other observations, such as interferometry or the two stars eclipsing each other, are needed to find i before each star can be weighed.' },
+    ],
   };
 
   const tips = {
@@ -418,6 +463,12 @@
       'Drag the “Radial velocity” slider and watch the zoom box: the star’s lines shift, while the O₂ lines of Earth’s atmosphere stay put.',
       'M-type stars have broad TiO bands with a sharp edge on the blue side, very easy to spot.',
       'Click a dark line on the spectrum bar to find out which element absorbed it.',
+    ],
+    binary: [
+      'Click “Take spectrum” when the two lines are furthest apart: one star is then rushing towards us fastest and the other receding fastest.',
+      'Pause, then drag on the velocity graph to land exactly on the peaks and troughs: an accurate K means an accurate mass.',
+      'Drag the inclination i towards 0°: the orbit lies almost flat on the sky and the lines barely split. That is why many binaries are so hard to detect.',
+      'Try Spica: star B is lighter so it moves faster, and its lines swing further than star A’s.',
     ],
   };
 
@@ -449,6 +500,11 @@
     astro17:   { kind: 'book',  au: 'Fraknoi, A., Morrison, D., & Wolff, S. C.', y: '2022', t: 'Astronomy 2e. Chapter 17: Analyzing Starlight', src: 'OpenStax, Rice University (free)', url: 'https://openstax.org/books/astronomy-2e/pages/17-introduction', use: 'The seven spectral classes O–M: temperature, colour and characteristic lines (Table 17.2); measuring stellar motion from spectra.' },
     gray:      { kind: 'book',  au: 'Gray, R. O., & Corbally, C. J.', y: '2009', t: 'Stellar Spectral Classification', src: 'Princeton University Press', use: 'Classification criteria: He II, He I, Mg II 448.1 nm, Ca II H and K, the G band, TiO bands.' },
     iauB3:     { kind: 'paper', au: 'Prša, A., Harmanec, P., Torres, G., et al.', y: '2016', t: 'Nominal values for selected solar and planetary quantities: IAU 2015 Resolution B3', src: 'The Astronomical Journal, 152(2), 41', doi: '10.3847/0004-6256/152/2/41', use: 'Nominal effective temperature of the Sun: 5 772 K.' },
+    behr2011:  { kind: 'paper', au: 'Behr, B. B., Cenko, A. T., Hajian, A. R., McMillan, R. S., Murison, M., Meade, J., & Hindsley, R.', y: '2011', t: 'Stellar astrophysics with a dispersed Fourier transform spectrograph. II. Orbits of double-lined spectroscopic binaries', src: 'The Astronomical Journal, 142(1), 6', doi: '10.1088/0004-6256/142/1/6', use: 'Orbit and masses of the two stars of Mizar A (Table 8).' },
+    hummel1998:{ kind: 'paper', au: 'Hummel, C. A., Mozurkewich, D., Armstrong, J. T., Hajian, A. R., Elias, N. M., II, & Hutter, D. J.', y: '1998', t: 'Navy Prototype Optical Interferometer observations of the double stars Mizar A and Matar', src: 'The Astronomical Journal, 116(5), 2536–2548', doi: '10.1086/300602', use: 'Orbital inclination of Mizar A, i = 60.5°, measured by interferometry.' },
+    pickering1890:{ kind: 'paper', au: 'Pickering, E. C.', y: '1890', t: 'On the spectrum of ζ Ursae Majoris', src: 'American Journal of Science, 3rd series, 39, 46–47', use: 'Discovery of the first spectroscopic binary: Mizar’s K line splits periodically.' },
+    tkachenko2016:{ kind: 'paper', au: 'Tkachenko, A., Matthews, J. M., Aerts, C., et al.', y: '2016', t: 'Stellar modelling of Spica, a high-mass spectroscopic binary with a β Cep variable primary component', src: 'Monthly Notices of the Royal Astronomical Society, 458(2), 1964–1976', doi: '10.1093/mnras/stw255', use: 'Orbit, masses, radii and temperatures of the two stars of Spica.' },
+    torres2015:{ kind: 'paper', au: 'Torres, G., Claret, A., Pavlovski, K., & Dotter, A.', y: '2015', t: 'Capella (α Aurigae) revisited: New binary orbit, physical properties, and evolutionary state', src: 'The Astrophysical Journal, 807(1), 26', doi: '10.1088/0004-637X/807/1/26', use: 'Orbit, masses, radii and temperatures of the two stars of Capella.' },
   };
   const REF_ORDER = Object.keys(refs);
   REF_ORDER.forEach((k, i) => { refs[k].id = k; refs[k].n = i + 1; });
@@ -489,9 +545,9 @@
 
   AL.DATA = {
     species, flame, FLAME_ORDER, extra, aurora, terms, quiz, tips, index, refs, REF_ORDER,
-    stars, STAR_ORDER, starLines,
+    stars, STAR_ORDER, starLines, binaries, BIN_ORDER,
     line: (id) => index[id],
-    sp: (id) => species[id] || extra[id] || starSpecies[id] || stars[id],
+    sp: (id) => species[id] || extra[id] || starSpecies[id] || stars[id] || binaries[id],
     lineId: lid,
   };
 })();

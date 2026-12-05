@@ -32,7 +32,7 @@ Bốn thí nghiệm của Aurora-LAB cùng xoay quanh một ý tưởng nền t�
 1. **Nguyên tử phát photon.** Electron chỉ được ở những mức năng lượng xác định. Khi rơi từ mức cao xuống mức thấp, nó phát ra một photon mang đúng phần năng lượng chênh lệch $\Delta E$, với bước sóng $\lambda = hc/\Delta E$. Vì sao mỗi nguyên tố lại có bộ màu riêng?
 2. **Cực quang theo độ cao.** Electron được gia tốc trong từ quyển lao xuống tầng cao khí quyển và kích thích oxygen, nitrogen. Vì sao cực quang xanh lục ở khoảng 100–150 km, đỏ ở trên 200 km và tím hồng ở rìa dưới?
 3. **Ngọn lửa → kính phân quang.** Lithium và strontium đều cho lửa đỏ, nhưng quang phổ thì khác hẳn. Làm thế nào nhận ra nguyên tố chỉ từ ánh sáng của nó?
-4. **Đọc phổ sao.** Mặt Trời màu vàng, Rigel lam trắng, Betelgeuse đỏ. Các vạch tối trong ánh sáng sao cho biết nó nóng bao nhiêu, làm từ gì, và đang tiến lại gần hay lùi xa chúng ta như thế nào?
+4. **Đọc phổ sao.** Mặt Trời màu vàng, Rigel lam trắng, Betelgeuse đỏ. Các vạch tối trong ánh sáng sao cho biết nó nóng bao nhiêu, làm từ gì, và đang tiến lại gần hay lùi xa chúng ta như thế nào? Và khi một “ngôi sao” thật ra là hai sao quay quanh nhau, làm sao cân được từng sao chỉ bằng quang phổ?
 
 ## Tính năng
 
@@ -43,7 +43,8 @@ Bốn thí nghiệm của Aurora-LAB cùng xoay quanh một ý tưởng nền t�
 | 🌍 **Mặt Trời – Trái Đất 3D** | Gió Mặt Trời, sóng xung kích, từ quyển và vành cực quang trong không gian 3D; Trái Đất quay quanh Mặt Trời; kéo để xoay, cuộn để phóng to. |
 | 🔥 **Ngọn lửa và kính phân quang** | 7 muối kim loại. Ảnh qua thị kính có nhiều lớp: màu mắt thấy, đồ thị cường độ, vạch thật kèm nguồn gốc (nguyên tử hay phân tử) và năng lượng photon. |
 | ⭐ **Đọc phổ sao** | 7 loại quang phổ O, B, A, F, G, K, M. Phổ liên tục theo đường cong vật đen kèm đỉnh Wien, các vạch hấp thụ đặc trưng (Ca II H và K, dãy Balmer, He I, He II, Mg, Na D, dải TiO) và vạch O₂ của khí quyển Trái Đất. Kéo vận tốc xuyên tâm (±300 km/s) để thấy các vạch dịch chuyển Doppler trong ô phóng to. |
-| 🎯 **Thử thách** | Bắt đủ 4 vạch Balmer, đổi màu cực quang, xác định 3 mẫu muối chưa biết và loại quang phổ của 3 ngôi sao bí ẩn chỉ bằng quang phổ. |
+| 🌗 **Sao đôi quang phổ** | Ba hệ sao đôi có thật (Mizar A, Spica, Capella) chạy theo quỹ đạo công bố. Chụp phổ để đo vận tốc của hai sao, vẽ hai đường cong vận tốc xuyên tâm, rồi từ biên độ vận tốc và chu kỳ tính ra khối lượng từng sao. Đổi góc nghiêng $i$ của quỹ đạo để thấy vì sao nhiều sao đôi rất khó phát hiện. Khung 3D (three.js) cho thấy quỹ đạo, hướng nhìn từ Trái Đất, góc $i$ và mũi tên vận tốc; bấm một nút để xem hệ sao đúng như từ Trái Đất. |
+| 🎯 **Thử thách** | Bắt đủ 4 vạch Balmer, đổi màu cực quang, xác định 3 mẫu muối chưa biết, loại quang phổ của 3 ngôi sao bí ẩn chỉ bằng quang phổ, và cân khối lượng một hệ sao đôi với sai số dưới 5%. |
 | 📖 **USACodex** | 8 bài học có mô phỏng riêng; mỗi bài có “Thử ngay”, “Hiểu lầm thường gặp” và mục mở rộng “Tìm hiểu chuyên sâu” có dẫn nguồn. Kèm bảng dữ liệu vạch phổ, máy tính năng lượng photon và bài tập có đáp án. |
 | 🧑‍🚀 **Sên phi hành gia** | Linh vật 3D đi cùng người học: gợi ý bước tiếp theo, giải thích điều đang thấy, chạy tới chỗ vừa có sự kiện, mừng khi bạn hoàn thành thử thách. |
 | ∑ **Công thức chuẩn** | Mọi công thức và ký hiệu hiển thị bằng LaTeX (KaTeX). |
@@ -86,14 +87,25 @@ $$\lambda_{\max} \approx \frac{b}{T}, \qquad b \approx 2{,}898 \times 10^{6}\ \m
 
 nên sao loại O (trên 30 000 K) có đỉnh ở tử ngoại còn sao loại M (2 400–3 700 K) có đỉnh ở hồng ngoại. Lớp khí lạnh hơn bên ngoài hấp thụ đúng những bước sóng mà nguyên tử của nó phát ra, để lại vạch tối. Nhiệt độ quyết định nguyên tử nào được kích thích hay bị ion hóa, nên mỗi loại sao có một bộ vạch riêng: He II chỉ có ở sao O, hydrogen đậm nhất ở sao A, Ca II H và K đậm ở sao G–K, dải TiO đặc trưng cho sao M. Khi sao chuyển động dọc hướng nhìn với vận tốc $v$, mọi vạch của nó dịch một đoạn $\Delta\lambda = \lambda\, v / c$; với $v = 30\ \mathrm{km/s}$, vạch Hα 656,3 nm chỉ dịch khoảng 0,066 nm. Vạch O₂ của khí quyển Trái Đất thì đứng yên.
 
+**Cân sao bằng quang phổ.** Hai sao trong một hệ sao đôi cùng quay quanh khối tâm chung, luôn ở hai phía của nó, nên vạch của chúng dịch Doppler ngược chiều nhau. Vận tốc xuyên tâm của sao A theo thời gian là
+
+$$v_A = \gamma + K_A\left[\cos(\nu + \omega) + e\cos\omega\right],$$
+
+với $\gamma$ là vận tốc khối tâm, $\nu$ là góc dị thường thật tính từ phương trình Kepler, $e$ là tâm sai và $\omega$ là góc cận tinh; sao B có dấu ngược lại và biên độ $K_B$. Sao nặng hơn ở gần khối tâm hơn nên chạy chậm hơn: $M_A / M_B = K_B / K_A$. Thêm chu kỳ $P$, định luật Kepler thứ ba cho
+
+$$M_A \sin^3 i = 1{,}0361 \times 10^{-7}\,(1 - e^2)^{3/2}\,(K_A + K_B)^2\,K_B\,P \quad (M_\odot),$$
+
+với $K$ tính bằng km/s và $P$ bằng ngày; $M_B$ thì đổi $K_B$ thành $K_A$. Quang phổ chỉ đo được phần vận tốc dọc hướng nhìn, nên phải biết góc nghiêng $i$ từ phép đo khác (giao thoa kế, hoặc hai sao che khuất nhau) mới ra khối lượng thật.
+
 ## Độ chính xác
 
 - Bước sóng, mức năng lượng và thời gian sống của nguyên tử lấy từ **NIST Atomic Spectra Database** (Kramida và cs., 2024). Vạch dưới 200 nm là bước sóng trong chân không, còn lại là bước sóng trong không khí.
 - Hằng số vật lý theo **CODATA 2018**. Dải phân tử trong ngọn lửa ghi vị trí đỉnh dải theo Gaydon, *The Spectroscopy of Flames* (1974).
 - Kiến thức về cực quang đối chiếu với các bài báo có bình duyệt (Slanger & Copeland 2003; Solomon và cs. 1988; Fang và cs. 2010) và tài liệu của **NOAA Space Weather Prediction Center**.
 - Khoảng nhiệt độ, màu và vạch đặc trưng của bảy loại quang phổ theo OpenStax ***Astronomy 2e***, bảng 17.2 (Fraknoi và cs., 2022) và Gray & Corbally, *Stellar Spectral Classification* (2009). Nhiệt độ hiệu dụng của Mặt Trời 5 772 K theo nghị quyết **IAU 2015 B3**. Phổ liên tục được vẽ theo vật đen ở một nhiệt độ đại diện cho mỗi loại; đây là phép gần đúng, vì phổ sao thật còn có bước nhảy Balmer và rất nhiều vạch nhỏ chồng lên nhau.
+- Quỹ đạo, khối lượng, bán kính và nhiệt độ của ba hệ sao đôi lấy từ các bài báo có bình duyệt: Mizar A theo Behr và cs. (2011), góc nghiêng $i$ theo Hummel và cs. (1998); Spica theo Tkachenko và cs. (2016); Capella theo Torres và cs. (2015). Sự kiện phát hiện sao đôi quang phổ đầu tiên theo Pickering (1890). Hằng số trong công thức khối lượng tính từ $GM_\odot$ danh định của nghị quyết **IAU 2015 B3**. Ứng dụng so khối lượng người học đo được với giá trị công bố.
 - Mỗi bài trong USACodex ghi nguồn riêng; danh sách đầy đủ ở mục *USACodex → Ứng dụng & tài liệu tham khảo*.
-- **Những gì là minh họa:** tỉ lệ cường độ trong hoạt cảnh, tốc độ chuyển động, hình dạng dải cực quang, độ đậm và bề rộng các vạch hấp thụ trong phổ sao, sóng ánh sáng quanh sao, kích thước và khoảng cách trong khung 3D Mặt Trời – Trái Đất (Trái Đất quay một vòng quanh Mặt Trời trong khoảng 80 giây thay vì một năm). Các chỗ đơn giản hóa đều được ghi chú ngay trên giao diện.
+- **Những gì là minh họa:** tỉ lệ cường độ trong hoạt cảnh, tốc độ chuyển động, hình dạng dải cực quang, độ đậm và bề rộng các vạch hấp thụ trong phổ sao, sóng ánh sáng quanh sao, kích thước và khoảng cách trong khung 3D Mặt Trời – Trái Đất (Trái Đất quay một vòng quanh Mặt Trời trong khoảng 80 giây thay vì một năm), thời gian trong thí nghiệm sao đôi (một vòng quỹ đạo tua còn 6–24 giây), cỡ hai sao của Mizar A (nguồn không cho bán kính) và nhiệt độ 9 000 K của chúng (giá trị đại diện cho loại A, vì nguồn chỉ cho loại quang phổ). Quỹ đạo sao đôi trong khung 3D theo đúng tỉ lệ; cỡ sao của Spica và Capella cũng theo tỉ lệ thật. Các chỗ đơn giản hóa đều được ghi chú ngay trên giao diện.
 
 ## Chạy trên máy của bạn
 
@@ -143,6 +155,8 @@ assets/js/
   sunearth3d.js     Khung 3D Mặt Trời – gió Mặt Trời – từ quyển (three.js, tải khi cần)
   sim-flame.js      Thí nghiệm Ngọn lửa và kính phân quang
   sim-star.js       Thí nghiệm Đọc phổ sao: loại quang phổ O–M, vật đen, hiệu ứng Doppler
+  sim-binary.js     Chế độ Sao đôi quang phổ: quỹ đạo Kepler, đường cong vận tốc, cân khối lượng
+  binary3d.js       Khung 3D quỹ đạo sao đôi, hướng nhìn và góc nghiêng (three.js, tải khi cần)
   codex.js          USACodex: 8 bài mô phỏng khái niệm, trích dẫn tài liệu
   codex-deep.js     Nội dung “Thử ngay”, “Hiểu lầm thường gặp”, “Tìm hiểu chuyên sâu”
   wave3d.js         Sóng điện từ 3D (bài 1 của USACodex)

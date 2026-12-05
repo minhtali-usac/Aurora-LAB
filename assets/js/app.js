@@ -164,6 +164,7 @@
       if (tab === 'aurora' && o.s != null) { AL.SimAurora.setE(o.s); AL.SimAurora.afterChange(); }
       if (tab === 'flame' && o.scope) setTimeout(() => AL.SimFlame.toggleScope(true), 500);
       if (tab === 'star') {
+        if (AL.SimStar.bin !== !!o.bin) AL.SimStar.setBin(!!o.bin, true);
         if (o.cls) AL.SimStar.setClass(o.cls);
         if (o.v != null) AL.SimStar.v = o.v;
         if (o.split) setTimeout(() => AL.SimStar.toggleSplit(true), 500);
@@ -239,9 +240,10 @@
 
   // ================= Quiz =================
   function renderQuiz() {
-    const qs = D.quiz[store.state.tab], body = $('#quiz-body');
-    const names = { atom: 'Nguyên tử phát photon', aurora: 'Cực quang theo độ cao', flame: 'Ngọn lửa → kính phân quang', star: 'Đọc phổ sao' };
-    $('#quiz-title').textContent = 'Kiểm tra nhanh · ' + names[store.state.tab];
+    const key = sim && sim.bin ? 'binary' : store.state.tab; // thí nghiệm Đọc phổ sao có bộ câu hỏi riêng cho sao đôi
+    const qs = D.quiz[key], body = $('#quiz-body');
+    const names = { atom: 'Nguyên tử phát photon', aurora: 'Cực quang theo độ cao', flame: 'Ngọn lửa → kính phân quang', star: 'Đọc phổ sao', binary: 'Sao đôi quang phổ' };
+    $('#quiz-title').textContent = 'Kiểm tra nhanh · ' + names[key];
     let right = 0, answered = 0;
     const score = h('p', { class: 'quiz-score' });
     const list = qs.map((q, i) => {

@@ -64,9 +64,11 @@
       for (const l of cand) {
         if (l.nm < 380 || l.nm > 780) continue;
         const d = Math.abs(this.xFor(l.nm) - x) - (l.w ? (l.w / SPAN) * (this.w - PAD * 2) * 0.5 : 0);
-        if (d < bd) { bd = d; best = l.id; }
+        if (d < bd) { bd = d; best = l; }
       }
-      return best;
+      // sao đôi: cùng một vạch có hai mục (sao A, sao B); nhớ mục gần nhất để chú thích đúng sao
+      this.hitAb = best && L.absorb && L.absorb.includes(best) ? best : null;
+      return best ? best.id : null;
     },
 
     setHover(id) {
@@ -78,10 +80,10 @@
       const eV = AL.eV(info.nm);
       const sel = AL.store.state.line === id;
       // vạch hấp thụ của sao: bước sóng quan sát có thể lệch khỏi giá trị phòng thí nghiệm (Doppler)
-      const ab = this.last && this.last.absorb && this.last.absorb.find((l) => l.id === id);
+      const ab = (this.hitAb && this.hitAb.id === id && this.hitAb) || (this.last && this.last.absorb && this.last.absorb.find((l) => l.id === id));
       const shift = ab ? ab.nm - info.nm : 0;
       tip.innerHTML =
-        `<div class="tip-h"><i style="background:${AL.nmCSS(info.nm)}"></i><b>${AL.fmt(info.nm, 1)} nm</b><span>${AL.colorName(info.nm)}${ab ? ' · vạch tối' : ''}</span></div>` +
+        `<div class="tip-h"><i style="background:${AL.nmCSS(info.nm)}"></i><b>${AL.fmt(info.nm, 1)} nm</b><span>${AL.colorName(info.nm)}${ab ? (ab.who ? ' · vạch tối của sao ' + ab.who : ' · vạch tối') : ''}</span></div>` +
         `<div class="tip-sp"><b style="color:${sp.color || '#fff'}">${sp.sym || ''}</b> ${AL.esc(sp.name || '')}${info.tr ? ' · ' + info.tr : ''}${info.mol ? ' · ' + info.mol : ''}</div>` +
         `<div class="tip-kv">ΔE = ${AL.fmt(eV, 2)} eV${info.alt ? ' · độ cao ' + info.alt : ''}${info.w ? ' · rộng ~' + info.w + ' nm' : ''}${info.fr ? ' · Fraunhofer ' + info.fr : ''}</div>` +
         (Math.abs(shift) > 0.0005 ? `<div class="tip-kv">Quan sát ${AL.fmt(ab.nm, 2)} nm · lệch ${shift > 0 ? '+' : '−'}${AL.fmt(Math.abs(shift), 3)} nm</div>` : '') +

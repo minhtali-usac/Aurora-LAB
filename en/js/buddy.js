@@ -46,11 +46,15 @@
       'Hydrogen lines are strongest in A-type stars. Compare an A star with a G star (like the Sun) and see how they differ.',
       'Drag the “Radial velocity” slider and watch the zoom box: the star’s lines slide, while the O₂ lines of Earth’s atmosphere stay put.',
       'Ready? Click “Start” in the Challenge box to identify the class of a mystery star.',
+      'Switch to “Spectroscopic binary” at the top of the control panel: two stars orbit each other, and their spectrum lets us weigh each one.',
     ],
+    binary: D.tips.binary,
   };
   const CONCEPT = { atom: 'emit', aurora: 'quench', flame: 'spectra', star: 'spectra' };
-  const nextIx = { atom: 0, aurora: 0, flame: 0, star: 0 };
+  const nextIx = { atom: 0, aurora: 0, flame: 0, star: 0, binary: 0 };
   const tab = () => (AL.store && AL.store.state.tab) || 'atom';
+  // gợi ý theo chế độ: thí nghiệm Đọc phổ sao có chế độ sao đôi riêng
+  const topic = () => (tab() === 'star' && AL.SimStar && AL.SimStar.bin ? 'binary' : tab());
 
   // ---------- Menu ----------
   let menu;
@@ -80,7 +84,7 @@
   }
   function close() { if (menu) { menu.hidden = true; $('#mascot').setAttribute('aria-expanded', 'false'); } }
 
-  function hint() { const t = tab(), l = NEXT[t]; say(l[nextIx[t]++ % l.length], 'think'); }
+  function hint() { const t = topic(), l = NEXT[t]; say(l[nextIx[t]++ % l.length], 'think'); }
   function explain() {
     const dlg = document.querySelector('dialog[open]');
     if (dlg && dlg.id === 'codex') { const k = $('#cx-key'); say('The most important idea of this lesson: ' + (k ? k.textContent : ''), 'think'); return; }

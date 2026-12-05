@@ -34,7 +34,7 @@ Its four experiments share one core idea: **every element has its own "fingerpri
 1. **Atoms emit photons.** An electron can only occupy certain energy levels. When it drops from a higher level to a lower one, it emits a single photon carrying exactly the energy difference $\Delta E$, with wavelength $\lambda = hc/\Delta E$. Why does each element shine with its own set of colours?
 2. **Aurora by altitude.** Electrons accelerated in the magnetosphere plunge into the upper atmosphere and excite oxygen and nitrogen. Why is the aurora green at about 100–150 km, red above 200 km, and pink-violet along its lower edge?
 3. **From flame to spectroscope.** Lithium and strontium both turn a flame red, yet their spectra are completely different. How can an element be identified from its light alone?
-4. **Reading starlight.** The Sun is yellow, Rigel blue-white, Betelgeuse red. What do the dark lines in a star's light reveal about how hot it is, what it is made of, and whether it is moving towards or away from us?
+4. **Reading starlight.** The Sun is yellow, Rigel blue-white, Betelgeuse red. What do the dark lines in a star's light reveal about how hot it is, what it is made of, and whether it is moving towards or away from us? And when a "star" is really two stars orbiting each other, how can each one be weighed from its spectrum alone?
 
 ## Features
 
@@ -45,7 +45,8 @@ Its four experiments share one core idea: **every element has its own "fingerpri
 | 🌍 **Sun–Earth in 3D** | Solar wind, bow shock, magnetosphere and auroral ovals in 3D, with the Earth orbiting the Sun; drag to rotate, scroll to zoom. |
 | 🔥 **Flame and spectroscope** | 7 metal salts. The eyepiece view is layered: the colour the eye sees, an intensity plot, the actual lines labelled with their origin (atom or molecule) and photon energy. |
 | ⭐ **Reading starlight** | The seven spectral classes O, B, A, F, G, K, M. A blackbody continuum with its Wien peak, the characteristic absorption lines (Ca II H and K, the Balmer series, He I, He II, Mg, Na D, TiO bands) and the O₂ lines of Earth's atmosphere. Drag the radial velocity (±300 km/s) to watch the lines shift by the Doppler effect in a zoom box. |
-| 🎯 **Challenges** | Catch all four visible Balmer lines, turn the aurora red, identify three unknown salts and the spectral class of three mystery stars from their spectra alone. |
+| 🌗 **Spectroscopic binaries** | Three real binary systems (Mizar A, Spica, Capella) moving on their published orbits. Take spectra to measure both stars' velocities, build the two radial-velocity curves, then work out each star's mass from the velocity semi-amplitudes and the period. Change the orbital inclination $i$ to see why many binaries are so hard to detect. A 3D view (three.js) shows the orbits, the line of sight to Earth, the angle $i$ and velocity arrows; one click shows the system exactly as seen from Earth. |
+| 🎯 **Challenges** | Catch all four visible Balmer lines, turn the aurora red, identify three unknown salts and the spectral class of three mystery stars from their spectra alone, and weigh a binary system to within 5%. |
 | 📖 **USACodex** | 8 lessons, each with its own simulation, a "Try it" activity, a "Common misconception" card and an expandable "Deep dive" section with citations. Plus a spectral-line table, a photon-energy calculator and worked exercises. |
 | 🧑‍🚀 **The Astronaut Slug** | A 3D mascot that travels with the learner: suggests the next step, explains what is on screen, runs to wherever something just happened, and celebrates completed challenges. |
 | ∑ **Proper formulas** | All equations and symbols are typeset with LaTeX (KaTeX). |
@@ -88,14 +89,25 @@ $$\lambda_{\max} \approx \frac{b}{T}, \qquad b \approx 2.898 \times 10^{6}\ \mat
 
 so an O-type star (above 30 000 K) peaks in the ultraviolet and an M-type star (2 400–3 700 K) in the infrared. Cooler gas further out absorbs exactly the wavelengths its atoms emit, leaving dark lines. Temperature decides which atoms are excited or ionized, so each class has its own set of lines: He II only in O stars, the strongest hydrogen in A stars, strong Ca II H and K in G–K stars, TiO bands in M stars. When a star moves along our line of sight at velocity $v$, all its lines shift by $\Delta\lambda = \lambda\, v / c$; at $v = 30\ \mathrm{km/s}$ the Hα line at 656.3 nm moves by only about 0.066 nm. The O₂ lines of Earth's atmosphere stay put.
 
+**Weighing stars with a spectrum.** The two stars of a binary orbit a common barycentre, always on opposite sides of it, so their lines are Doppler-shifted in opposite directions. The radial velocity of star A over time is
+
+$$v_A = \gamma + K_A\left[\cos(\nu + \omega) + e\cos\omega\right],$$
+
+where $\gamma$ is the velocity of the barycentre, $\nu$ the true anomaly from Kepler's equation, $e$ the eccentricity and $\omega$ the argument of periastron; star B has the opposite sign and amplitude $K_B$. The heavier star sits closer to the barycentre and moves more slowly: $M_A / M_B = K_B / K_A$. Adding the period $P$, Kepler's third law gives
+
+$$M_A \sin^3 i = 1.0361 \times 10^{-7}\,(1 - e^2)^{3/2}\,(K_A + K_B)^2\,K_B\,P \quad (M_\odot),$$
+
+with $K$ in km/s and $P$ in days; for $M_B$, swap $K_B$ for $K_A$. A spectrum measures only the velocity along our line of sight, so the inclination $i$ must come from another measurement (interferometry, or the two stars eclipsing each other) before the true masses are known.
+
 ## Accuracy
 
 - Atomic wavelengths, energy levels and lifetimes come from the **NIST Atomic Spectra Database** (Kramida et al., 2024). Lines below 200 nm are vacuum wavelengths; all others are air wavelengths.
 - Physical constants follow **CODATA 2018**. Molecular flame bands are given at their peak positions following Gaydon, *The Spectroscopy of Flames* (1974).
 - Auroral physics is checked against peer-reviewed work (Slanger & Copeland 2003; Solomon et al. 1988; Fang et al. 2010) and material from the **NOAA Space Weather Prediction Center**.
 - Temperature ranges, colours and characteristic lines of the seven spectral classes follow OpenStax ***Astronomy 2e***, Table 17.2 (Fraknoi et al., 2022) and Gray & Corbally, *Stellar Spectral Classification* (2009). The Sun's effective temperature of 5 772 K follows **IAU 2015 Resolution B3**. The continuum is drawn as a blackbody at one representative temperature per class; this is an approximation, since real stellar spectra also show the Balmer jump and a forest of small overlapping lines.
+- Orbits, masses, radii and temperatures of the three binaries come from peer-reviewed papers: Mizar A from Behr et al. (2011), with the inclination $i$ from Hummel et al. (1998); Spica from Tkachenko et al. (2016); Capella from Torres et al. (2015). The discovery of the first spectroscopic binary follows Pickering (1890). The constant in the mass formula is derived from the nominal $GM_\odot$ of **IAU 2015 Resolution B3**. The app compares the masses the learner measures with the published values.
 - Every USACodex lesson lists its own sources; the full list is under *USACodex → Applications & references*.
-- **What is illustrative:** intensity ratios in the animations, speeds of motion, the shape of auroral curtains, the strength and width of absorption lines in the stellar spectra, the light waves around the star, and the sizes and distances in the 3D Sun–Earth view (the Earth completes an orbit in about 80 seconds instead of a year). Every such simplification is noted in the interface itself.
+- **What is illustrative:** intensity ratios in the animations, speeds of motion, the shape of auroral curtains, the strength and width of absorption lines in the stellar spectra, the light waves around the star, the sizes and distances in the 3D Sun–Earth view (the Earth completes an orbit in about 80 seconds instead of a year), time in the binary experiment (one orbit is sped up to 6–24 seconds), and the sizes of Mizar A's two stars (the source gives no radii) and their 9 000 K temperature (a typical A-type value, since the source gives only the spectral type). Binary orbits in the 3D view are to scale, and so are the star sizes for Spica and Capella. Every such simplification is noted in the interface itself.
 
 ## Running it locally
 
@@ -145,6 +157,8 @@ assets/js/
   sunearth3d.js     3D Sun – solar wind – magnetosphere view (three.js, loaded on demand)
   sim-flame.js      "Flame and spectroscope" experiment
   sim-star.js       "Reading starlight" experiment: spectral classes O–M, blackbody, Doppler effect
+  sim-binary.js     Spectroscopic-binary mode: Kepler orbits, velocity curves, weighing the stars
+  binary3d.js       3D view of binary orbits, line of sight and inclination (three.js, loaded on demand)
   codex.js          USACodex: 8 concept simulations, citations
   codex-deep.js     "Try it", "Common misconception" and "Deep dive" content
   wave3d.js         3D electromagnetic wave (USACodex lesson 1)

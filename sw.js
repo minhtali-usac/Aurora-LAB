@@ -11,7 +11,7 @@
 'use strict';
 
 // <build-sw> phần này do tools/build-sw.mjs sinh ra, đừng sửa tay
-const VERSION = '6cf92dc8be17';
+const VERSION = '12292986ef8b';
 const SHELL = [
   "assets/css/style.css",
   "assets/img/apple-touch-icon.png",
@@ -23,6 +23,7 @@ const SHELL = [
   "assets/img/logo-usac.png",
   "assets/img/mascot.png",
   "assets/js/app.js",
+  "assets/js/binary3d.js",
   "assets/js/buddy.js",
   "assets/js/codex-deep.js",
   "assets/js/codex.js",
@@ -33,6 +34,7 @@ const SHELL = [
   "assets/js/pwa.js",
   "assets/js/sim-atom.js",
   "assets/js/sim-aurora.js",
+  "assets/js/sim-binary.js",
   "assets/js/sim-flame.js",
   "assets/js/sim-star.js",
   "assets/js/spectrum.js",
@@ -41,6 +43,7 @@ const SHELL = [
   "docs/donate/vietqr.png",
   "en/index.html",
   "en/js/app.js",
+  "en/js/binary3d.js",
   "en/js/buddy.js",
   "en/js/codex-deep.js",
   "en/js/codex.js",
@@ -51,6 +54,7 @@ const SHELL = [
   "en/js/pwa.js",
   "en/js/sim-atom.js",
   "en/js/sim-aurora.js",
+  "en/js/sim-binary.js",
   "en/js/sim-flame.js",
   "en/js/sim-star.js",
   "en/js/spectrum.js",
