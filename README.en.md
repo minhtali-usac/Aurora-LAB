@@ -8,7 +8,7 @@
 
 **A virtual laboratory for atomic light and the aurora**
 
-Pump energy into an electron, change the energy of particles raining into the upper atmosphere, put metal salts into a flame, and watch a spectrum build up in front of you.
+Pump energy into an electron, change the energy of particles raining into the upper atmosphere, put metal salts into a flame, split the light of the stars, and watch a spectrum build up in front of you.
 
 [![Try it](https://img.shields.io/badge/Try%20it-auroralab.clbtvusac.com%2Fen-E4925A?style=for-the-badge)](https://auroralab.clbtvusac.com/en/)
 
@@ -29,11 +29,12 @@ Almost everything we know about the Universe reaches us as light. A star thousan
 
 **Aurora-LAB** is developed by the **STEM & Experiential Learning in Astronomy Research Group (STELLAR) – USAC Astronomy Club** (University of Science, Vietnam National University – Ho Chi Minh City) to let learners discover for themselves how light is "read". It is a static web page: nothing to install, no account, just open it in a browser.
 
-Its three experiments share one core idea: **every element has its own "fingerprint of light".**
+Its four experiments share one core idea: **every element has its own "fingerprint of light".**
 
 1. **Atoms emit photons.** An electron can only occupy certain energy levels. When it drops from a higher level to a lower one, it emits a single photon carrying exactly the energy difference $\Delta E$, with wavelength $\lambda = hc/\Delta E$. Why does each element shine with its own set of colours?
 2. **Aurora by altitude.** Electrons accelerated in the magnetosphere plunge into the upper atmosphere and excite oxygen and nitrogen. Why is the aurora green at about 100–150 km, red above 200 km, and pink-violet along its lower edge?
 3. **From flame to spectroscope.** Lithium and strontium both turn a flame red, yet their spectra are completely different. How can an element be identified from its light alone?
+4. **Reading starlight.** The Sun is yellow, Rigel blue-white, Betelgeuse red. What do the dark lines in a star's light reveal about how hot it is, what it is made of, and whether it is moving towards or away from us?
 
 ## Features
 
@@ -43,12 +44,13 @@ Its three experiments share one core idea: **every element has its own "fingerpr
 | 🌌 **Aurora by altitude** | Drag the electron energy (0.1–30 keV) and watch the glowing band rise, sink and change colour. View it as an atmospheric cross-section or from the ground. |
 | 🌍 **Sun–Earth in 3D** | Solar wind, bow shock, magnetosphere and auroral ovals in 3D, with the Earth orbiting the Sun; drag to rotate, scroll to zoom. |
 | 🔥 **Flame and spectroscope** | 7 metal salts. The eyepiece view is layered: the colour the eye sees, an intensity plot, the actual lines labelled with their origin (atom or molecule) and photon energy. |
-| 🎯 **Challenges** | Catch all four visible Balmer lines, turn the aurora red, identify three unknown salts from their spectra alone. |
+| ⭐ **Reading starlight** | The seven spectral classes O, B, A, F, G, K, M. A blackbody continuum with its Wien peak, the characteristic absorption lines (Ca II H and K, the Balmer series, He I, He II, Mg, Na D, TiO bands) and the O₂ lines of Earth's atmosphere. Drag the radial velocity (±300 km/s) to watch the lines shift by the Doppler effect in a zoom box. |
+| 🎯 **Challenges** | Catch all four visible Balmer lines, turn the aurora red, identify three unknown salts and the spectral class of three mystery stars from their spectra alone. |
 | 📖 **USACodex** | 8 lessons, each with its own simulation, a "Try it" activity, a "Common misconception" card and an expandable "Deep dive" section with citations. Plus a spectral-line table, a photon-energy calculator and worked exercises. |
 | 🧑‍🚀 **The Astronaut Slug** | A 3D mascot that travels with the learner: suggests the next step, explains what is on screen, runs to wherever something just happened, and celebrates completed challenges. |
 | ∑ **Proper formulas** | All equations and symbols are typeset with LaTeX (KaTeX). |
 | 🎚️ **Two modes** | *Basic* keeps things simple for beginners; *Full* adds energy values, transition tables and emission-versus-altitude plots. |
-| 📱 **Any device** | Responsive layout for desktop, tablet and phone; keyboard shortcuts `1` `2` `3`, `Space`, `?`. |
+| 📱 **Any device** | Responsive layout for desktop, tablet and phone; keyboard shortcuts `1`–`4`, `Space`, `?`. |
 | 📶 **Works offline** | After the first visit, both the Vietnamese and English versions are saved on the device and keep working without a connection. It can also be installed as an app on desktop and mobile. |
 
 ## Screenshots
@@ -80,13 +82,20 @@ which gives the handy rule $\lambda\,(\mathrm{nm}) \approx 1240 / \Delta E\,(\ma
 
 **Atomic lines and molecular bands.** In a flame, calcium, strontium, barium and copper form small molecules such as CaOH, SrOH, BaCl and CuCl. Molecules also vibrate and rotate, so instead of a single sharp line they emit a whole band. Through a spectroscope, this is how strontium (a broad red band at 640–690 nm plus a blue line at 460.7 nm) is told apart from lithium (essentially a single red line at 670.8 nm).
 
+**Stellar spectra and the Doppler effect.** A star's hot surface emits a continuous spectrum close to that of a blackbody, peaking according to Wien's law
+
+$$\lambda_{\max} \approx \frac{b}{T}, \qquad b \approx 2.898 \times 10^{6}\ \mathrm{nm\cdot K},$$
+
+so an O-type star (above 30 000 K) peaks in the ultraviolet and an M-type star (2 400–3 700 K) in the infrared. Cooler gas further out absorbs exactly the wavelengths its atoms emit, leaving dark lines. Temperature decides which atoms are excited or ionized, so each class has its own set of lines: He II only in O stars, the strongest hydrogen in A stars, strong Ca II H and K in G–K stars, TiO bands in M stars. When a star moves along our line of sight at velocity $v$, all its lines shift by $\Delta\lambda = \lambda\, v / c$; at $v = 30\ \mathrm{km/s}$ the Hα line at 656.3 nm moves by only about 0.066 nm. The O₂ lines of Earth's atmosphere stay put.
+
 ## Accuracy
 
 - Atomic wavelengths, energy levels and lifetimes come from the **NIST Atomic Spectra Database** (Kramida et al., 2024). Lines below 200 nm are vacuum wavelengths; all others are air wavelengths.
 - Physical constants follow **CODATA 2018**. Molecular flame bands are given at their peak positions following Gaydon, *The Spectroscopy of Flames* (1974).
 - Auroral physics is checked against peer-reviewed work (Slanger & Copeland 2003; Solomon et al. 1988; Fang et al. 2010) and material from the **NOAA Space Weather Prediction Center**.
+- Temperature ranges, colours and characteristic lines of the seven spectral classes follow OpenStax ***Astronomy 2e***, Table 17.2 (Fraknoi et al., 2022) and Gray & Corbally, *Stellar Spectral Classification* (2009). The Sun's effective temperature of 5 772 K follows **IAU 2015 Resolution B3**. The continuum is drawn as a blackbody at one representative temperature per class; this is an approximation, since real stellar spectra also show the Balmer jump and a forest of small overlapping lines.
 - Every USACodex lesson lists its own sources; the full list is under *USACodex → Applications & references*.
-- **What is illustrative:** intensity ratios in the animations, speeds of motion, the shape of auroral curtains, and the sizes and distances in the 3D Sun–Earth view (the Earth completes an orbit in about 80 seconds instead of a year). Every such simplification is noted in the interface itself.
+- **What is illustrative:** intensity ratios in the animations, speeds of motion, the shape of auroral curtains, the strength and width of absorption lines in the stellar spectra, the light waves around the star, and the sizes and distances in the 3D Sun–Earth view (the Earth completes an orbit in about 80 seconds instead of a year). Every such simplification is noted in the interface itself.
 
 ## Running it locally
 
@@ -128,13 +137,14 @@ manifest.webmanifest  Metadata for installing Aurora-LAB as an app
 sw.js                 Service worker: keeps the site on the device for offline use
 assets/css/style.css  All styling
 assets/js/
-  data.js           Single source of data: elements, energy levels, spectral lines, glossary, quizzes, references
+  data.js           Single source of data: elements, energy levels, spectral lines, star classes, glossary, quizzes, references
   core.js           Vietnamese number formatting, wavelength-to-colour, shared state store, KaTeX, Earth rendering
   spectrum.js       The shared 380–780 nm spectrum bar
   sim-atom.js       "Atoms emit photons" experiment
   sim-aurora.js     "Aurora by altitude" experiment
   sunearth3d.js     3D Sun – solar wind – magnetosphere view (three.js, loaded on demand)
   sim-flame.js      "Flame and spectroscope" experiment
+  sim-star.js       "Reading starlight" experiment: spectral classes O–M, blackbody, Doppler effect
   codex.js          USACodex: 8 concept simulations, citations
   codex-deep.js     "Try it", "Common misconception" and "Deep dive" content
   wave3d.js         3D electromagnetic wave (USACodex lesson 1)

@@ -6,8 +6,8 @@
   const AL = window.AL, D = AL.DATA, store = AL.store, h = AL.h, { fmt } = AL;
 
 
-  const SIMS = { atom: AL.SimAtom, aurora: AL.SimAurora, flame: AL.SimFlame };
-  const HASH = { atom: 'nguyen-tu', aurora: 'cuc-quang', flame: 'ngon-lua' };
+  const SIMS = { atom: AL.SimAtom, aurora: AL.SimAurora, flame: AL.SimFlame, star: AL.SimStar };
+  const HASH = { atom: 'nguyen-tu', aurora: 'cuc-quang', flame: 'ngon-lua', star: 'pho-sao' };
   const $ = (s) => document.querySelector(s);
   const mobile = () => window.matchMedia('(max-width: 860px)').matches;
   const storage = {
@@ -102,11 +102,11 @@
         h('span', { html: `Transition selected <b>${AL.fmtNm(tr.nm)}</b>` }),
         h('button', { type: 'button', class: 'x', 'aria-label': 'Clear line', onclick: onClear }, '✕'));
     },
-    mystery(score, onStart) {
+    mystery(score, onStart, txt = {}) {
       return h('section', { class: 'block mystery' },
-        h('div', { class: 'mys-h' }, h('b', null, 'Unknown sample'), h('span', null, `correct ${Math.min(3, score)}/3`)),
-        h('p', { class: 'note' }, 'An unknown salt is in the flame. Identify the metal from its emission spectrum.'),
-        h('button', { type: 'button', class: 'btn-ghost', onclick: onStart }, 'Analyse an unknown sample'));
+        h('div', { class: 'mys-h' }, h('b', null, txt.title || 'Unknown sample'), h('span', null, `correct ${Math.min(3, score)}/3`)),
+        h('p', { class: 'note' }, txt.note || 'An unknown salt is in the flame. Identify the metal from its emission spectrum.'),
+        h('button', { type: 'button', class: 'btn-ghost', onclick: onStart }, txt.btn || 'Analyse an unknown sample'));
     },
     miniEl(sp) {
       return h('button', { type: 'button', class: 'mini-el', style: { '--c': sp.color }, onclick: () => app.sheet(true), 'aria-label': 'Change element' },
@@ -164,6 +164,11 @@
       if (tab === 'atom' && o.ghost) AL.SimAtom.opt.ghost = true;
       if (tab === 'aurora' && o.s != null) { AL.SimAurora.setE(o.s); AL.SimAurora.afterChange(); }
       if (tab === 'flame' && o.scope) setTimeout(() => AL.SimFlame.toggleScope(true), 500);
+      if (tab === 'star') {
+        if (o.cls) AL.SimStar.setClass(o.cls);
+        if (o.v != null) AL.SimStar.v = o.v;
+        if (o.split) setTimeout(() => AL.SimStar.toggleSplit(true), 500);
+      }
       renderPanel();
     },
     openQuiz() { renderQuiz(); $('#dlg-quiz').showModal(); },
@@ -236,7 +241,7 @@
   // ================= Quiz =================
   function renderQuiz() {
     const qs = D.quiz[store.state.tab], body = $('#quiz-body');
-    const names = { atom: 'Atoms emit photons', aurora: 'Aurora by altitude', flame: 'Flame → spectroscope' };
+    const names = { atom: 'Atoms emit photons', aurora: 'Aurora by altitude', flame: 'Flame → spectroscope', star: 'Reading starlight' };
     $('#quiz-title').textContent = 'Quick quiz · ' + names[store.state.tab];
     let right = 0, answered = 0;
     const score = h('p', { class: 'quiz-score' });
@@ -405,7 +410,7 @@
       if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
       const tag = (e.target.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-      if (['1', '2', '3'].includes(e.key)) { switchTab(['atom', 'aurora', 'flame'][+e.key - 1]); return; }
+      if (['1', '2', '3', '4'].includes(e.key)) { switchTab(['atom', 'aurora', 'flame', 'star'][+e.key - 1]); return; }
       if (e.key === '?') { $('#dlg-help').showModal(); return; }
       if (e.key === ' ' && (tag === 'body' || tag === 'canvas' || !e.target.closest('button,a,[tabindex]'))) { e.preventDefault(); sim.primary(); }
     });

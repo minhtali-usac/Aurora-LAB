@@ -8,7 +8,7 @@
 
 **Phòng thí nghiệm ảo về ánh sáng của nguyên tử và cực quang**
 
-Tự tay “cấp năng lượng” cho electron, đổi năng lượng của dòng hạt đổ xuống khí quyển, đưa muối kim loại vào ngọn lửa, và nhìn quang phổ hình thành ngay trước mắt.
+Tự tay “cấp năng lượng” cho electron, đổi năng lượng của dòng hạt đổ xuống khí quyển, đưa muối kim loại vào ngọn lửa, tách ánh sáng của các vì sao, và nhìn quang phổ hình thành ngay trước mắt.
 
 [![Dùng thử](https://img.shields.io/badge/D%C3%B9ng%20th%E1%BB%AD-auroralab.clbtvusac.com-E4925A?style=for-the-badge)](https://auroralab.clbtvusac.com)
 
@@ -27,11 +27,12 @@ Hầu hết những gì loài người biết về vũ trụ đều đến từ 
 
 **Aurora-LAB** do **Nhóm Dự án Giáo dục Thiên văn và Khoa học Thực nghiệm (STELLAR), CLB Thiên văn USAC** (Trường ĐH Khoa học Tự nhiên – ĐHQG-HCM) phát triển, để người học tự mình hiểu cách “đọc” ánh sáng. Đây là một trang web tĩnh: không cần cài đặt, không cần đăng nhập, mở trình duyệt là dùng được.
 
-Ba thí nghiệm của Aurora-LAB cùng xoay quanh một ý tưởng nền tảng: **mỗi nguyên tố có một “dấu vân tay ánh sáng” riêng.**
+Bốn thí nghiệm của Aurora-LAB cùng xoay quanh một ý tưởng nền tảng: **mỗi nguyên tố có một “dấu vân tay ánh sáng” riêng.**
 
 1. **Nguyên tử phát photon.** Electron chỉ được ở những mức năng lượng xác định. Khi rơi từ mức cao xuống mức thấp, nó phát ra một photon mang đúng phần năng lượng chênh lệch $\Delta E$, với bước sóng $\lambda = hc/\Delta E$. Vì sao mỗi nguyên tố lại có bộ màu riêng?
 2. **Cực quang theo độ cao.** Electron được gia tốc trong từ quyển lao xuống tầng cao khí quyển và kích thích oxygen, nitrogen. Vì sao cực quang xanh lục ở khoảng 100–150 km, đỏ ở trên 200 km và tím hồng ở rìa dưới?
 3. **Ngọn lửa → kính phân quang.** Lithium và strontium đều cho lửa đỏ, nhưng quang phổ thì khác hẳn. Làm thế nào nhận ra nguyên tố chỉ từ ánh sáng của nó?
+4. **Đọc phổ sao.** Mặt Trời màu vàng, Rigel lam trắng, Betelgeuse đỏ. Các vạch tối trong ánh sáng sao cho biết nó nóng bao nhiêu, làm từ gì, và đang tiến lại gần hay lùi xa chúng ta như thế nào?
 
 ## Tính năng
 
@@ -41,12 +42,13 @@ Ba thí nghiệm của Aurora-LAB cùng xoay quanh một ý tưởng nền tản
 | 🌌 **Cực quang theo độ cao** | Kéo năng lượng electron (0,1–30 keV) để thấy dải sáng lên cao, xuống thấp và đổi màu. Xem theo mặt cắt khí quyển hoặc từ mặt đất. |
 | 🌍 **Mặt Trời – Trái Đất 3D** | Gió Mặt Trời, sóng xung kích, từ quyển và vành cực quang trong không gian 3D; Trái Đất quay quanh Mặt Trời; kéo để xoay, cuộn để phóng to. |
 | 🔥 **Ngọn lửa và kính phân quang** | 7 muối kim loại. Ảnh qua thị kính có nhiều lớp: màu mắt thấy, đồ thị cường độ, vạch thật kèm nguồn gốc (nguyên tử hay phân tử) và năng lượng photon. |
-| 🎯 **Thử thách** | Bắt đủ 4 vạch Balmer, đổi màu cực quang, xác định 3 mẫu muối chưa biết chỉ bằng quang phổ. |
+| ⭐ **Đọc phổ sao** | 7 loại quang phổ O, B, A, F, G, K, M. Phổ liên tục theo đường cong vật đen kèm đỉnh Wien, các vạch hấp thụ đặc trưng (Ca II H và K, dãy Balmer, He I, He II, Mg, Na D, dải TiO) và vạch O₂ của khí quyển Trái Đất. Kéo vận tốc xuyên tâm (±300 km/s) để thấy các vạch dịch chuyển Doppler trong ô phóng to. |
+| 🎯 **Thử thách** | Bắt đủ 4 vạch Balmer, đổi màu cực quang, xác định 3 mẫu muối chưa biết và loại quang phổ của 3 ngôi sao bí ẩn chỉ bằng quang phổ. |
 | 📖 **USACodex** | 8 bài học có mô phỏng riêng; mỗi bài có “Thử ngay”, “Hiểu lầm thường gặp” và mục mở rộng “Tìm hiểu chuyên sâu” có dẫn nguồn. Kèm bảng dữ liệu vạch phổ, máy tính năng lượng photon và bài tập có đáp án. |
 | 🧑‍🚀 **Sên phi hành gia** | Linh vật 3D đi cùng người học: gợi ý bước tiếp theo, giải thích điều đang thấy, chạy tới chỗ vừa có sự kiện, mừng khi bạn hoàn thành thử thách. |
 | ∑ **Công thức chuẩn** | Mọi công thức và ký hiệu hiển thị bằng LaTeX (KaTeX). |
 | 🎚️ **Hai chế độ** | *Cơ bản* gọn cho người mới; *Đầy đủ* thêm số liệu năng lượng, bảng chuyển mức, biểu đồ cường độ theo độ cao. |
-| 📱 **Mọi thiết bị** | Giao diện co giãn cho máy tính, máy tính bảng và điện thoại; phím tắt `1` `2` `3`, `Space`, `?`. |
+| 📱 **Mọi thiết bị** | Giao diện co giãn cho máy tính, máy tính bảng và điện thoại; phím tắt `1`–`4`, `Space`, `?`. |
 | 📶 **Dùng khi không có mạng** | Sau lần mở đầu tiên, cả bản tiếng Việt và tiếng Anh được lưu vào máy và chạy khi mất kết nối. Có thể cài như một ứng dụng trên máy tính và điện thoại. |
 
 ## Hình ảnh
@@ -78,13 +80,20 @@ nên một cách tính nhanh là $\lambda\,(\mathrm{nm}) \approx 1240 / \Delta E
 
 **Vạch nguyên tử và dải phân tử.** Trong ngọn lửa, calcium, strontium, barium và copper tạo ra các phân tử nhỏ như CaOH, SrOH, BaCl, CuCl. Phân tử còn dao động và quay, nên thay vì một vạch mảnh, nó phát ra cả một dải. Nhìn qua kính phân quang, đó là cách phân biệt strontium (dải đỏ rộng 640–690 nm kèm vạch lam 460,7 nm) với lithium (gần như chỉ một vạch đỏ 670,8 nm).
 
+**Phổ sao và hiệu ứng Doppler.** Bề mặt nóng của sao phát phổ liên tục gần giống vật đen, với đỉnh phổ theo định luật Wien
+
+$$\lambda_{\max} \approx \frac{b}{T}, \qquad b \approx 2{,}898 \times 10^{6}\ \mathrm{nm\cdot K},$$
+
+nên sao loại O (trên 30 000 K) có đỉnh ở tử ngoại còn sao loại M (2 400–3 700 K) có đỉnh ở hồng ngoại. Lớp khí lạnh hơn bên ngoài hấp thụ đúng những bước sóng mà nguyên tử của nó phát ra, để lại vạch tối. Nhiệt độ quyết định nguyên tử nào được kích thích hay bị ion hóa, nên mỗi loại sao có một bộ vạch riêng: He II chỉ có ở sao O, hydrogen đậm nhất ở sao A, Ca II H và K đậm ở sao G–K, dải TiO đặc trưng cho sao M. Khi sao chuyển động dọc hướng nhìn với vận tốc $v$, mọi vạch của nó dịch một đoạn $\Delta\lambda = \lambda\, v / c$; với $v = 30\ \mathrm{km/s}$, vạch Hα 656,3 nm chỉ dịch khoảng 0,066 nm. Vạch O₂ của khí quyển Trái Đất thì đứng yên.
+
 ## Độ chính xác
 
 - Bước sóng, mức năng lượng và thời gian sống của nguyên tử lấy từ **NIST Atomic Spectra Database** (Kramida và cs., 2024). Vạch dưới 200 nm là bước sóng trong chân không, còn lại là bước sóng trong không khí.
 - Hằng số vật lý theo **CODATA 2018**. Dải phân tử trong ngọn lửa ghi vị trí đỉnh dải theo Gaydon, *The Spectroscopy of Flames* (1974).
 - Kiến thức về cực quang đối chiếu với các bài báo có bình duyệt (Slanger & Copeland 2003; Solomon và cs. 1988; Fang và cs. 2010) và tài liệu của **NOAA Space Weather Prediction Center**.
+- Khoảng nhiệt độ, màu và vạch đặc trưng của bảy loại quang phổ theo OpenStax ***Astronomy 2e***, bảng 17.2 (Fraknoi và cs., 2022) và Gray & Corbally, *Stellar Spectral Classification* (2009). Nhiệt độ hiệu dụng của Mặt Trời 5 772 K theo nghị quyết **IAU 2015 B3**. Phổ liên tục được vẽ theo vật đen ở một nhiệt độ đại diện cho mỗi loại; đây là phép gần đúng, vì phổ sao thật còn có bước nhảy Balmer và rất nhiều vạch nhỏ chồng lên nhau.
 - Mỗi bài trong USACodex ghi nguồn riêng; danh sách đầy đủ ở mục *USACodex → Ứng dụng & tài liệu tham khảo*.
-- **Những gì là minh họa:** tỉ lệ cường độ trong hoạt cảnh, tốc độ chuyển động, hình dạng dải cực quang, kích thước và khoảng cách trong khung 3D Mặt Trời – Trái Đất (Trái Đất quay một vòng quanh Mặt Trời trong khoảng 80 giây thay vì một năm). Các chỗ đơn giản hóa đều được ghi chú ngay trên giao diện.
+- **Những gì là minh họa:** tỉ lệ cường độ trong hoạt cảnh, tốc độ chuyển động, hình dạng dải cực quang, độ đậm và bề rộng các vạch hấp thụ trong phổ sao, sóng ánh sáng quanh sao, kích thước và khoảng cách trong khung 3D Mặt Trời – Trái Đất (Trái Đất quay một vòng quanh Mặt Trời trong khoảng 80 giây thay vì một năm). Các chỗ đơn giản hóa đều được ghi chú ngay trên giao diện.
 
 ## Chạy trên máy của bạn
 
@@ -126,13 +135,14 @@ manifest.webmanifest  Thông tin để cài Aurora-LAB như một ứng dụng
 sw.js                 Service worker: lưu trang vào máy để dùng khi không có mạng
 assets/css/style.css  Toàn bộ giao diện
 assets/js/
-  data.js           Cơ sở dữ liệu duy nhất: nguyên tố, mức năng lượng, vạch phổ, thuật ngữ, câu hỏi, tài liệu tham khảo
+  data.js           Cơ sở dữ liệu duy nhất: nguyên tố, mức năng lượng, vạch phổ, loại sao, thuật ngữ, câu hỏi, tài liệu tham khảo
   core.js           Định dạng số kiểu Việt Nam, màu theo bước sóng, store trạng thái chung, KaTeX, vẽ Trái Đất
-  spectrum.js       Thanh phổ 380–780 nm dùng chung cho ba thí nghiệm
+  spectrum.js       Thanh phổ 380–780 nm dùng chung cho bốn thí nghiệm (phổ phát xạ và phổ hấp thụ)
   sim-atom.js       Thí nghiệm Nguyên tử phát photon
   sim-aurora.js     Thí nghiệm Cực quang theo độ cao
   sunearth3d.js     Khung 3D Mặt Trời – gió Mặt Trời – từ quyển (three.js, tải khi cần)
   sim-flame.js      Thí nghiệm Ngọn lửa và kính phân quang
+  sim-star.js       Thí nghiệm Đọc phổ sao: loại quang phổ O–M, vật đen, hiệu ứng Doppler
   codex.js          USACodex: 8 bài mô phỏng khái niệm, trích dẫn tài liệu
   codex-deep.js     Nội dung “Thử ngay”, “Hiểu lầm thường gặp”, “Tìm hiểu chuyên sâu”
   wave3d.js         Sóng điện từ 3D (bài 1 của USACodex)

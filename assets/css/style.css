@@ -165,6 +165,7 @@ kbd {
 }
 .stage {
   display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0;
+  grid-template-columns: minmax(0, 1fr); /* gợi ý dài ở thanh trạng thái không được nới rộng khung */
   border: 1px solid var(--line-2); border-radius: var(--r-lg); overflow: hidden;
   background: #020307;
   box-shadow: 0 24px 70px -36px rgba(var(--accent-rgb), 0.35);
@@ -761,6 +762,9 @@ sup { font-size: 0.68em; line-height: 0; vertical-align: 0.5em; }
 @media (max-width: 380px) {
   .brand-name { font-size: 14px; }
   .tab-num { display: none; }
+  /* bốn tab trên một hàng: giữ mỗi tên tab trên một dòng */
+  .tab { padding-left: 4px; padding-right: 4px; }
+  .tab-title { white-space: nowrap; font-size: 12.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

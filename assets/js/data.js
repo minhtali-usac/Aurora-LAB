@@ -247,6 +247,74 @@
     { id: 'N2p-391.4', sp: 'N2p', group: 'violet', alt: '≈ 90–110 km', eye: 0.15 },
   ];
 
+  // ---------- Đọc phổ sao ----------
+  // Bảy loại quang phổ Harvard, nóng nhất → nguội nhất. range, look, key, ex theo Fraknoi và cs. (2022),
+  // Astronomy 2e, bảng 17.2. T là nhiệt độ ĐẠI DIỆN (nằm trong range) dùng để vẽ phổ liên tục theo vật đen;
+  // riêng loại G dùng nhiệt độ hiệu dụng danh định của Mặt Trời, 5 772 K (IAU 2015, nghị quyết B3).
+  const stars = {
+    sO: { sym: 'O', name: 'Sao loại O', vi: 'nóng nhất', look: 'xanh lam', T: 35000, range: 'trên 30 000 K', ex: '10 Lacertae (O9 V)', key: 'vạch helium ion hóa (He II), hydrogen yếu' },
+    sB: { sym: 'B', name: 'Sao loại B', look: 'lam trắng', T: 15000, range: '10 000–30 000 K', ex: 'Rigel (B8 Ia), Spica (B1 III–IV)', key: 'vạch helium trung hòa (He I), hydrogen mạnh' },
+    sA: { sym: 'A', name: 'Sao loại A', look: 'trắng', T: 9000, range: '7 500–10 000 K', ex: 'Vega (A0 V), Sirius (A1 V)', key: 'vạch hydrogen đậm nhất trong bảy loại' },
+    sF: { sym: 'F', name: 'Sao loại F', look: 'trắng vàng', T: 6700, range: '6 000–7 500 K', ex: 'Procyon (F5 IV–V), Canopus', key: 'hydrogen còn mạnh, Ca II H và K đậm dần' },
+    sG: { sym: 'G', name: 'Sao loại G', vi: 'như Mặt Trời', look: 'vàng', T: 5772, range: '5 200–6 000 K', ex: 'Mặt Trời (G2 V), Capella', key: 'Ca II H và K rất đậm, nhiều vạch kim loại (Fe, Mg, Na)' },
+    sK: { sym: 'K', name: 'Sao loại K', look: 'cam', T: 4400, range: '3 700–5 200 K', ex: 'Arcturus (K1.5 III), Aldebaran (K5 III)', key: 'vạch kim loại trung hòa đậm, hydrogen rất yếu' },
+    sM: { sym: 'M', name: 'Sao loại M', vi: 'nguội nhất', look: 'đỏ', T: 3300, range: '2 400–3 700 K', ex: 'Betelgeuse (M1–M2 Ia–ab), Antares (M1.5 Iab)', key: 'dải phân tử TiO chiếm ưu thế' },
+  };
+  const STAR_ORDER = Object.keys(stars);
+
+  // Vạch hấp thụ trong phổ sao (bước sóng trong không khí theo NIST ASD; dải phân tử ghi vị trí đầu dải).
+  //  k   : độ sâu tương đối theo loại [O, B, A, F, G, K, M]. Đây là XU HƯỚNG định tính theo Gray & Corbally (2009)
+  //        và bảng 17.2 của Astronomy 2e, dùng cho mô phỏng, không phải độ sâu đo được.
+  //  w   : dải phân tử (nm). TiO và O₂ có mép sắc ở phía xanh (đầu dải) rồi nhạt dần về phía đỏ.
+  //  fr  : ký hiệu Fraunhofer (1814). tell: vạch do khí quyển Trái Đất hấp thụ, không dịch theo chuyển động của sao.
+  const BALMER = [0.3, 0.65, 1, 0.7, 0.4, 0.2, 0.08];
+  const starLines = [
+    { sp: 'CaII', nm: 393.4, lab: 'Ca II K', fr: 'K', k: [0.05, 0.1, 0.35, 0.8, 0.95, 0.95, 0.8], d: 'Vạch K của ion calcium (Ca⁺). Cùng vạch H 396,8 nm, đây là cặp vạch tối đậm nhất trong phổ Mặt Trời.' },
+    { sp: 'CaII', nm: 396.8, lab: 'Ca II H', fr: 'H', k: [0.05, 0.1, 0.3, 0.75, 0.9, 0.9, 0.75], d: 'Vạch H của ion calcium (Ca⁺), cặp đôi với vạch K 393,4 nm.' },
+    { sp: 'H', nm: 410.2, lab: 'Hδ', fr: 'h', k: BALMER },
+    { sp: 'Ca', nm: 422.7, lab: 'Ca I', fr: 'g', k: [0, 0, 0.03, 0.15, 0.35, 0.7, 0.85], d: 'Vạch của calcium trung hòa. Sao càng nguội, calcium càng ít bị ion hóa nên vạch này càng đậm.' },
+    { sp: 'CH', nm: 430.8, w: 1.5, lab: 'dải G', fr: 'G', k: [0, 0, 0, 0.2, 0.55, 0.6, 0.3], d: 'Dải G: cụm vạch của gốc CH (lẫn vài vạch sắt và calcium), dấu hiệu quen thuộc của sao loại G và K.' },
+    { sp: 'H', nm: 434.0, lab: 'Hγ', fr: 'G′', k: BALMER },
+    { sp: 'Fe', nm: 438.4, lab: 'Fe I', fr: 'd', k: [0, 0, 0.05, 0.25, 0.45, 0.6, 0.45], d: 'Một trong hàng nghìn vạch của sắt trong phổ Mặt Trời.' },
+    { sp: 'He', nm: 447.1, lab: 'He I', k: [0.35, 0.55, 0.05, 0, 0, 0, 0], d: 'Vạch helium trung hòa. Phải nóng trên khoảng 10 000 K mới đủ kích thích helium, nên vạch này chỉ có ở sao loại O và B.' },
+    { sp: 'MgII', nm: 448.1, lab: 'Mg II', k: [0.05, 0.25, 0.35, 0.15, 0.05, 0, 0], d: 'Vạch của ion magnesium (Mg⁺). So độ đậm của nó với vạch He I 447,1 nm ngay bên cạnh là cách cổ điển để phân biệt sao loại B với sao loại A.' },
+    { sp: 'HeII', nm: 454.1, lab: 'He II', k: [0.35, 0, 0, 0, 0, 0, 0], d: 'Vạch helium ion hóa (He⁺). Chỉ sao loại O mới đủ nóng để ion hóa helium.' },
+    { sp: 'HeII', nm: 468.6, lab: 'He II', k: [0.5, 0.02, 0, 0, 0, 0, 0], d: 'Vạch He II mạnh nhất trong vùng nhìn thấy, dấu hiệu nhận biết sao loại O.' },
+    { sp: 'TiO', nm: 476.1, w: 6, lab: 'TiO', k: [0, 0, 0, 0, 0, 0.03, 0.45] },
+    { sp: 'H', nm: 486.1, lab: 'Hβ', fr: 'F', k: BALMER },
+    { sp: 'He', nm: 492.2, lab: 'He I', k: [0.15, 0.35, 0.02, 0, 0, 0, 0], d: 'Vạch helium trung hòa, có ở sao loại O và B.' },
+    { sp: 'TiO', nm: 495.4, w: 8, lab: 'TiO', k: [0, 0, 0, 0, 0, 0.05, 0.6] },
+    { sp: 'Mg', nm: 516.7, lab: 'Mg b', fr: 'b₄', k: [0, 0, 0.05, 0.2, 0.4, 0.55, 0.45] },
+    { sp: 'TiO', nm: 516.7, w: 9, lab: 'TiO', k: [0, 0, 0, 0, 0, 0.05, 0.6] },
+    { sp: 'Mg', nm: 517.3, lab: 'Mg b', fr: 'b₂', k: [0, 0, 0.08, 0.25, 0.5, 0.65, 0.5] },
+    { sp: 'Mg', nm: 518.4, lab: 'Mg b', fr: 'b₁', k: [0, 0, 0.1, 0.3, 0.55, 0.75, 0.55], d: 'Bộ ba vạch b của magnesium (516,7 · 517,3 · 518,4 nm), rất rõ trong phổ Mặt Trời.' },
+    { sp: 'Fe', nm: 527.0, lab: 'Fe I', fr: 'E₂', k: [0, 0, 0.05, 0.25, 0.45, 0.6, 0.45], d: 'Vạch E₂ của sắt, một trong các vạch Fraunhofer đầu tiên được đặt tên.' },
+    { sp: 'HeII', nm: 541.2, lab: 'He II', k: [0.3, 0, 0, 0, 0, 0, 0], d: 'Vạch helium ion hóa, chỉ có ở sao loại O.' },
+    { sp: 'TiO', nm: 544.8, w: 10, lab: 'TiO', k: [0, 0, 0, 0, 0, 0.05, 0.7] },
+    { sp: 'He', nm: 587.6, lab: 'He I', fr: 'D₃', k: [0.3, 0.45, 0.03, 0, 0, 0, 0], d: 'Vạch vàng của helium. Năm 1868, helium được phát hiện nhờ chính vạch này trong ánh sáng Mặt Trời, gần 30 năm trước khi tìm thấy nó trên Trái Đất.' },
+    { sp: 'Na', nm: 589.0, lab: 'Na D', fr: 'D₂', k: [0, 0, 0.05, 0.25, 0.6, 0.8, 0.85] },
+    { sp: 'Na', nm: 589.6, lab: 'Na D', fr: 'D₁', k: [0, 0, 0.04, 0.2, 0.55, 0.75, 0.8] },
+    { sp: 'TiO', nm: 615.9, w: 12, lab: 'TiO', k: [0, 0, 0, 0, 0, 0.08, 0.75] },
+    { sp: 'H', nm: 656.3, lab: 'Hα', fr: 'C', k: BALMER },
+    { sp: 'He', nm: 667.8, lab: 'He I', k: [0.2, 0.3, 0.02, 0, 0, 0, 0], d: 'Vạch helium trung hòa, ngay cạnh Hα.' },
+    { sp: 'O2', nm: 686.7, w: 3, lab: 'O₂', fr: 'B', tell: true, k: 0.45 },
+    { sp: 'TiO', nm: 705.4, w: 16, lab: 'TiO', k: [0, 0, 0, 0, 0, 0.12, 0.85] },
+    { sp: 'O2', nm: 759.4, w: 6, lab: 'O₂', fr: 'A', tell: true, k: 0.7 },
+  ];
+
+  // Chất chỉ xuất hiện trong phổ sao (để hiện tên trên thanh phổ)
+  const starSpecies = {
+    CaII: { sym: 'Ca⁺', name: 'Ion calcium', vi: 'Ca II', color: '#c9a7ff' },
+    He: { sym: 'He', name: 'Helium', vi: 'heli', color: '#9fd4ff' },
+    HeII: { sym: 'He⁺', name: 'Ion helium', vi: 'He II', color: '#7fb2ff' },
+    MgII: { sym: 'Mg⁺', name: 'Ion magnesium', vi: 'Mg II', color: '#b8e3ff' },
+    Mg: { sym: 'Mg', name: 'Magnesium', vi: 'magie', color: '#c8f0a8' },
+    Fe: { sym: 'Fe', name: 'Iron', vi: 'sắt', color: '#ffc58a' },
+    CH: { sym: 'CH', name: 'Gốc CH', vi: 'phân tử', color: '#ffcf8a' },
+    TiO: { sym: 'TiO', name: 'Titanium oxide', vi: 'phân tử', color: '#ff9f7a' },
+    O2: { sym: 'O₂', name: 'Oxygen phân tử', vi: 'khí quyển Trái Đất', color: '#9aa7b8' },
+  };
+
   const terms = {
     photon: 'Hạt ánh sáng: một “gói” năng lượng $E = \\dfrac{hc}{\\lambda}$. Bước sóng λ quyết định màu.',
     electron: 'Hạt mang điện âm ở lớp vỏ nguyên tử; chỉ được ở những mức năng lượng nhất định.',
@@ -269,6 +337,14 @@
     band: 'Phân tử (như CaOH, SrOH) có thêm nhiều mức dao động, nên phát ra cả một dải màu rộng thay vì vạch mảnh.',
     linespec: 'Quang phổ vạch: tập hợp các vạch sáng rời rạc, là “dấu vân tay” riêng của mỗi nguyên tố.',
     nr: 'Chuyển mức không bức xạ: năng lượng bị lấy đi qua va chạm, không tạo ra photon.',
+    absorption: 'Vạch hấp thụ: vạch tối trên nền phổ liên tục. Khí lạnh hơn nằm giữa nguồn sáng và người quan sát hấp thụ photon ở đúng những bước sóng mà nguyên tử của nó có thể phát ra.',
+    blackbody: 'Vật đen: vật lý tưởng hấp thụ mọi bức xạ chiếu tới; phổ nó phát ra chỉ phụ thuộc nhiệt độ. Bề mặt sao phát sáng gần giống một vật đen.',
+    wien: 'Định luật Wien: bước sóng tại đỉnh bức xạ λmax ≈ 2 898 000 nm·K chia cho nhiệt độ T. Vật càng nóng, đỉnh càng lệch về phía bước sóng ngắn.',
+    spectralclass: 'Loại quang phổ: cách xếp sao theo các vạch nổi bật trong phổ. Thứ tự O, B, A, F, G, K, M cũng là thứ tự nhiệt độ bề mặt giảm dần.',
+    doppler: 'Hiệu ứng Doppler: nguồn sáng tiến lại gần thì bước sóng ta nhận được ngắn đi (dịch về phía xanh), lùi ra xa thì dài ra (dịch về phía đỏ). Độ dịch Δλ = λ · v / c.',
+    radialvel: 'Vận tốc xuyên tâm: phần vận tốc của sao dọc theo đường nhìn từ Trái Đất. Quy ước: âm là đang tiến lại gần, dương là đang lùi ra xa.',
+    telluric: 'Vạch của khí quyển Trái Đất: oxygen (O₂) trong không khí hấp thụ quanh 686,7 và 759,4 nm. Các vạch này không dịch chuyển theo chuyển động của sao.',
+    fraunhofer: 'Năm 1814, Joseph von Fraunhofer ghi lại hơn 570 vạch tối trong phổ Mặt Trời và đặt tên các vạch đậm nhất bằng chữ cái A, B, C, D…',
   };
 
   const quiz = {
@@ -305,6 +381,17 @@
         a: ['Vì ngọn lửa có nhiều màu', 'Vì mỗi nguyên tố có một bộ mức năng lượng riêng', 'Vì kính phân quang tự tô màu', 'Vì các muối có vị khác nhau'], c: 1,
         why: 'Các khoảng cách ΔE giữa những mức năng lượng là riêng cho từng nguyên tố, nên bộ bước sóng $\\lambda = \\dfrac{hc}{\\Delta E}$ cũng riêng.' },
     ],
+    star: [
+      { q: 'Các vạch TỐI trong quang phổ của một ngôi sao hình thành như thế nào?',
+        a: ['Bụi trong kính thiên văn che bớt ánh sáng', 'Khí lạnh hơn ở lớp ngoài của sao hấp thụ ánh sáng ở những bước sóng riêng', 'Ngôi sao tắt sáng ở một số màu', 'Mắt người không nhìn thấy các màu đó'], c: 1,
+        why: 'Bề mặt nóng phát ra phổ liên tục. Khí lạnh hơn phía ngoài hấp thụ photon đúng ở các bước sóng mà nguyên tử của nó phát ra, để lại vạch tối: đó là “dấu vân tay” của các nguyên tố trong sao.' },
+      { q: 'Sao loại M có màu đỏ, sao loại B có màu lam trắng. Sao nào nóng hơn?',
+        a: ['Sao loại M', 'Sao loại B', 'Hai sao nóng như nhau', 'Không thể biết từ màu sắc'], c: 1,
+        why: 'Theo định luật Wien, vật càng nóng thì đỉnh bức xạ càng lệch về phía bước sóng ngắn (lam, tím). Sao loại B nóng 10 000–30 000 K, sao loại M chỉ khoảng 2 400–3 700 K.' },
+      { q: 'Mọi vạch tối của một ngôi sao đều lệch về phía ĐỎ so với bước sóng đo trong phòng thí nghiệm. Điều đó cho biết gì?',
+        a: ['Ngôi sao đang lùi ra xa chúng ta', 'Ngôi sao đang tiến lại gần', 'Ngôi sao đang nguội đi', 'Ngôi sao có nhiều hydrogen hơn'], c: 0,
+        why: 'Hiệu ứng Doppler: nguồn lùi xa thì bước sóng nhận được dài ra, Δλ = λ · v / c. Với v = 30 km/s, vạch Hα 656,3 nm chỉ dịch khoảng 0,07 nm, nhưng máy quang phổ hiện đại đo được độ dịch còn nhỏ hơn thế rất nhiều.' },
+    ],
   };
 
   const tips = {
@@ -324,6 +411,12 @@
       'Kéo lăng kính lên tia sáng, hoặc bấm “Qua kính phân quang”.',
       'Lithium và strontium cùng cho ngọn lửa đỏ nhưng quang phổ khác hẳn. Hãy so sánh.',
       'Thử phân tích “Mẫu chưa biết” để rèn kỹ năng nhận diện quang phổ.',
+    ],
+    star: [
+      'Đi lần lượt từ O đến M và để ý vạch hydrogen: nó đậm nhất ở sao loại A rồi yếu dần ở hai phía.',
+      'Kéo thanh “Vận tốc xuyên tâm” rồi nhìn ô phóng to: vạch của sao dịch đi, còn vạch O₂ của khí quyển Trái Đất thì đứng yên.',
+      'Sao loại M có những dải TiO rộng với mép sắc ở phía xanh, rất dễ nhận ra.',
+      'Bấm vào một vạch tối trên thanh phổ để biết nó do nguyên tố nào hấp thụ.',
     ],
   };
 
@@ -352,6 +445,9 @@
     baumjohann:{ kind: 'book',  au: 'Baumjohann, W., & Treumann, R. A.', y: '2012', t: 'Basic Space Plasma Physics (bản hiệu đính)', src: 'Imperial College Press, London', doi: '10.1142/P850', use: 'Lực Lorentz, chuyển động xoắn của hạt quanh đường sức từ.' },
     swpcAurora:{ kind: 'web',   au: 'NOAA Space Weather Prediction Center', y: 'truy cập 11/2026', t: 'Aurora', src: 'swpc.noaa.gov', url: 'https://www.swpc.noaa.gov/phenomena/aurora', use: 'Kiến thức phổ thông về cực quang và dự báo cực quang.' },
     swpcKp:    { kind: 'web',   au: 'NOAA Space Weather Prediction Center', y: 'truy cập 11/2026', t: 'Planetary K-index', src: 'swpc.noaa.gov', url: 'https://www.swpc.noaa.gov/products/planetary-k-index', use: 'Định nghĩa và thang đo chỉ số Kp.' },
+    astro17:   { kind: 'book',  au: 'Fraknoi, A., Morrison, D., & Wolff, S. C.', y: '2022', t: 'Astronomy 2e. Chương 17: Analyzing Starlight', src: 'OpenStax, Rice University (miễn phí)', url: 'https://openstax.org/books/astronomy-2e/pages/17-introduction', use: 'Bảy loại quang phổ O–M: nhiệt độ, màu và vạch đặc trưng (bảng 17.2); đo chuyển động của sao từ quang phổ.' },
+    gray:      { kind: 'book',  au: 'Gray, R. O., & Corbally, C. J.', y: '2009', t: 'Stellar Spectral Classification', src: 'Princeton University Press', use: 'Tiêu chí phân loại quang phổ: He II, He I, Mg II 448,1 nm, Ca II H và K, dải G, dải TiO.' },
+    iauB3:     { kind: 'paper', au: 'Prša, A., Harmanec, P., Torres, G., và cs.', y: '2016', t: 'Nominal values for selected solar and planetary quantities: IAU 2015 Resolution B3', src: 'The Astronomical Journal, 152(2), 41', doi: '10.3847/0004-6256/152/2/41', use: 'Nhiệt độ hiệu dụng danh định của Mặt Trời: 5 772 K.' },
   };
   const REF_ORDER = Object.keys(refs);
   REF_ORDER.forEach((k, i) => { refs[k].id = k; refs[k].n = i + 1; });
@@ -382,11 +478,19 @@
   for (const [sid, f] of Object.entries(flame)) { f.id = sid; addFlame(sid, f); }
   addFlame('fuel', extra.fuel);
   for (const a of aurora) put({ id: a.id, alt: a.alt, aurora: true });
+  // Vạch phổ sao: vạch đã có (H, Na, Ca) giữ nguyên mô tả, chỉ thêm ký hiệu Fraunhofer
+  for (const l of starLines) {
+    l.id = lid(l.sp, l.nm);
+    const fr = l.fr ? { fr: l.fr } : {};
+    if (index[l.id]) put({ id: l.id, lab: l.lab, ...fr });
+    else put({ id: l.id, sp: l.sp, nm: l.nm, w: l.w || 0, lab: l.lab, name: l.lab, d: l.d, ...fr, ...(l.w ? { band: true, src: '≈' } : { src: 'NIST' }), ...(l.tell ? { tell: true } : {}) });
+  }
 
   AL.DATA = {
     species, flame, FLAME_ORDER, extra, aurora, terms, quiz, tips, index, refs, REF_ORDER,
+    stars, STAR_ORDER, starLines,
     line: (id) => index[id],
-    sp: (id) => species[id] || extra[id],
+    sp: (id) => species[id] || extra[id] || starSpecies[id] || stars[id],
     lineId: lid,
   };
 })();

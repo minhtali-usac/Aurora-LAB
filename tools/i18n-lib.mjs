@@ -1,11 +1,11 @@
 // Trích và thay các chuỗi cần dịch trong mã tiếng Việt (dùng chung cho extract và build-en).
 import { readFileSync, existsSync } from 'node:fs';
 
-export const JS_FILES = ['data.js', 'core.js', 'spectrum.js', 'fx.js', 'sim-atom.js', 'sim-aurora.js', 'sim-flame.js', 'codex-deep.js', 'codex.js', 'app.js', 'buddy.js', 'pwa.js', 'mascot3d.js', 'wave3d.js', 'sunearth3d.js'];
+export const JS_FILES = ['data.js', 'core.js', 'spectrum.js', 'fx.js', 'sim-atom.js', 'sim-aurora.js', 'sim-flame.js', 'sim-star.js', 'codex-deep.js', 'codex.js', 'app.js', 'buddy.js', 'pwa.js', 'mascot3d.js', 'wave3d.js', 'sunearth3d.js'];
 
 const VI = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
 // chuỗi không dấu vẫn là tiếng Việt, và số viết kiểu Việt Nam (dấu phẩy thập phân)
-const EXTRA = new Set(['cao', 'xanh lam', 'vàng', 'lam', 'tím']);
+const EXTRA = new Set(['cao', 'xanh lam', 'vàng', 'lam', 'tím', 'cam']);
 export const needs = (s) => VI.test(s.normalize('NFC')) || EXTRA.has(s) || /\d,\d+\s?(s|ms|µs|keV|eV|nm)\b/.test(s) || /Xem 3D|30 keV · cao/.test(s);
 
 // Tách mã JS thành đoạn: mã thường và chuỗi (kể cả template literal nguyên khối)

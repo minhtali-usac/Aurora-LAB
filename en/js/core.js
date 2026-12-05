@@ -184,10 +184,20 @@
   // Độ sáng cảm nhận ở rìa vùng khả kiến (mắt kém nhạy ở hai đầu).
   AL.nmVis = (nm) => (nm < 380 || nm > 780 ? 0 : nm < 420 ? 0.3 + (0.7 * (nm - 380)) / 40 : nm > 700 ? 0.3 + (0.7 * (780 - nm)) / 80 : 1);
   AL.nmCSS = (nm, a = 1) => { const [r, g, b] = AL.nmRGB(nm); return `rgba(${r},${g},${b},${a})`; };
+  // Dải phổ liên tục từ nm0 đến nm1, độ sáng bright(nm) ∈ [0, 1], vẽ đè lên nền đen.
+  // Một gradient ngang, mỗi điểm ảnh một mốc màu: không bị sọc như khi vẽ từng cột 1 px ở tỉ lệ màn hình lẻ.
+  AL.specStrip = (c, x0, x1, y0, y1, nm0, nm1, bright) => {
+    const n = Math.max(2, Math.round(x1 - x0)), g = c.createLinearGradient(x0, 0, x1, 0);
+    for (let i = 0; i <= n; i++) {
+      const nm = nm0 + (i / n) * (nm1 - nm0), b = Math.max(0, Math.min(1, bright(nm))), [r, gg, bb] = AL.nmRGB(nm);
+      g.addColorStop(i / n, `rgb(${Math.round(r * b)},${Math.round(gg * b)},${Math.round(bb * b)})`);
+    }
+    c.fillStyle = g; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+  };
   AL.colorName = (nm) => {
     if (nm < 380) return 'ultraviolet';
     if (nm > 780) return 'infrared';
-    const T = [[420, 'violet'], [450, 'violet-blue'], [490, 'blue'], [520, 'teal'], [565, 'green'], [580, 'yellow-green'], [595, 'yellow'], [620, 'cam'], [700, 'red'], [781, 'deep red']];
+    const T = [[420, 'violet'], [450, 'violet-blue'], [490, 'blue'], [520, 'teal'], [565, 'green'], [580, 'yellow-green'], [595, 'yellow'], [620, 'orange'], [700, 'red'], [781, 'deep red']];
     for (const [lim, n] of T) if (nm < lim) return n;
     return 'deep red';
   };

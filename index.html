@@ -86,6 +86,9 @@
     <button type="button" class="tab" role="tab" id="tab-flame" data-tab="flame" aria-controls="stage" aria-selected="false">
       <span class="tab-num">3</span><span class="tab-label"><span class="tab-title">Ngọn lửa</span><span class="tab-sub">→ kính phân quang</span></span>
     </button>
+    <button type="button" class="tab" role="tab" id="tab-star" data-tab="star" aria-controls="stage" aria-selected="false">
+      <span class="tab-num">4</span><span class="tab-label"><span class="tab-title">Phổ sao</span><span class="tab-sub">nhiệt độ · chuyển động</span></span>
+    </button>
     <div class="tabs-aside">
       <button type="button" class="challenge" id="challenge" aria-live="polite"></button>
     </div>
@@ -320,7 +323,7 @@
   <div class="modal-head"><h2 id="help-title">Hướng dẫn sử dụng Aurora-LAB</h2><button type="button" class="icon-btn" data-close aria-label="Đóng">✕</button></div>
   <div class="modal-body">
     <ol class="howto steps-cards">
-      <li><span class="hn">1</span><div><b>Chọn một câu hỏi</b><p>Ba tab Nguyên tử, Cực quang, Ngọn lửa là ba câu hỏi khoa học. Bắt đầu từ tab nào cũng được.</p></div></li>
+      <li><span class="hn">1</span><div><b>Chọn một câu hỏi</b><p>Bốn tab Nguyên tử, Cực quang, Ngọn lửa, Phổ sao là bốn câu hỏi khoa học. Bắt đầu từ tab nào cũng được.</p></div></li>
       <li><span class="hn">2</span><div><b>Làm theo các bước 1 → 2 → 3</b><p>Bảng điều khiển nằm bên phải; trên điện thoại, kéo nó từ dưới lên.</p></div></li>
       <li><span class="hn">3</span><div><b>Quan sát và tự giải thích</b><p>Nhìn hình và <b>thanh phổ 380–780 nm</b> ở dưới cùng, rồi mở “Vì sao…?” để đối chiếu với suy nghĩ của bạn.</p></div></li>
     </ol>
@@ -330,7 +333,7 @@
     <p>Nguyên tố và vạch phổ đã chọn được giữ nguyên khi chuyển thí nghiệm. Ví dụ: chọn dải xanh lục ở thí nghiệm Cực quang rồi chuyển sang thí nghiệm Nguyên tử, bước chuyển mức 557,7 nm của oxygen sẽ được chuẩn bị sẵn.</p>
     <h3>Phím tắt</h3>
     <ul class="keys">
-      <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> chuyển thí nghiệm</li>
+      <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> chuyển thí nghiệm</li>
       <li><kbd>Space</kbd> thao tác chính (cấp năng lượng, đưa kính phân quang vào, đổi góc nhìn)</li>
       <li><kbd>?</kbd> mở hướng dẫn · <kbd>Esc</kbd> đóng cửa sổ</li>
     </ul>
@@ -418,6 +421,7 @@
 <script src="assets/js/sim-atom.js"></script>
 <script src="assets/js/sim-aurora.js"></script>
 <script src="assets/js/sim-flame.js"></script>
+<script src="assets/js/sim-star.js"></script>
 <script src="assets/js/codex-deep.js"></script>
 <script src="assets/js/codex.js"></script>
 <script src="assets/js/app.js"></script>

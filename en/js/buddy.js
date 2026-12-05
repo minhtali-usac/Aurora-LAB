@@ -20,6 +20,7 @@
     atom: 'This is the Atom lab! Choose an element and press “Add energy”. Every time the electron drops, a photon flies out and leaves a line on the spectrum bar.',
     aurora: 'Off to the polar regions! Drag “Energy of each electron” and notice: the stronger the electron, the lower the band goes and the colour changes.',
     flame: 'The flame lab! Choose a salt, look at the flame colour, then put the spectroscope in to see its “fingerprint of light”.',
+    star: 'Let’s point the telescope at the stars! Pick a star class, split its light, then read the dark lines: they tell us how hot the star is and how it is moving.',
   };
   const NEXT = {
     atom: [
@@ -40,9 +41,15 @@
       'Ready? Press “Start” in the Challenge box to analyse an unknown salt.',
       'Look closely at the eyepiece view: intensity plot on top, real lines in the middle, continuous spectrum for reference below.',
     ],
+    star: [
+      'Go from an O-type star to an M-type star and watch the peak of the blackbody curve slide from the ultraviolet into the infrared.',
+      'Hydrogen lines are strongest in A-type stars. Compare an A star with a G star (like the Sun) and see how they differ.',
+      'Drag the “Radial velocity” slider and watch the zoom box: the star’s lines slide, while the O₂ lines of Earth’s atmosphere stay put.',
+      'Ready? Click “Start” in the Challenge box to identify the class of a mystery star.',
+    ],
   };
-  const CONCEPT = { atom: 'emit', aurora: 'quench', flame: 'spectra' };
-  const nextIx = { atom: 0, aurora: 0, flame: 0 };
+  const CONCEPT = { atom: 'emit', aurora: 'quench', flame: 'spectra', star: 'spectra' };
+  const nextIx = { atom: 0, aurora: 0, flame: 0, star: 0 };
   const tab = () => (AL.store && AL.store.state.tab) || 'atom';
 
   // ---------- Menu ----------
@@ -97,6 +104,12 @@
         const sp = D.sp(info.sp) || {}, E = AL.eV(info.nm), reg = AL.region(info.nm);
         const where = reg === 'VIS' ? 'visible ' + AL.colorName(info.nm) : reg === 'UV' ? 'ultraviolet, invisible to the eye' : 'infrared, invisible to the eye';
         const who = info.mol ? 'the molecule ' + info.mol : (sp.name || sp.sym || '');
+        if (s.tab === 'star') {
+          throttled(() => say(info.tell
+            ? `${fmt(info.nm, 1)} nm is a line of oxygen in Earth’s atmosphere, not of the star. That is why it does not shift when the star moves.`
+            : `Dark line ${fmt(info.nm, 1)} nm of ${who}: the star’s outer gas absorbs ${fmt(E, 2)} eV photons, ${where}.`));
+          return;
+        }
         throttled(() => say(`${fmt(info.nm, 1)} nm from ${who}: each photon carries ${fmt(E, 2)} eV, ${where}.${info.alt ? ' Emitted at an altitude of ' + info.alt + '.' : ''}`));
       }, 350);
     }

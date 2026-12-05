@@ -19,6 +19,7 @@
     atom: 'Phòng Nguyên tử đây! Chọn một nguyên tố rồi bấm “Cấp năng lượng”. Mỗi lần electron rơi xuống là một photon bay ra, để lại một vạch trên thanh phổ.',
     aurora: 'Lên vùng cực nào! Kéo thanh “Năng lượng mỗi electron” và để ý: electron càng mạnh, dải sáng càng xuống thấp và đổi màu.',
     flame: 'Phòng thí nghiệm ngọn lửa! Chọn một muối, xem màu lửa, rồi đưa kính phân quang vào để thấy “dấu vân tay ánh sáng” của nó.',
+    star: 'Mình hướng kính về các vì sao nào! Chọn một loại sao, tách ánh sáng của nó, rồi đọc các vạch tối: chúng cho biết sao nóng bao nhiêu và đang chuyển động thế nào.',
   };
   const NEXT = {
     atom: [
@@ -39,9 +40,15 @@
       'Sẵn sàng chưa? Bấm “Bắt đầu” ở ô Thử thách để phân tích mẫu muối chưa biết.',
       'Nhìn kỹ khung kính: đồ thị cường độ ở trên, vạch thật ở giữa, phổ liên tục để đối chiếu ở dưới.',
     ],
+    star: [
+      'Chuyển từ sao loại O sang sao loại M và xem đỉnh của đường cong vật đen trượt dần từ tử ngoại sang hồng ngoại.',
+      'Vạch hydrogen đậm nhất ở sao loại A. Thử so sao A với sao G (như Mặt Trời) xem khác nhau thế nào.',
+      'Kéo thanh “Vận tốc xuyên tâm” và nhìn ô phóng to: vạch của sao trượt đi, còn vạch O₂ của khí quyển Trái Đất đứng yên.',
+      'Sẵn sàng chưa? Bấm “Bắt đầu” ở ô Thử thách để xác định loại của một ngôi sao bí ẩn.',
+    ],
   };
-  const CONCEPT = { atom: 'emit', aurora: 'quench', flame: 'spectra' };
-  const nextIx = { atom: 0, aurora: 0, flame: 0 };
+  const CONCEPT = { atom: 'emit', aurora: 'quench', flame: 'spectra', star: 'spectra' };
+  const nextIx = { atom: 0, aurora: 0, flame: 0, star: 0 };
   const tab = () => (AL.store && AL.store.state.tab) || 'atom';
 
   // ---------- Menu ----------
@@ -96,6 +103,12 @@
         const sp = D.sp(info.sp) || {}, E = AL.eV(info.nm), reg = AL.region(info.nm);
         const where = reg === 'VIS' ? 'màu ' + AL.colorName(info.nm) : reg === 'UV' ? 'tử ngoại, mắt không thấy' : 'hồng ngoại, mắt không thấy';
         const who = info.mol ? 'phân tử ' + info.mol : (sp.name || sp.sym || '');
+        if (s.tab === 'star') {
+          throttled(() => say(info.tell
+            ? `${fmt(info.nm, 1)} nm là vạch của oxygen trong khí quyển Trái Đất, không phải của ngôi sao. Vì thế nó không dịch chuyển khi sao chuyển động.`
+            : `Vạch tối ${fmt(info.nm, 1)} nm của ${who}: lớp khí ngoài của sao hấp thụ photon ${fmt(E, 2)} eV, ${where}.`));
+          return;
+        }
         throttled(() => say(`${fmt(info.nm, 1)} nm của ${who}: mỗi photon mang ${fmt(E, 2)} eV, ${where}.${info.alt ? ' Phát ra ở độ cao ' + info.alt + '.' : ''}`));
       }, 350);
     }

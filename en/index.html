@@ -86,6 +86,9 @@
     <button type="button" class="tab" role="tab" id="tab-flame" data-tab="flame" aria-controls="stage" aria-selected="false">
       <span class="tab-num">3</span><span class="tab-label"><span class="tab-title">Flame</span><span class="tab-sub">→ spectroscope</span></span>
     </button>
+    <button type="button" class="tab" role="tab" id="tab-star" data-tab="star" aria-controls="stage" aria-selected="false">
+      <span class="tab-num">4</span><span class="tab-label"><span class="tab-title">Starlight</span><span class="tab-sub">temperature · motion</span></span>
+    </button>
     <div class="tabs-aside">
       <button type="button" class="challenge" id="challenge" aria-live="polite"></button>
     </div>
@@ -320,7 +323,7 @@
   <div class="modal-head"><h2 id="help-title">How to use Aurora-LAB</h2><button type="button" class="icon-btn" data-close aria-label="Close">✕</button></div>
   <div class="modal-body">
     <ol class="howto steps-cards">
-      <li><span class="hn">1</span><div><b>Pick a question</b><p>The three tabs Atom, Aurora and Flame are three scientific questions. Start with any of them.</p></div></li>
+      <li><span class="hn">1</span><div><b>Pick a question</b><p>The four tabs Atom, Aurora, Flame and Starlight are four scientific questions. Start with any of them.</p></div></li>
       <li><span class="hn">2</span><div><b>Follow steps 1 → 2 → 3</b><p>The control panel is on the right; on a phone, drag it up from the bottom.</p></div></li>
       <li><span class="hn">3</span><div><b>Observe and explain it yourself</b><p>Watch the scene and the <b>380–780 nm spectrum bar</b> at the bottom, then open “Why…?” to compare with your own idea.</p></div></li>
     </ol>
@@ -330,7 +333,7 @@
     <p>The selected element and spectral line carry over between experiments. For example, pick the green band in the Aurora experiment, switch to the Atom experiment, and oxygen's 557.7 nm transition is ready for you.</p>
     <h3>Keyboard shortcuts</h3>
     <ul class="keys">
-      <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> switch experiment</li>
+      <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> switch experiment</li>
       <li><kbd>Space</kbd> main action (add energy, insert the spectroscope, change view)</li>
       <li><kbd>?</kbd> open help · <kbd>Esc</kbd> close window</li>
     </ul>
@@ -418,6 +421,7 @@
 <script src="js/sim-atom.js"></script>
 <script src="js/sim-aurora.js"></script>
 <script src="js/sim-flame.js"></script>
+<script src="js/sim-star.js"></script>
 <script src="js/codex-deep.js"></script>
 <script src="js/codex.js"></script>
 <script src="js/app.js"></script>

@@ -11,7 +11,7 @@
 'use strict';
 
 // <build-sw> phần này do tools/build-sw.mjs sinh ra, đừng sửa tay
-const VERSION = '262df9f94d5b';
+const VERSION = '6cf92dc8be17';
 const SHELL = [
   "assets/css/style.css",
   "assets/img/apple-touch-icon.png",
@@ -34,6 +34,7 @@ const SHELL = [
   "assets/js/sim-atom.js",
   "assets/js/sim-aurora.js",
   "assets/js/sim-flame.js",
+  "assets/js/sim-star.js",
   "assets/js/spectrum.js",
   "assets/js/sunearth3d.js",
   "assets/js/wave3d.js",
@@ -51,6 +52,7 @@ const SHELL = [
   "en/js/sim-atom.js",
   "en/js/sim-aurora.js",
   "en/js/sim-flame.js",
+  "en/js/sim-star.js",
   "en/js/spectrum.js",
   "en/js/sunearth3d.js",
   "en/js/wave3d.js",
@@ -153,7 +155,8 @@ async function shell(req, event) {
   const hit = await cache.match(key);
   if (hit && !DEV) return hit;
   try {
-    const res = await fetch(req);
+    // localhost: luôn hỏi lại máy chủ (bỏ qua bộ nhớ HTTP) để sửa mã là thấy ngay
+    const res = await fetch(DEV ? new Request(req.url, { cache: 'no-cache' }) : req);
     if (DEV && res.ok && SHELL_KEYS.has(key)) event.waitUntil(cache.put(key, res.clone()));
     return res;
   } catch (err) {

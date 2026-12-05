@@ -1,6 +1,7 @@
-/* Aurora-LAB — THANH PHỔ 380–780 nm dùng chung cho cả 3 mô phỏng.
- * Mô phỏng đang mở cung cấp danh sách vạch {id, nm, I}; thanh phổ tự làm mượt cường độ,
- * vẽ glow, nhận hover/bấm để chọn vạch (đồng bộ qua store). */
+/* Aurora-LAB — THANH PHỔ 380–780 nm dùng chung cho các mô phỏng.
+ * Phổ phát xạ: mô phỏng cung cấp danh sách vạch {id, nm, I}; thanh phổ tự làm mượt cường độ, vẽ glow.
+ * Phổ hấp thụ (phổ sao): mô phỏng cung cấp hàm độ sáng cont(nm) đã gồm các vạch tối, và danh sách
+ * absorb {id, nm (bước sóng quan sát), d (độ sâu)} để nhận hover/bấm. Chọn vạch đồng bộ qua store. */
 (function () {
   'use strict';
   const AL = window.AL;
@@ -59,7 +60,7 @@
     hit(x) {
       const L = this.last; if (!L) return null;
       let best = null, bd = 12;
-      const cand = L.lines.filter((l) => (this.disp.get(l.id) || 0) > 0.04).concat(L.refs || []);
+      const cand = L.lines.filter((l) => (this.disp.get(l.id) || 0) > 0.04).concat(L.refs || [], (L.absorb || []).filter((l) => l.d > 0.08));
       for (const l of cand) {
         if (l.nm < 380 || l.nm > 780) continue;
         const d = Math.abs(this.xFor(l.nm) - x) - (l.w ? (l.w / SPAN) * (this.w - PAD * 2) * 0.5 : 0);
@@ -76,10 +77,14 @@
       const sp = AL.DATA.sp(info.sp) || {};
       const eV = AL.eV(info.nm);
       const sel = AL.store.state.line === id;
+      // vạch hấp thụ của sao: bước sóng quan sát có thể lệch khỏi giá trị phòng thí nghiệm (Doppler)
+      const ab = this.last && this.last.absorb && this.last.absorb.find((l) => l.id === id);
+      const shift = ab ? ab.nm - info.nm : 0;
       tip.innerHTML =
-        `<div class="tip-h"><i style="background:${AL.nmCSS(info.nm)}"></i><b>${AL.fmt(info.nm, 1)} nm</b><span>${AL.colorName(info.nm)}</span></div>` +
+        `<div class="tip-h"><i style="background:${AL.nmCSS(info.nm)}"></i><b>${AL.fmt(info.nm, 1)} nm</b><span>${AL.colorName(info.nm)}${ab ? ' · vạch tối' : ''}</span></div>` +
         `<div class="tip-sp"><b style="color:${sp.color || '#fff'}">${sp.sym || ''}</b> ${AL.esc(sp.name || '')}${info.tr ? ' · ' + info.tr : ''}${info.mol ? ' · ' + info.mol : ''}</div>` +
-        `<div class="tip-kv">ΔE = ${AL.fmt(eV, 2)} eV${info.alt ? ' · độ cao ' + info.alt : ''}${info.w ? ' · rộng ~' + info.w + ' nm' : ''}</div>` +
+        `<div class="tip-kv">ΔE = ${AL.fmt(eV, 2)} eV${info.alt ? ' · độ cao ' + info.alt : ''}${info.w ? ' · rộng ~' + info.w + ' nm' : ''}${info.fr ? ' · Fraunhofer ' + info.fr : ''}</div>` +
+        (Math.abs(shift) > 0.0005 ? `<div class="tip-kv">Quan sát ${AL.fmt(ab.nm, 2)} nm · lệch ${shift > 0 ? '+' : '−'}${AL.fmt(Math.abs(shift), 3)} nm</div>` : '') +
         (info.d ? `<div class="tip-d">${AL.esc(info.d)}</div>` : '') +
         `<div class="tip-f">${sel ? 'Đang chọn · bấm lần nữa để bỏ chọn' : 'Bấm để chọn vạch này'}</div>`;
       tip.hidden = false;
@@ -97,6 +102,12 @@
       c.fillStyle = '#020306'; c.fillRect(0, 0, w, H);
       c.imageSmoothingEnabled = true;
       c.drawImage(this.bg, x0, 0, x1 - x0, H);
+      // Phổ hấp thụ: nền cầu vồng theo độ sáng của sao, vạch tối hiện ra tự nhiên
+      if (data.cont) {
+        c.globalAlpha = data.alpha == null ? 1 : data.alpha;
+        AL.specStrip(c, x0, x1, 0, H, 380, 380 + SPAN, (nm) => (0.04 + 0.96 * data.cont(nm)) * (0.35 + 0.65 * AL.nmVis(nm)));
+        c.globalAlpha = 1;
+      }
       const vg = c.createLinearGradient(0, 0, 0, H);
       vg.addColorStop(0, 'rgba(2,3,6,.55)'); vg.addColorStop(0.5, 'rgba(2,3,6,0)'); vg.addColorStop(1, 'rgba(2,3,6,.55)');
       c.fillStyle = vg; c.fillRect(x0, 0, x1 - x0, H);
@@ -146,6 +157,10 @@
         if (r.w) { c.fillStyle = AL.nmCSS(r.nm, 0.18); const ww = (r.w / SPAN) * (x1 - x0); c.fillRect(x - ww / 2, H - 4, ww, 4); }
       }
 
+      // Nhãn các vạch tối đậm nhất (phổ hấp thụ)
+      if (data.absorb && (data.alpha == null || data.alpha > 0.6)) {
+        for (const l of data.absorb) if (l.d > 0.5 && !l.w && l.nm >= 380 && l.nm <= 780) labels.push({ x: this.xFor(l.nm), v: l.d, nm: l.nm, dark: true });
+      }
       // Nhãn bước sóng của các vạch sáng
       labels.sort((a, b) => b.v - a.v);
       const placed = [];
@@ -153,8 +168,11 @@
       for (const L of labels) {
         if (placed.some((p) => Math.abs(p - L.x) < 34)) continue;
         placed.push(L.x);
-        c.fillStyle = `rgba(255,255,255,${(0.45 + 0.5 * L.v).toFixed(2)})`;
-        c.fillText(AL.fmt(L.nm, 1), L.x, 3);
+        // vạch sát mép (ví dụ Ca II K 393 nm) thì đẩy nhãn vào trong, không để vùng UV/IR che mất chữ số
+        const txt = AL.fmt(L.nm, 1), tw = c.measureText(txt).width + 6, tx = AL.clamp(L.x, x0 + tw / 2 + 1, x1 - tw / 2 - 1);
+        if (L.dark) { c.fillStyle = 'rgba(3,4,8,.72)'; c.beginPath(); c.roundRect(tx - tw / 2, 1, tw, 13, 3); c.fill(); }
+        c.fillStyle = L.dark ? 'rgba(255,255,255,.9)' : `rgba(255,255,255,${(0.45 + 0.5 * L.v).toFixed(2)})`;
+        c.fillText(txt, tx, 3);
       }
 
       // Vạch đang chọn và vạch đang hover

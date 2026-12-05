@@ -248,6 +248,74 @@
     { id: 'N2p-391.4', sp: 'N2p', group: 'violet', alt: '≈ 90–110 km', eye: 0.15 },
   ];
 
+  // ---------- Đọc phổ sao ----------
+  // Bảy loại quang phổ Harvard, nóng nhất → nguội nhất. range, look, key, ex theo Fraknoi và cs. (2022),
+  // Astronomy 2e, bảng 17.2. T là nhiệt độ ĐẠI DIỆN (nằm trong range) dùng để vẽ phổ liên tục theo vật đen;
+  // riêng loại G dùng nhiệt độ hiệu dụng danh định của Mặt Trời, 5 772 K (IAU 2015, nghị quyết B3).
+  const stars = {
+    sO: { sym: 'O', name: 'O-type star', vi: 'hottest', look: 'blue', T: 35000, range: 'above 30 000 K', ex: '10 Lacertae (O9 V)', key: 'ionized helium (He II) lines, weak hydrogen' },
+    sB: { sym: 'B', name: 'B-type star', look: 'blue-white', T: 15000, range: '10 000–30 000 K', ex: 'Rigel (B8 Ia), Spica (B1 III–IV)', key: 'neutral helium (He I) lines, strong hydrogen' },
+    sA: { sym: 'A', name: 'A-type star', look: 'white', T: 9000, range: '7 500–10 000 K', ex: 'Vega (A0 V), Sirius (A1 V)', key: 'the strongest hydrogen lines of all seven classes' },
+    sF: { sym: 'F', name: 'F-type star', look: 'yellow-white', T: 6700, range: '6 000–7 500 K', ex: 'Procyon (F5 IV–V), Canopus', key: 'hydrogen still strong, Ca II H and K growing' },
+    sG: { sym: 'G', name: 'G-type star', vi: 'like the Sun', look: 'yellow', T: 5772, range: '5 200–6 000 K', ex: 'the Sun (G2 V), Capella', key: 'very strong Ca II H and K, many metal lines (Fe, Mg, Na)' },
+    sK: { sym: 'K', name: 'K-type star', look: 'orange', T: 4400, range: '3 700–5 200 K', ex: 'Arcturus (K1.5 III), Aldebaran (K5 III)', key: 'strong neutral metal lines, very weak hydrogen' },
+    sM: { sym: 'M', name: 'M-type star', vi: 'coolest', look: 'red', T: 3300, range: '2 400–3 700 K', ex: 'Betelgeuse (M1–M2 Ia–ab), Antares (M1.5 Iab)', key: 'dominated by TiO molecular bands' },
+  };
+  const STAR_ORDER = Object.keys(stars);
+
+  // Vạch hấp thụ trong phổ sao (bước sóng trong không khí theo NIST ASD; dải phân tử ghi vị trí đầu dải).
+  //  k   : độ sâu tương đối theo loại [O, B, A, F, G, K, M]. Đây là XU HƯỚNG định tính theo Gray & Corbally (2009)
+  //        và bảng 17.2 của Astronomy 2e, dùng cho mô phỏng, không phải độ sâu đo được.
+  //  w   : dải phân tử (nm). TiO và O₂ có mép sắc ở phía xanh (đầu dải) rồi nhạt dần về phía đỏ.
+  //  fr  : ký hiệu Fraunhofer (1814). tell: vạch do khí quyển Trái Đất hấp thụ, không dịch theo chuyển động của sao.
+  const BALMER = [0.3, 0.65, 1, 0.7, 0.4, 0.2, 0.08];
+  const starLines = [
+    { sp: 'CaII', nm: 393.4, lab: 'Ca II K', fr: 'K', k: [0.05, 0.1, 0.35, 0.8, 0.95, 0.95, 0.8], d: 'The K line of ionized calcium (Ca⁺). Together with the H line at 396.8 nm it is the darkest pair of lines in the solar spectrum.' },
+    { sp: 'CaII', nm: 396.8, lab: 'Ca II H', fr: 'H', k: [0.05, 0.1, 0.3, 0.75, 0.9, 0.9, 0.75], d: 'The H line of ionized calcium (Ca⁺), the partner of the K line at 393.4 nm.' },
+    { sp: 'H', nm: 410.2, lab: 'Hδ', fr: 'h', k: BALMER },
+    { sp: 'Ca', nm: 422.7, lab: 'Ca I', fr: 'g', k: [0, 0, 0.03, 0.15, 0.35, 0.7, 0.85], d: 'A line of neutral calcium. The cooler the star, the less its calcium is ionized, so the stronger this line.' },
+    { sp: 'CH', nm: 430.8, w: 1.5, lab: 'G band', fr: 'G', k: [0, 0, 0, 0.2, 0.55, 0.6, 0.3], d: 'The G band: a cluster of lines of the CH radical (blended with some iron and calcium lines), a familiar mark of G- and K-type stars.' },
+    { sp: 'H', nm: 434.0, lab: 'Hγ', fr: 'G′', k: BALMER },
+    { sp: 'Fe', nm: 438.4, lab: 'Fe I', fr: 'd', k: [0, 0, 0.05, 0.25, 0.45, 0.6, 0.45], d: 'One of the thousands of iron lines in the solar spectrum.' },
+    { sp: 'He', nm: 447.1, lab: 'He I', k: [0.35, 0.55, 0.05, 0, 0, 0, 0], d: 'A line of neutral helium. Helium is only excited above roughly 10 000 K, so this line appears only in O- and B-type stars.' },
+    { sp: 'MgII', nm: 448.1, lab: 'Mg II', k: [0.05, 0.25, 0.35, 0.15, 0.05, 0, 0], d: 'A line of ionized magnesium (Mg⁺). Comparing its strength with the He I line at 447.1 nm right next to it is the classic way to tell B-type stars from A-type stars.' },
+    { sp: 'HeII', nm: 454.1, lab: 'He II', k: [0.35, 0, 0, 0, 0, 0, 0], d: 'A line of ionized helium (He⁺). Only O-type stars are hot enough to ionize helium.' },
+    { sp: 'HeII', nm: 468.6, lab: 'He II', k: [0.5, 0.02, 0, 0, 0, 0, 0], d: 'The strongest He II line in the visible range, the signature of O-type stars.' },
+    { sp: 'TiO', nm: 476.1, w: 6, lab: 'TiO', k: [0, 0, 0, 0, 0, 0.03, 0.45] },
+    { sp: 'H', nm: 486.1, lab: 'Hβ', fr: 'F', k: BALMER },
+    { sp: 'He', nm: 492.2, lab: 'He I', k: [0.15, 0.35, 0.02, 0, 0, 0, 0], d: 'A line of neutral helium, found in O- and B-type stars.' },
+    { sp: 'TiO', nm: 495.4, w: 8, lab: 'TiO', k: [0, 0, 0, 0, 0, 0.05, 0.6] },
+    { sp: 'Mg', nm: 516.7, lab: 'Mg b', fr: 'b₄', k: [0, 0, 0.05, 0.2, 0.4, 0.55, 0.45] },
+    { sp: 'TiO', nm: 516.7, w: 9, lab: 'TiO', k: [0, 0, 0, 0, 0, 0.05, 0.6] },
+    { sp: 'Mg', nm: 517.3, lab: 'Mg b', fr: 'b₂', k: [0, 0, 0.08, 0.25, 0.5, 0.65, 0.5] },
+    { sp: 'Mg', nm: 518.4, lab: 'Mg b', fr: 'b₁', k: [0, 0, 0.1, 0.3, 0.55, 0.75, 0.55], d: 'The magnesium b triplet (516.7 · 517.3 · 518.4 nm), very clear in the solar spectrum.' },
+    { sp: 'Fe', nm: 527.0, lab: 'Fe I', fr: 'E₂', k: [0, 0, 0.05, 0.25, 0.45, 0.6, 0.45], d: 'The E₂ line of iron, one of the first Fraunhofer lines to be named.' },
+    { sp: 'HeII', nm: 541.2, lab: 'He II', k: [0.3, 0, 0, 0, 0, 0, 0], d: 'A line of ionized helium, found only in O-type stars.' },
+    { sp: 'TiO', nm: 544.8, w: 10, lab: 'TiO', k: [0, 0, 0, 0, 0, 0.05, 0.7] },
+    { sp: 'He', nm: 587.6, lab: 'He I', fr: 'D₃', k: [0.3, 0.45, 0.03, 0, 0, 0, 0], d: 'The yellow line of helium. In 1868 helium was discovered through this very line in sunlight, almost 30 years before it was found on Earth.' },
+    { sp: 'Na', nm: 589.0, lab: 'Na D', fr: 'D₂', k: [0, 0, 0.05, 0.25, 0.6, 0.8, 0.85] },
+    { sp: 'Na', nm: 589.6, lab: 'Na D', fr: 'D₁', k: [0, 0, 0.04, 0.2, 0.55, 0.75, 0.8] },
+    { sp: 'TiO', nm: 615.9, w: 12, lab: 'TiO', k: [0, 0, 0, 0, 0, 0.08, 0.75] },
+    { sp: 'H', nm: 656.3, lab: 'Hα', fr: 'C', k: BALMER },
+    { sp: 'He', nm: 667.8, lab: 'He I', k: [0.2, 0.3, 0.02, 0, 0, 0, 0], d: 'A line of neutral helium, right next to Hα.' },
+    { sp: 'O2', nm: 686.7, w: 3, lab: 'O₂', fr: 'B', tell: true, k: 0.45 },
+    { sp: 'TiO', nm: 705.4, w: 16, lab: 'TiO', k: [0, 0, 0, 0, 0, 0.12, 0.85] },
+    { sp: 'O2', nm: 759.4, w: 6, lab: 'O₂', fr: 'A', tell: true, k: 0.7 },
+  ];
+
+  // Chất chỉ xuất hiện trong phổ sao (để hiện tên trên thanh phổ)
+  const starSpecies = {
+    CaII: { sym: 'Ca⁺', name: 'Ion calcium', vi: 'Ca II', color: '#c9a7ff' },
+    He: { sym: 'He', name: 'Helium', vi: 'heli', color: '#9fd4ff' },
+    HeII: { sym: 'He⁺', name: 'Ion helium', vi: 'He II', color: '#7fb2ff' },
+    MgII: { sym: 'Mg⁺', name: 'Ion magnesium', vi: 'Mg II', color: '#b8e3ff' },
+    Mg: { sym: 'Mg', name: 'Magnesium', vi: 'magie', color: '#c8f0a8' },
+    Fe: { sym: 'Fe', name: 'Iron', vi: 'iron', color: '#ffc58a' },
+    CH: { sym: 'CH', name: 'CH radical', vi: 'molecule', color: '#ffcf8a' },
+    TiO: { sym: 'TiO', name: 'Titanium oxide', vi: 'molecule', color: '#ff9f7a' },
+    O2: { sym: 'O₂', name: 'Molecular oxygen', vi: 'Earth’s atmosphere', color: '#9aa7b8' },
+  };
+
   const terms = {
     photon: 'A particle of light: a “packet” of energy $E = \\dfrac{hc}{\\lambda}$. The wavelength λ sets the colour.',
     electron: 'A negatively charged particle in the atom’s outer shells; it can only be at certain energy levels.',
@@ -270,6 +338,14 @@
     band: 'Molecules (such as CaOH, SrOH) have many vibrational levels, so they emit a broad band of colour instead of a thin line.',
     linespec: 'Line spectrum: a set of separate bright lines, each element’s own “fingerprint”.',
     nr: 'Non-radiative transition: the energy is carried away by a collision, with no photon.',
+    absorption: 'Absorption line: a dark line on a continuous spectrum. Cooler gas between the light source and the observer absorbs photons at exactly the wavelengths its atoms can emit.',
+    blackbody: 'Blackbody: an ideal body that absorbs all the radiation falling on it; the spectrum it emits depends only on its temperature. The glowing surface of a star is close to a blackbody.',
+    wien: 'Wien’s law: the wavelength of peak emission is λmax ≈ 2 898 000 nm·K divided by the temperature T. The hotter the body, the further the peak moves toward short wavelengths.',
+    spectralclass: 'Spectral class: a way of sorting stars by the prominent lines in their spectra. The order O, B, A, F, G, K, M is also the order of decreasing surface temperature.',
+    doppler: 'Doppler effect: when a light source approaches, the wavelength we receive gets shorter (blueshift); when it recedes, longer (redshift). The shift is Δλ = λ · v / c.',
+    radialvel: 'Radial velocity: the part of a star’s velocity along our line of sight from Earth. Convention: negative means approaching, positive means receding.',
+    telluric: 'Telluric lines: oxygen (O₂) in Earth’s air absorbs around 686.7 and 759.4 nm. These lines do not shift with the star’s motion.',
+    fraunhofer: 'In 1814 Joseph von Fraunhofer recorded more than 570 dark lines in the solar spectrum and labelled the strongest ones with the letters A, B, C, D…',
   };
 
   const quiz = {
@@ -306,6 +382,17 @@
         a: ['Because flames have many colours', 'Because each element has its own set of energy levels', 'Because the spectroscope paints them', 'Because the salts taste different'], c: 1,
         why: 'The gaps ΔE between levels are unique to each element, so the set of wavelengths $\\lambda = \\dfrac{hc}{\\Delta E}$ is unique too.' },
     ],
+    star: [
+      { q: 'How do the DARK lines in a star’s spectrum form?',
+        a: ['Dust in the telescope blocks some of the light', 'Cooler gas in the star’s outer layers absorbs light at specific wavelengths', 'The star switches off some of its colours', 'The human eye cannot see those colours'], c: 1,
+        why: 'The hot surface emits a continuous spectrum. Cooler gas further out absorbs photons at exactly the wavelengths its atoms emit, leaving dark lines: the “fingerprints” of the elements in the star.' },
+      { q: 'An M-type star is red and a B-type star is blue-white. Which one is hotter?',
+        a: ['M-type star', 'B-type star', 'Both are equally hot', 'You cannot tell from the colour'], c: 1,
+        why: 'By Wien’s law, the hotter a body, the further its emission peak moves toward short wavelengths (blue, violet). B-type stars are 10 000–30 000 K, M-type stars only about 2 400–3 700 K.' },
+      { q: 'All the dark lines of a star are shifted toward the RED compared with the wavelengths measured in the laboratory. What does that tell us?',
+        a: ['The star is moving away from us', 'The star is approaching', 'The star is cooling down', 'The star has more hydrogen'], c: 0,
+        why: 'Doppler effect: a receding source gives longer received wavelengths, Δλ = λ · v / c. At v = 30 km/s the Hα line at 656.3 nm shifts by only about 0.07 nm, yet modern spectrographs measure shifts far smaller than that.' },
+    ],
   };
 
   const tips = {
@@ -325,6 +412,12 @@
       'Drag the prism into the light beam, or click “Through the spectroscope”.',
       'Lithium and strontium both give red flames but very different spectra. Compare them.',
       'Try the “Unknown sample” to practise reading spectra.',
+    ],
+    star: [
+      'Step from O to M and watch the hydrogen lines: they are strongest in A-type stars and weaken on either side.',
+      'Drag the “Radial velocity” slider and watch the zoom box: the star’s lines shift, while the O₂ lines of Earth’s atmosphere stay put.',
+      'M-type stars have broad TiO bands with a sharp edge on the blue side, very easy to spot.',
+      'Click a dark line on the spectrum bar to find out which element absorbed it.',
     ],
   };
 
@@ -353,6 +446,9 @@
     baumjohann:{ kind: 'book',  au: 'Baumjohann, W., & Treumann, R. A.', y: '2012', t: 'Basic Space Plasma Physics (revised ed.)', src: 'Imperial College Press, London', doi: '10.1142/P850', use: 'The Lorentz force and gyration of particles around field lines.' },
     swpcAurora:{ kind: 'web',   au: 'NOAA Space Weather Prediction Center', y: 'accessed Nov. 2026', t: 'Aurora', src: 'swpc.noaa.gov', url: 'https://www.swpc.noaa.gov/phenomena/aurora', use: 'General knowledge about the aurora and aurora forecasting.' },
     swpcKp:    { kind: 'web',   au: 'NOAA Space Weather Prediction Center', y: 'accessed Nov. 2026', t: 'Planetary K-index', src: 'swpc.noaa.gov', url: 'https://www.swpc.noaa.gov/products/planetary-k-index', use: 'Definition and scale of the Kp index.' },
+    astro17:   { kind: 'book',  au: 'Fraknoi, A., Morrison, D., & Wolff, S. C.', y: '2022', t: 'Astronomy 2e. Chapter 17: Analyzing Starlight', src: 'OpenStax, Rice University (free)', url: 'https://openstax.org/books/astronomy-2e/pages/17-introduction', use: 'The seven spectral classes O–M: temperature, colour and characteristic lines (Table 17.2); measuring stellar motion from spectra.' },
+    gray:      { kind: 'book',  au: 'Gray, R. O., & Corbally, C. J.', y: '2009', t: 'Stellar Spectral Classification', src: 'Princeton University Press', use: 'Classification criteria: He II, He I, Mg II 448.1 nm, Ca II H and K, the G band, TiO bands.' },
+    iauB3:     { kind: 'paper', au: 'Prša, A., Harmanec, P., Torres, G., et al.', y: '2016', t: 'Nominal values for selected solar and planetary quantities: IAU 2015 Resolution B3', src: 'The Astronomical Journal, 152(2), 41', doi: '10.3847/0004-6256/152/2/41', use: 'Nominal effective temperature of the Sun: 5 772 K.' },
   };
   const REF_ORDER = Object.keys(refs);
   REF_ORDER.forEach((k, i) => { refs[k].id = k; refs[k].n = i + 1; });
@@ -383,11 +479,19 @@
   for (const [sid, f] of Object.entries(flame)) { f.id = sid; addFlame(sid, f); }
   addFlame('fuel', extra.fuel);
   for (const a of aurora) put({ id: a.id, alt: a.alt, aurora: true });
+  // Vạch phổ sao: vạch đã có (H, Na, Ca) giữ nguyên mô tả, chỉ thêm ký hiệu Fraunhofer
+  for (const l of starLines) {
+    l.id = lid(l.sp, l.nm);
+    const fr = l.fr ? { fr: l.fr } : {};
+    if (index[l.id]) put({ id: l.id, lab: l.lab, ...fr });
+    else put({ id: l.id, sp: l.sp, nm: l.nm, w: l.w || 0, lab: l.lab, name: l.lab, d: l.d, ...fr, ...(l.w ? { band: true, src: '≈' } : { src: 'NIST' }), ...(l.tell ? { tell: true } : {}) });
+  }
 
   AL.DATA = {
     species, flame, FLAME_ORDER, extra, aurora, terms, quiz, tips, index, refs, REF_ORDER,
+    stars, STAR_ORDER, starLines,
     line: (id) => index[id],
-    sp: (id) => species[id] || extra[id],
+    sp: (id) => species[id] || extra[id] || starSpecies[id] || stars[id],
     lineId: lid,
   };
 })();
