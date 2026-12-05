@@ -300,7 +300,7 @@
     const night = this.xNight();
     c.font = `600 10.5px ${MONO}`; c.textAlign = 'right'; c.fillStyle = night ? '#a9c8ff' : '#ffd2a8';
     c.fillText(`ngày ${Math.floor(this.xt) + 1} · ${night ? 'ban đêm' : 'ban ngày'}${this.xPlay ? '' : ' · dừng'}`, s.x1 - pad, hy);
-    const top = s.y0 + hdr + 14, bot = s.y1 - 24, pgH = Math.max(40, (bot - top) * 0.36), gap = 30;
+    const top = s.y0 + hdr + 14, bot = s.y1 - 24, pgH = Math.max(40, (bot - top) * 0.36), gap = 40; // chừa chỗ cho chú thích trục và tiêu đề chu kỳ đồ
     const px0 = s.x0 + 46, px1 = s.x1 - pad, py0 = top, py1 = bot - pgH - gap, gy0 = bot - pgH, gy1 = bot;
     // trục vận tốc cố định theo ngôi sao đang xem
     const vr = (P.K + 3 * P.sig) * 1.12, Y = (v) => (py0 + py1) / 2 - (v / vr) * ((py1 - py0) / 2);
@@ -360,7 +360,7 @@
       c.font = `500 10.5px ${BODY}`; c.fillStyle = 'rgba(190,200,215,.55)';
       c.fillText('vùng tối trên đồ thị là ban đêm, vùng sáng là ban ngày', cx, cy + 10, px1 - px0 - 12);
     }
-    this.drawPgram(c, { x0: px0, x1: px1, y0: gy0, y1: gy1, labelY: py1 + 20 });
+    this.drawPgram(c, { x0: px0, x1: px1, y0: gy0, y1: gy1, labelY: py1 + 31 });
     paneEdge(c, s);
   };
   // trục chu kỳ dạng log để các đỉnh ngắn và dài cùng rõ

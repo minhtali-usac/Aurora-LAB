@@ -61,6 +61,8 @@ Bốn thí nghiệm của Aurora-LAB cùng xoay quanh một ý tưởng nền t�
 | ![Nguyên tử hydrogen: electron nhận 12,09 eV, nhảy từ n = 1 lên n = 3](docs/gioi-thieu/anh/02-nguyen-tu.png) | ![Strontium qua kính phân quang: vạch 460,7 nm của nguyên tử, dải SrOH và SrCl](docs/gioi-thieu/anh/06-kinh-phan-quang.png) |
 | **Mặt Trời, gió Mặt Trời và từ quyển (3D)** | **USACodex** |
 | ![Chế độ 3D: gió Mặt Trời vòng qua sóng xung kích và từ quyển Trái Đất](docs/gioi-thieu/anh/04-mat-troi-3d.png) | ![USACodex: bài Trạng thái giả bền và dập tắt do va chạm](docs/gioi-thieu/anh/08-usacodex.png) |
+| **Săn ngoại hành tinh (3D)** | **Bản đồ 3D các thiên hà** |
+| ![HD 209458 b: vận tốc sao gấp theo chu kỳ, chu kỳ đồ, đường cong ánh sáng lúc đi qua, và khung 3D sao cùng hành tinh quay quanh khối tâm](docs/gioi-thieu/anh/12-ngoai-hanh-tinh-3d.png) | ![Định luật Hubble: đồ thị vận tốc theo khoảng cách của 10 thiên hà, H₀ = 70,5 km/s/Mpc, và bản đồ 3D đặt các thiên hà theo hướng và khoảng cách thật](docs/gioi-thieu/anh/14-ban-do-thien-ha-3d.png) |
 
 <details>
 <summary>Xem thêm ảnh</summary>
@@ -68,6 +70,8 @@ Bốn thí nghiệm của Aurora-LAB cùng xoay quanh một ý tưởng nền t�
 | Tìm hiểu chuyên sâu | Sóng điện từ 3D |
 |---|---|
 | ![Mục Hiểu lầm thường gặp và Tìm hiểu chuyên sâu](docs/gioi-thieu/anh/09-chuyen-sau.png) | ![Sóng điện từ 3D trong bài học đầu tiên](docs/gioi-thieu/anh/10-song-dien-tu-3d.png) |
+| **Nhìn từ Trái Đất: HD 209458 b đi qua đĩa sao** | **Vũ trụ giãn nở, nhìn từ một thiên hà khác** |
+| ![Nhìn từ Trái Đất, ta nhìn quỹ đạo gần như từ mép (i = 86,7°): hành tinh đi ngang đĩa sao, độ sáng sao còn 98,42%](docs/gioi-thieu/anh/13-di-qua-dia-sao.png) | ![Đứng ở Abell 2634, mọi khoảng cách nhân 1,36: thiên hà nào cũng lùi xa, càng xa càng nhanh](docs/gioi-thieu/anh/15-vu-tru-gian-no.png) |
 
 </details>
 
@@ -107,7 +111,11 @@ $$M_p \sin i = K\left(\frac{P}{2\pi G}\right)^{1/3}(M_\star + M_p)^{2/3},$$
 
 giải bằng cách lặp; bán trục lớn $a = \left[G(M_\star + M_p)P^2/4\pi^2\right]^{1/3}$. Khi hành tinh đi qua trước sao, khoảng cách hai tâm tính theo bán kính sao là $d = (a/R_\star)\sqrt{\sin^2\theta + \cos^2\theta\,\cos^2 i}$ ($\theta = 0$ lúc hành tinh ở giữa sao và Trái Đất); phần ánh sáng bị che tính như với sao đôi che khuất, có tối rìa, và độ sâu xấp xỉ $(R_p/R_\star)^2$.
 
+Sao và hành tinh cùng quay quanh khối tâm; bán kính quỹ đạo của sao chỉ là $a_\star = a\,M_p/(M_\star + M_p)$. Với HD 209458 b, $a_\star \approx 4\,100$ km, khoảng 0,5% bán kính sao, nên khung 3D phải phóng đại vòng quay này 86 lần mới thấy được. Hành tinh chỉ đi qua trước sao khi tham số va chạm $b = (a/R_\star)\cos i$ nhỏ hơn $1 + R_p/R_\star$; với HD 209458 b, $b = 8{,}76 \times \cos 86{,}71^\circ \approx 0{,}50$, nên hành tinh cắt ngang đĩa sao cách tâm khoảng nửa bán kính, như khi bấm “Nhìn từ Trái Đất”. Nếu hướng quỹ đạo ngẫu nhiên, xác suất thấy lần đi qua chỉ khoảng $R_\star/a \approx 11\%$.
+
 **Định luật Hubble.** Dịch chuyển đỏ $z = (\lambda_\text{quan sát} - \lambda_0)/\lambda_0$; cả phổ liên tục lẫn vạch của thiên hà dịch theo thừa số $1 + z$, và với $z$ nhỏ, vận tốc lùi xa $v \approx cz$. Đường thẳng qua gốc khớp tốt nhất (bình phương tối thiểu) có độ dốc $H_0 = \sum v_k D_k / \sum D_k^2$; với cả mười thiên hà, giá trị này khoảng 70,5 km/s/Mpc. Thời gian Hubble $1/H_0 = 977{,}8/H_0$ tỉ năm, với $H_0$ tính bằng km/s/Mpc.
+
+Bản đồ 3D đổi xích kinh, xích vĩ (J2000) sang tọa độ thiên hà bằng ma trận quay chuẩn, rồi đặt mỗi thiên hà ở khoảng cách $D$ theo cùng một thang. Định luật Hubble không chỉ ra một tâm: nếu từ Ngân Hà mọi thiên hà có $\vec v = H_0\vec r$, thì từ thiên hà A, thiên hà B lùi xa với $\vec v_B - \vec v_A = H_0(\vec r_B - \vec r_A)$, đúng định luật ấy với cùng $H_0$. Hoạt cảnh giãn nở nhân mọi khoảng cách với cùng một hệ số $a(t)$, nên đứng ở thiên hà nào cũng thấy các thiên hà khác lùi xa theo cùng quy luật.
 
 ## Độ chính xác
 

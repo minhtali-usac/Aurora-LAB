@@ -11,7 +11,7 @@
 'use strict';
 
 // <build-sw> phần này do tools/build-sw.mjs sinh ra, đừng sửa tay
-const VERSION = 'f33135aa48d3';
+const VERSION = '987eeea76eb4';
 const SHELL = [
   "assets/css/style.css",
   "assets/img/apple-touch-icon.png",

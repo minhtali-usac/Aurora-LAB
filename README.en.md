@@ -63,6 +63,8 @@ Its four experiments share one core idea: **every element has its own "fingerpri
 | ![Hydrogen: an electron receives 12.09 eV and jumps from n = 1 to n = 3](docs/gioi-thieu/anh-en/02-nguyen-tu.png) | ![Strontium through the spectroscope: the 460.7 nm atomic line and the SrOH and SrCl bands](docs/gioi-thieu/anh-en/06-kinh-phan-quang.png) |
 | **Sun, solar wind and magnetosphere (3D)** | **USACodex** |
 | ![3D view: solar wind flowing around the bow shock and Earth's magnetosphere](docs/gioi-thieu/anh-en/04-mat-troi-3d.png) | ![USACodex lesson on metastable states and collisional quenching](docs/gioi-thieu/anh-en/08-usacodex.png) |
+| **Exoplanet hunt (3D)** | **3D map of the galaxies** |
+| ![HD 209458 b: star velocity folded by period, periodogram, transit light curve, and a 3D view of the star and planet orbiting their barycentre](docs/gioi-thieu/anh-en/12-ngoai-hanh-tinh-3d.png) | ![Hubble's law: velocity against distance for 10 galaxies, H₀ = 70.5 km/s/Mpc, and a 3D map placing the galaxies at their real directions and distances](docs/gioi-thieu/anh-en/14-ban-do-thien-ha-3d.png) |
 
 <details>
 <summary>More screenshots</summary>
@@ -70,6 +72,8 @@ Its four experiments share one core idea: **every element has its own "fingerpri
 | Deep dive | 3D electromagnetic wave |
 |---|---|
 | ![Common misconception card and Deep dive section](docs/gioi-thieu/anh-en/09-chuyen-sau.png) | ![3D electromagnetic wave in the first lesson](docs/gioi-thieu/anh-en/10-song-dien-tu-3d.png) |
+| **Seen from Earth: HD 209458 b crossing its star** | **The expanding universe, seen from another galaxy** |
+| ![Seen from Earth, the orbit is almost edge-on (i = 86.7°): the planet crosses the stellar disc and the star dims to 98.42%](docs/gioi-thieu/anh-en/13-di-qua-dia-sao.png) | ![Standing at Abell 2634, every distance multiplied by 1.36: every galaxy recedes, and the farther ones recede faster](docs/gioi-thieu/anh-en/15-vu-tru-gian-no.png) |
 
 </details>
 
@@ -109,7 +113,11 @@ $$M_p \sin i = K\left(\frac{P}{2\pi G}\right)^{1/3}(M_\star + M_p)^{2/3},$$
 
 solved by iteration; the semi-major axis is $a = \left[G(M_\star + M_p)P^2/4\pi^2\right]^{1/3}$. During a transit, the separation of the centres in units of the stellar radius is $d = (a/R_\star)\sqrt{\sin^2\theta + \cos^2\theta\,\cos^2 i}$ ($\theta = 0$ when the planet is between the star and Earth); the blocked light is computed as for the eclipsing binaries, with limb darkening, and the depth is roughly $(R_p/R_\star)^2$.
 
+The star and the planet both orbit their barycentre; the star's orbit has a radius of only $a_\star = a\,M_p/(M_\star + M_p)$. For HD 209458 b, $a_\star \approx 4\,100$ km, about 0.5% of the stellar radius, so the 3D view has to exaggerate this motion 86 times to make it visible. The planet transits only if the impact parameter $b = (a/R_\star)\cos i$ is smaller than $1 + R_p/R_\star$; for HD 209458 b, $b = 8.76 \times \cos 86.71^\circ \approx 0.50$, so the planet crosses the disc about half a radius from its centre, as seen with “View from Earth”. For randomly oriented orbits, the chance of seeing a transit is only about $R_\star/a \approx 11\%$.
+
 **Hubble's law.** The redshift is $z = (\lambda_\text{observed} - \lambda_0)/\lambda_0$; both the continuum and the lines of a galaxy are stretched by a factor $1 + z$, and for small $z$ the recession velocity is $v \approx cz$. The best straight line through the origin (least squares) has slope $H_0 = \sum v_k D_k / \sum D_k^2$; with all ten galaxies this is about 70.5 km/s/Mpc. The Hubble time is $1/H_0 = 977.8/H_0$ billion years, with $H_0$ in km/s/Mpc.
+
+The 3D map converts right ascension and declination (J2000) into galactic coordinates with the standard rotation matrix, then places each galaxy at its distance $D$ on a single scale. Hubble's law does not single out a centre: if every galaxy seen from the Milky Way has $\vec v = H_0\vec r$, then seen from galaxy A, galaxy B recedes with $\vec v_B - \vec v_A = H_0(\vec r_B - \vec r_A)$, the same law with the same $H_0$. The expansion animation multiplies every distance by the same factor $a(t)$, so from any galaxy the others recede by the same rule.
 
 ## Accuracy
 
