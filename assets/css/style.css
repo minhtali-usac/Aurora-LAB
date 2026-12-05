@@ -1082,3 +1082,15 @@ p.bin-ok { margin: 0; font-size: 12.5px; font-weight: 600; }
 .b3d-small .se3d-btn { padding: 4px 9px; font-size: 11.5px; }
 .b3d-small .b3d-cap { font-size: 11px; }
 .b3d-tiny .se3d-hint { display: none; }
+.x3d-star { background: #ffd8a0; }
+.x3d-flux { display: block; margin-top: 5px; color: #eef3fa; font: 600 12px var(--f-mono); font-variant-numeric: tabular-nums; }
+/* Bản đồ 3D các thiên hà (chế độ Định luật Hubble) */
+.h3d-top { position: absolute; left: 10px; top: 10px; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 130px); }
+.h3d-ctl { position: absolute; right: 10px; bottom: 10px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.h3d .se3d-hint { right: auto; max-width: calc(100% - 210px); }
+.h3d .se3d-btn[aria-pressed="true"]:not(.b3d-bigbtn) { border-color: #ff9d8a; color: #ffd9d1; }
+.h3d-exp .h3d-cap { display: block; }
+.h3d-exp .se3d-legend { display: none; }
+.b3d-small.h3d .se3d-hint, .b3d-small.h3d .h3d-ctl .se3d-btn + .se3d-btn { display: none; } /* khung nhỏ: lời ghi chú nằm ở bảng điều khiển */
+/* khung rất thấp (điện thoại): chỉ giữ nút Ảnh thật và Phóng to; phóng to ra cả khung để dùng đủ nút */
+.b3d-tiny.h3d .h3d-ctl, .b3d-tiny.h3d .h3d-top .se3d-btn + .se3d-btn { display: none; }

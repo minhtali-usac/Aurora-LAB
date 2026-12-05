@@ -36,6 +36,7 @@
     exId: 'tauboo', xt: 0, xPlay: true, xSpeed: 1, xMeas: [], xAuto: false, xAutoDay: -1, xAutoAt: 0,
     xP: null, xPOK: false, xK: null, xKOK: false, xk: null, xkOK: false, xPhot: [], xPhT: 0, xPg: null,
     xView: 'time', xWon1: false, xWon2: false, xSaid: {}, xFlash: 0, xStT: 0, pbox: null, pgBox: null,
+    x3: null, x3big: false, x3fail: false, x3load: null, x3on: false,
   });
   for (const id of D.EXO_ORDER) { const P = D.planets[id]; P.id = id; P.color = hex(bbRGB(P.T)); }
 
@@ -185,7 +186,7 @@
   };
 
   // ---------- Bố cục, cập nhật ----------
-  S.layoutExo = function () { this.layoutPanes(0.26, 80, 124); };
+  S.layoutExo = function () { this.layoutPanes(0.26, 80, 124); this.placeX3(); };
   S.updateExo = function (dt, t) {
     if (this.xPlay) this.xt += dt / CYC[this.xSpeed];
     this.xObserve();
@@ -209,7 +210,7 @@
   };
   // Khung hình: nhìn chếch mặt quỹ đạo, Trái Đất ở phía dưới; độ lắc của sao phóng đại
   S.drawExoOrbit = function (c) {
-    const b = this.pbox, P = this.exo(); if (!b) return;
+    const b = this.pbox, P = this.exo(); if (!b || (this.x3 && this.x3on)) return;
     c.save(); boxFrame(c, b); c.clip();
     const fy = 0.36, R = Math.min(b.w * 0.36, (b.h * 0.6) / (2 * fy) , b.h * 0.42), cx = b.x + b.w * 0.5, cy = b.y + b.h * 0.44;
     const th = this.xTheta(this.xt), sx = Math.sin(th), cz = Math.cos(th);
@@ -243,6 +244,51 @@
     const note = tr ? 'Star, planet and orbit sizes to true scale · star’s wobble exaggerated' : 'Star and planet sizes: illustrative · star’s wobble exaggerated';
     c.fillText(note, b.x + 12, b.y + 10, b.w - 24);
     c.restore();
+  };
+
+  // ---------- Khung 3D (tải three.js khi cần; không có WebGL thì vẽ phẳng như trên) ----------
+  S.placeX3 = function () {
+    if (this.x3 && this.pbox) this.x3.place(this.x3big ? { x: 0, y: 0, w: this.W, h: this.H } : this.pbox);
+  };
+  S.showX3 = function (on) {
+    this.x3on = !!on && this.mode === 'exo';
+    if (!this.x3on && this.x3big) { this.x3big = false; if (this.x3) this.x3.setBig(false); }
+    if (this.x3) { this.x3.show(this.x3on); if (this.x3on) this.placeX3(); return; }
+    if (!this.x3on || this.x3fail || this.x3load) return;
+    this.x3load = import(new URL('js/exo3d.js', document.baseURI).href)
+      .then((mod) => {
+        this.x3 = mod.create(document.getElementById('canvas-wrap'), () => this.state3dExo(), { onBig: (b) => { this.x3big = b; this.placeX3(); } });
+        this.placeX3();
+        this.x3.show(this.x3on);
+      })
+      .catch(() => { this.x3fail = true; if (this.mode === 'exo') AL.app.say('Your browser does not support 3D (WebGL), so the orbit is drawn flat.'); })
+      .finally(() => { this.x3load = null; });
+  };
+  // Hành tinh không đi qua trước sao thì quang phổ không cho biết góc nghiêng i: khung 3D vẽ i = 60° (giả định)
+  const I_GUESS = 60, WOB = 0.05;
+  // ghi chú tỉ lệ của khung 3D; tỉ số khối lượng hành tinh / sao dùng khối lượng tối thiểu nếu chưa biết i
+  S.x3Note = function () {
+    const P = this.exo(), tr = P.tr;
+    const q = ((P.Msini != null ? P.Msini : P.Mp) * M_JUP) / (P.Ms * M_SUN);
+    const N = WOB / q, Nr = N < 100 ? Math.round(N) : Math.round(N / 10) * 10;
+    return tr ? `Star, planet and orbit sizes to true scale · the star's orbit is exaggerated ${Nr} times`
+      : `Star and planet sizes: illustrative · inclination unknown, drawn as i = ${I_GUESS}° · the star's orbit is exaggerated about ${Nr} times`;
+  };
+  S.state3dExo = function () {
+    const P = this.exo(), tr = P.tr, th = this.xTheta(this.xt);
+    const f = this.xFlux(th, tr ? tr.k : 0);
+    return {
+      sys: this.exId, th, i: tr ? tr.i : I_GUESS, names: this.opt.names, ld: LD,
+      rs: tr ? 1 / tr.aR : 0.1, rp: tr ? tr.k / tr.aR : 0.015, wob: WOB,
+      col: hex(AL.mixRGB(bbRGB(P.T), [255, 255, 255], 0.3)),
+      txt: {
+        i: tr ? `i = ${fmt(tr.i, 1)}°` : `i = ? (drawn as ${I_GUESS}°)`, star: P.star, planet: P.name,
+        note: this.x3Note(),
+        cap: tr ? `Seen from Earth, the orbit is almost edge-on (i = ${fmt(tr.i, 1)}°), so every ${fmt(P.P, 2)} days the planet glides across the star's disc. A telescope sees only a point of light: we know the planet crossed because the star's brightness drops.`
+          : `The spectrum does not reveal the inclination i, so this view draws i = ${I_GUESS}° (assumed). At this angle the planet never passes in front of the star and its brightness stays constant: only the star's velocity gives the planet away.`,
+        flux: `Star brightness: ${fmt(f * 100, 2)}%`,
+      },
+    };
   };
 
   // Đồ thị vận tốc (theo thời gian hoặc gấp theo chu kỳ) và chu kỳ đồ bên dưới
@@ -536,7 +582,8 @@
     const exp = ui.explain('Exoplanet hunt', this.explainExo(), 'spectra'); this.explainEl = exp.body;
     requestAnimationFrame(() => this.paintExo());
     return [
-      ui.step(1, 'Choose a star', null, grid, ui.note(`${P.star}: ${P.vi}. Surface temperature ${kfmt(P.T)} K.`)),
+      ui.step(1, 'Choose a star', null, grid, ui.note(`${P.star}: ${P.vi}. Surface temperature ${kfmt(P.T)} K.`),
+        this.x3fail ? null : ui.note(`3D view: ${this.x3Note()}.`)),
       ui.step(2, 'Measure the star’s velocity', ui.linkBtn('Clear measurements', () => this.xClear()),
         ui.primary('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Take spectrum', () => this.xCapture(), 'Space'),
         h('div', { class: 'row bin-time' }, playBtn, speed),
@@ -568,6 +615,7 @@
   S.resetExo = function () {
     Object.assign(this, { exId: 'tauboo', xPlay: true, xSpeed: 1, xAuto: false, xWon1: false, xWon2: false, xSaid: {} });
     this.xResetData();
+    this.showX3(false);
   };
 
   AL.StarModes.exo = {
@@ -576,7 +624,7 @@
     quiz: 'exoplanet',
     layout: S.layoutExo, update: S.updateExo, draw: S.drawExo, primary: S.xCapture, pointer: S.pointerExo,
     spectrum: S.spectrumExo, status: S.statusExo, explain: S.explainExo, panel: S.panelExo, challenge: S.challengeExo,
-    accent() { return this.exo().color; }, reset: S.resetExo,
+    accent() { return this.exo().color; }, reset: S.resetExo, show: S.showX3,
     peek() { return [AL.ui.primary('Take spectrum', () => this.xCapture())]; },
   };
 })();

@@ -45,7 +45,8 @@
     return im.complete && im.naturalWidth ? im : null;
   };
 
-  Object.assign(S, { hubId: 'm100', hv: 0, hMeas: {}, hH0: null, hOK: false, hWon: false, hNear: false, hDrag: null, hFlash: 0, hSaid: {}, hubPlot: null, hZoom: null });
+  Object.assign(S, { hubId: 'm100', hv: 0, hMeas: {}, hH0: null, hOK: false, hWon: false, hNear: false, hDrag: null, hFlash: 0, hSaid: {}, hubPlot: null, hZoom: null,
+    hView: 'img', h3: null, h3big: false, h3fail: false, h3load: null, h3on: false });
   for (const id of D.GAL_ORDER) { const G = D.galaxies[id]; G.id = id; G.color = KIND_COL[G.kind]; }
 
   S.gal = function () { return D.galaxies[this.hubId]; };
@@ -97,7 +98,7 @@
   };
 
   // ---------- Bố cục, cập nhật ----------
-  S.layoutHub = function () { this.layoutPanes(0.28, 66, 132); };
+  S.layoutHub = function () { this.layoutPanes(0.28, 66, 132); this.placeH3(); };
   S.updateHub = function (dt, t) { this.hFlash = Math.max(0, this.hFlash - dt * 2); this.t = t; };
 
   // ---------- Vẽ ----------
@@ -108,7 +109,7 @@
   };
   // Ảnh thật của thiên hà: phủ kín khung, kèm thước đo góc, tên các thiên hà chính và vị trí siêu tân tinh
   S.drawGalaxy = function (c) {
-    const b = this.pbox, G = this.gal(), I = GAL_IMG[G.id]; if (!b) return;
+    const b = this.pbox, G = this.gal(), I = GAL_IMG[G.id]; if (!b || (this.h3 && this.h3on)) return;
     c.save(); boxFrame(c, b); c.clip();
     // khung thấp (điện thoại): ảnh vuông trọn vẹn bên phải, chữ bên trái; khung cao: ảnh phủ kín, chữ đè lên ảnh
     const compact = b.h < 200 && b.w > b.h * 1.6;
@@ -350,6 +351,54 @@
     AL.app.say(`${G.name}: ${G.vi}. Distance ${fmt(G.D, 1)} Mpc, measured with ${HOW[G.how]}, without using redshift.`);
   };
 
+  // ---------- Bản đồ 3D (tải three.js khi người học chọn; không có WebGL thì giữ ảnh thật) ----------
+  S.placeH3 = function () {
+    if (this.h3 && this.pbox) this.h3.place(this.h3big ? { x: 0, y: 0, w: this.W, h: this.H } : this.pbox);
+  };
+  S.setHView = function (v) {
+    if (v === this.hView) return;
+    this.hView = v; this.showH3(true);
+    AL.app.refreshPanel();
+  };
+  S.showH3 = function (on) {
+    this.h3on = !!on && this.mode === 'hub' && this.hView === '3d' && !this.h3fail;
+    if (!this.h3on && this.h3big) { this.h3big = false; if (this.h3) this.h3.setBig(false); }
+    if (this.h3) { this.h3.show(this.h3on); if (this.h3on) this.placeH3(); return; }
+    if (!this.h3on || this.h3load) return;
+    this.h3load = import(new URL('js/hubble3d.js', document.baseURI).href)
+      .then((mod) => {
+        this.h3 = mod.create(document.getElementById('canvas-wrap'), () => this.state3dHub(), {
+          onBig: (b) => { this.h3big = b; this.placeH3(); },
+          onPick: (id) => this.setGal(id),
+          onImage: () => this.setHView('img'),
+        });
+        this.placeH3();
+        this.h3.show(this.h3on);
+      })
+      .catch(() => {
+        this.h3fail = true; this.h3on = false; this.hView = 'img';
+        if (this.mode === 'hub') { AL.app.say('Your browser does not support 3D (WebGL), so only the real galaxy images are available.'); AL.app.refreshPanel(); }
+      })
+      .finally(() => { this.h3load = null; });
+  };
+  const H3_NOTE = 'Sky directions and distances from real data, all on one scale · sizes of the Milky Way and the galaxies: illustrative, hugely enlarged · arrows: the velocities you measured';
+  const galUrl = (id) => new URL('../assets/img/gal/' + id + '.jpg', document.baseURI).href;
+  S.state3dHub = function () {
+    const gals = D.GAL_ORDER.map((id) => {
+      const G = D.galaxies[id], I = GAL_IMG[id], v = this.hMeas[id];
+      return { id, sym: G.sym, D: G.D, ra: I.ra, dec: I.dec, img: galUrl(id), color: G.color, sub: `${fmt(G.D, G.D < 10 ? 1 : 0)} Mpc · ${v != null ? sgn(v) + ' km/s' : 'v = ?'}` };
+    });
+    const meas = {}; for (const id of D.GAL_ORDER) meas[id] = this.hMeas[id];
+    return {
+      gals, meas, sel: this.hubId, names: this.opt.names,
+      txt: {
+        mw: 'Milky Way', sel: this.gal().sym,
+        note: H3_NOTE,
+        exp: (a, name) => `Illustration: every distance × ${fmt(a, 2)}. Seen from ${name}, every galaxy moves away, and the farther it is the faster it recedes (v = H₀ · d). The view is the same from any galaxy: the universe expands without a centre.`,
+      },
+    };
+  };
+
   // ---------- Trạng thái, giải thích, bảng điều khiển ----------
   S.statusHub = function () {
     const G = this.gal(), ok = this.hMatch();
@@ -392,6 +441,8 @@
     const ui = AL.ui, h = AL.h, G = this.gal(), full = AL.store.state.mode === 'full';
     const grid = ui.elGrid(D.GAL_ORDER, this.hubId, (id) => this.setGal(id), { sub: (id) => `${fmt(D.galaxies[id].D, 0)} Mpc${this.hMeas[id] != null ? ' ✓' : ''}` });
     grid.classList.add('el-grid-gal');
+    const viewSeg = ui.seg([['img', '🖼 Real image'], ['3d', '🌌 3D map']], this.hView, (v) => this.setHView(v));
+    viewSeg.setAttribute('aria-label', 'Left-hand view');
     this.hvSlider = ui.slider({ value: this.hv, min: VMIN, max: VMAX, step: 10, label: 'Trial velocity', valueText: this.hvText(), ends: ['−1 000', '32 000 km/s'], onInput: (v) => this.setHV(v) });
     const fine = h('div', { class: 'row hub-fine' }, [-100, -10, 10, 100].map((d) => h('button', { type: 'button', class: 'btn-ghost', onclick: () => this.setHV(this.hv + d, true) }, (d > 0 ? '+' : '−') + Math.abs(d))));
     this.hMatchEl = h('p', { class: 'note' });
@@ -401,7 +452,7 @@
     const exp = ui.explain('Hubble’s law', this.explainHub(), 'spectra'); this.explainEl = exp.body;
     requestAnimationFrame(() => this.paintHub());
     return [
-      ui.step(1, 'Choose a galaxy', null, grid, ui.note(`${G.name}: ${G.vi}. Distance ${fmt(G.D, 1)} Mpc, measured with ${HOW[G.how]}.`),
+      ui.step(1, 'Choose a galaxy', null, grid, this.h3fail ? null : viewSeg, this.hView === '3d' && !this.h3fail ? ui.note(`3D map: ${H3_NOTE}.`) : null, ui.note(`${G.name}: ${G.vi}. Distance ${fmt(G.D, 1)} Mpc, measured with ${HOW[G.how]}.`),
         ui.note(`Image: ${GAL_IMG[G.id].sdss ? '<a href="https://www.sdss.org/" target="_blank" rel="noopener">SDSS</a> · rendering: ' : ''}<a href="https://www.legacysurvey.org/" target="_blank" rel="noopener">${LS_CREDIT}</a> (CC BY 4.0).`)),
       ui.step(2, 'Measure the redshift', null, this.hvSlider, fine, this.hMatchEl,
         ui.primary('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 15l4-4 3 3 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>Record on the Hubble diagram', () => this.hRecord(), 'Space'),
@@ -422,7 +473,9 @@
     return { text: `Measure the velocities of at least ${NMIN} galaxies, then find H₀ within 3% of the best-fit line`, prog: this.hWon ? null : `${Math.min(n, NMIN)}/${NMIN}`, done: this.hWon, action: null };
   };
   S.resetHub = function () {
-    Object.assign(this, { hubId: 'm100', hv: 0, hMeas: {}, hH0: null, hOK: false, hWon: false, hNear: false, hDrag: null, hFlash: 0, hSaid: {} });
+    Object.assign(this, { hubId: 'm100', hv: 0, hMeas: {}, hH0: null, hOK: false, hWon: false, hNear: false, hDrag: null, hFlash: 0, hSaid: {}, hView: 'img' });
+    this.showH3(false);
+    if (this.h3) this.h3.reset();
   };
 
   AL.StarModes.hub = {
@@ -431,7 +484,7 @@
     quiz: 'hubble',
     layout: S.layoutHub, update: S.updateHub, draw: S.drawHub, primary: S.hRecord, pointer: S.pointerHub,
     spectrum: S.spectrumHub, status: S.statusHub, explain: S.explainHub, panel: S.panelHub, challenge: S.challengeHub,
-    accent() { return this.gal().color; }, reset: S.resetHub,
+    accent() { return this.gal().color; }, reset: S.resetHub, show: S.showH3,
     peek() { return [AL.ui.primary('Record on the Hubble diagram', () => this.hRecord())]; },
   };
 })();
