@@ -29,6 +29,27 @@ Hiển thị trong thẻ “Quang phổ phát xạ dùng để làm gì?” củ
 | [Flametest--Cu.swn.jpg](https://commons.wikimedia.org/wiki/File:Flametest--Cu.swn.jpg) | Søren Wedel Nielsen | CC BY-SA 3.0 |
 | [LPS Lamp 35W running.jpg](https://commons.wikimedia.org/wiki/File:LPS_Lamp_35W_running.jpg) | Proton02 | Public domain |
 
+## Ảnh thiên hà · Galaxy images (Legacy Surveys, SDSS)
+
+Mười ảnh trong `assets/img/gal/` (chế độ *Định luật Hubble*), mỗi ảnh 512 × 512 điểm ảnh, cắt bằng dịch vụ [jpeg-cutout của Legacy Surveys](https://www.legacysurvey.org/viewer); phía bắc ở trên, phía đông bên trái. Tọa độ tâm ảnh lấy từ [NED](https://ned.ipac.caltech.edu/). Nguồn được ghi ngay trên ảnh trong ứng dụng và có liên kết trong bảng điều khiển.
+*Ten images in `assets/img/gal/` (the Hubble's-law mode), 512 × 512 pixels each, cut with the Legacy Surveys jpeg-cutout service; north up, east left. Centre coordinates from NED. The credit is shown on the image in the app and linked from the control panel.*
+
+| Tệp · File | Nội dung · Shows | Tâm RA, Dec (J2000, độ · deg) | Dữ liệu · Layer | ″/điểm ảnh · ″/px |
+|---|---|---|---|---|
+| `m81.jpg` | M81 | 148.88822, +69.06529 | SDSS | 4,2 |
+| `m100.jpg` | M100 | 185.72859, +15.82164 | Legacy Surveys DR9 | 1,4 |
+| `n1365.jpg` | NGC 1365 | 53.40170, −36.14019 | Legacy Surveys DR10 | 1,9 |
+| `uma.jpg` | M109 (NGC 3992), nhóm Đại Hùng · Ursa Major group | 179.39985, +53.37471 | SDSS | 1,4 |
+| `hydra.jpg` | Trung tâm cụm Hydra · Hydra Cluster core | 159.16000, −27.52200 | Legacy Surveys DR10 | 1,4 |
+| `coma.jpg` | Trung tâm cụm Coma · Coma Cluster core | 194.96600, +27.96800 | Legacy Surveys DR9 | 2,3 |
+| `a2634.jpg` | Abell 2634 (NGC 7720) | 354.62243, +27.03146 | Legacy Surveys DR9 | 1,4 |
+| `sn90af.jpg` | Vị trí SN 1990af · SN 1990af field | 323.74752, −62.73709 | Legacy Surveys DR10 | 0,35 |
+| `sn92ae.jpg` | Vị trí SN 1992ae · SN 1992ae field | 322.07476, −61.55038 | Legacy Surveys DR10 | 0,35 |
+| `sn92aq.jpg` | Vị trí SN 1992aq · SN 1992aq field | 346.14726, −37.34532 | Legacy Surveys DR10 | 0,45 |
+
+- Lớp Legacy Surveys · Legacy Surveys layers: **Legacy Surveys / D. Lang (Perimeter Institute)**, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([legacysurvey.org/acknowledgment](https://www.legacysurvey.org/acknowledgment/)).
+- Lớp SDSS · SDSS layer: **Sloan Digital Sky Survey**, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([sdss.org image use policy](https://www.sdss.org/collaboration/image-use-policy/)); ảnh được dựng bởi Legacy Surveys / D. Lang (Perimeter Institute) · rendered by the Legacy Surveys viewer.
+
 ## Dữ liệu khoa học · Scientific data
 
 Số liệu khoa học là dữ kiện công khai; Aurora-LAB trích dẫn nguồn như sau. Danh sách đầy đủ có trong mục *USACodex → Ứng dụng & tài liệu tham khảo* (`assets/js/data.js`).

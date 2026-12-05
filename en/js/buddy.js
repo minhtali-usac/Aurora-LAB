@@ -49,12 +49,14 @@
       'Switch to “Spectroscopic binary” at the top of the control panel: two stars orbit each other, and their spectrum lets us weigh each one.',
     ],
     binary: D.tips.binary,
+    exoplanet: D.tips.exoplanet,
+    hubble: D.tips.hubble,
   };
   const CONCEPT = { atom: 'emit', aurora: 'quench', flame: 'spectra', star: 'spectra' };
-  const nextIx = { atom: 0, aurora: 0, flame: 0, star: 0, binary: 0 };
+  const nextIx = { atom: 0, aurora: 0, flame: 0, star: 0, binary: 0, exoplanet: 0, hubble: 0 };
   const tab = () => (AL.store && AL.store.state.tab) || 'atom';
-  // gợi ý theo chế độ: thí nghiệm Đọc phổ sao có chế độ sao đôi riêng
-  const topic = () => (tab() === 'star' && AL.SimStar && AL.SimStar.bin ? 'binary' : tab());
+  // gợi ý theo chế độ: mỗi chế độ của thí nghiệm Đọc phổ sao có bộ gợi ý riêng
+  const topic = () => (tab() === 'star' && AL.SimStar ? AL.SimStar.quizKey() : tab());
 
   // ---------- Menu ----------
   let menu;

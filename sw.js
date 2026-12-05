@@ -11,11 +11,21 @@
 'use strict';
 
 // <build-sw> phần này do tools/build-sw.mjs sinh ra, đừng sửa tay
-const VERSION = '9e117c14b457';
+const VERSION = '773915343ecb';
 const SHELL = [
   "assets/css/style.css",
   "assets/img/apple-touch-icon.png",
   "assets/img/favicon.png",
+  "assets/img/gal/a2634.jpg",
+  "assets/img/gal/coma.jpg",
+  "assets/img/gal/hydra.jpg",
+  "assets/img/gal/m100.jpg",
+  "assets/img/gal/m81.jpg",
+  "assets/img/gal/n1365.jpg",
+  "assets/img/gal/sn90af.jpg",
+  "assets/img/gal/sn92ae.jpg",
+  "assets/img/gal/sn92aq.jpg",
+  "assets/img/gal/uma.jpg",
   "assets/img/icon-192.png",
   "assets/img/icon-512.png",
   "assets/img/icon-maskable-512.png",
@@ -35,7 +45,9 @@ const SHELL = [
   "assets/js/sim-atom.js",
   "assets/js/sim-aurora.js",
   "assets/js/sim-binary.js",
+  "assets/js/sim-exo.js",
   "assets/js/sim-flame.js",
+  "assets/js/sim-hubble.js",
   "assets/js/sim-star.js",
   "assets/js/spectrum.js",
   "assets/js/sunearth3d.js",
@@ -55,7 +67,9 @@ const SHELL = [
   "en/js/sim-atom.js",
   "en/js/sim-aurora.js",
   "en/js/sim-binary.js",
+  "en/js/sim-exo.js",
   "en/js/sim-flame.js",
+  "en/js/sim-hubble.js",
   "en/js/sim-star.js",
   "en/js/spectrum.js",
   "en/js/sunearth3d.js",

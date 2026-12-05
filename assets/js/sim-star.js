@@ -73,16 +73,23 @@
 
   const S = (AL.SimStar = {
     id: 'star',
-    bin: false, // chế độ “Sao đôi quang phổ” (sim-binary.js)
+    mode: 'one', // chế độ phụ đăng ký trong AL.StarModes: bin (sim-binary.js) · exo (sim-exo.js) · hub (sim-hubble.js)
+    seen: {},
     cur: 'sG', ci: 4, ciF: 4, v: 0, vD: 0,
     split: false, p: 0, earthA: 1,
     opt: { planck: true, earth: true, waves: true, names: true },
     waves: [], waveT: 0, myst: null, lastMyst: null, score: 0, won: false, refHover: null,
     W: 0, H: 0, stars: new AL.Stars(120, 41),
   });
+  // Mỗi chế độ phụ là một bộ hàm gọi với this = AL.SimStar: question, intro, quiz, layout, update, draw, primary,
+  // pointer, spectrum, status, explain, panel, challenge, show (bật/tắt khung riêng), enter, accent, reset, peek
+  const MODES = (AL.StarModes = AL.StarModes || {});
+  S.M = function () { return this.mode === 'one' ? null : MODES[this.mode]; };
+  Object.defineProperty(S, 'bin', { get() { return this.mode === 'bin'; } });
   Object.defineProperty(S, 'question', {
-    get() { return this.bin ? 'Làm sao cân được khối lượng của các ngôi sao?' : 'Ánh sáng của một ngôi sao cho ta biết gì về nó?'; },
+    get() { const m = this.M(); return m ? m.question : 'Ánh sáng của một ngôi sao cho ta biết gì về nó?'; },
   });
+  S.quizKey = function () { const m = this.M(); return m ? m.quiz : 'star'; };
   // dùng chung với sim-binary.js
   S._h = { planck, bbRGB, hex, kfmt, at, prof, fwOf, BY_ID, C_KMS, MONO, BODY, DISP };
 
@@ -109,7 +116,7 @@
       this.sx = w * 0.16; this.sy = this.zoom.y1 + (h - this.zoom.y1) * 0.42; this.gx = w * 0.5;
     }
     this.R = clamp(Math.min(w, h) * (wide ? 0.075 : 0.05), 16, 54);
-    if (this.bin) this.layoutBin();
+    const m = this.M(); if (m) m.layout.call(this);
   };
 
   // ---------- Thông số đang hiển thị (nội suy khi đổi loại sao) ----------
@@ -149,11 +156,81 @@
     return fn;
   };
 
+  // ---------- Dùng chung cho các chế độ phụ (sim-exo.js, sim-hubble.js) ----------
+  // Phổ hấp thụ của một sao (hoặc ánh sáng tổng hợp của một thiên hà) nhiệt độ T, độ đậm vạch theo vị trí ci trên
+  // thang O…M, dịch chuyển đỏ z: cả phổ liên tục lẫn vạch dịch theo 1 + z; vạch O₂ của khí quyển Trái Đất đứng yên.
+  // wide: bề rộng vạch tối thiểu (nm), ví dụ do các sao trong thiên hà chuyển động hỗn loạn
+  S.specFn = function (T, ci, z, minFw = 0, wide = 0) {
+    const act = [];
+    for (const l of D.starLines) {
+      if (l.tell) continue;
+      const d = at(l.k, ci); if (d <= 0.004) continue;
+      act.push({ l, d, x: l.nm * (1 + z), fw: Math.max(fwOf(l, ci) * (1 + z), minFw, wide) });
+    }
+    const tell = this.earthA > 0.004 ? D.starLines.filter((l) => l.tell).map((l) => ({ l, d: l.k * this.earthA, x: l.nm, fw: Math.max(0.35, minFw) })) : [];
+    let n = 0;
+    for (let nm = 380; nm <= 780; nm += 4) n = Math.max(n, planck(nm / (1 + z), T));
+    const cont = (nm) => planck(nm / (1 + z), T) / n;
+    const fn = (nm) => {
+      let f = cont(nm);
+      for (const a of act) { const pr = prof(a.l, nm - a.x, a.fw); if (pr > 0) f *= 1 - 0.92 * a.d * pr; }
+      for (const a of tell) { const pr = prof(a.l, nm - a.x, a.fw); if (pr > 0) f *= 1 - 0.92 * a.d * pr; }
+      return f;
+    };
+    fn.cont = cont; fn.act = act; fn.tell = tell; fn.T = T;
+    return fn;
+  };
+  // gói kết quả của specFn cho thanh phổ chung (spectrum.js)
+  S.specOut = function (F, refs = []) {
+    const absorb = F.act.map((a) => ({ id: a.l.id, nm: a.x, d: a.d, w: a.l.w || 0 }));
+    for (const a of F.tell) absorb.push({ id: a.l.id, nm: a.x, d: a.d, w: a.l.w || 0 });
+    return { lines: [], refs, cont: F, alpha: 1, absorb };
+  };
+  // Bố cục có đồ thị: khung hình (pbox) bên trái, đồ thị lớn (scr) và ô dưới (zoom) bên phải;
+  // màn hình hẹp thì xếp dọc: đồ thị, ô dưới, khung hình. zk: tỉ lệ chiều cao ô dưới
+  S.layoutPanes = function (zk = 0.26, zMin = 76, zMax = 118) {
+    const w = this.W, h = this.H;
+    if (this.wide) {
+      const q = document.querySelector('.stage-q'), qb = q && q.offsetHeight ? q.offsetTop + q.offsetHeight + 10 : 78;
+      this.pbox = { x: 10, y: qb, w: Math.max(140, this.scr.x0 - 34), h: Math.max(140, h - qb - 12) };
+      const zb = this.zoom.y1, zH = clamp((zb - this.scr.y0) * zk, zMin, zMax);
+      this.scr = { ...this.scr, y1: zb - zH - 10 };
+      this.zoom = { ...this.zoom, y0: zb - zH };
+    } else {
+      const y0 = this.scr.y0;
+      this.scr = { x0: w * 0.03, x1: w * 0.97, y0, y1: y0 + clamp(h * 0.34, 190, 300) };
+      const zy = this.scr.y1 + 10;
+      this.zoom = { x0: w * 0.03, x1: w * 0.97, y0: zy, y1: zy + clamp(h * 0.15, zMin, zMax) };
+      const by = this.zoom.y1 + 10;
+      this.pbox = { x: 0, y: by, w, h: Math.max(100, h - by - 4) };
+    }
+  };
+  // khung đồ thị lớn (giống màn hình phổ) và khung phụ
+  const paneFrame = (c, s) => {
+    const W = s.x1 - s.x0, H = s.y1 - s.y0;
+    c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 24;
+    const g = c.createLinearGradient(0, s.y0, 0, s.y1);
+    g.addColorStop(0, '#171c27'); g.addColorStop(1, '#090c12');
+    c.fillStyle = g; c.beginPath(); c.roundRect(s.x0 - 6, s.y0 - 6, W + 12, H + 12, 16); c.fill();
+    c.restore();
+    c.fillStyle = '#010103'; c.beginPath(); c.roundRect(s.x0, s.y0, W, H, 11); c.fill();
+  };
+  const paneEdge = (c, s) => { c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 1; c.beginPath(); c.roundRect(s.x0 + 0.5, s.y0 + 0.5, s.x1 - s.x0 - 1, s.y1 - s.y0 - 1, 11); c.stroke(); };
+  const subFrame = (c, z) => {
+    c.fillStyle = '#05070c'; c.beginPath(); c.roundRect(z.x0, z.y0, z.x1 - z.x0, z.y1 - z.y0, 10); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 1; c.stroke();
+  };
+  const boxFrame = (c, b) => {
+    c.beginPath(); c.roundRect(b.x, b.y, b.w, b.h, 12);
+    c.fillStyle = 'rgba(8,11,20,.55)'; c.fill();
+  };
+  Object.assign(S._h, { paneFrame, paneEdge, subFrame, boxFrame });
+
   // ---------- Cập nhật ----------
   S.update = function (dt, t) {
     if (!this.W) return;
     this.earthA = clamp(this.earthA + (this.opt.earth ? dt : -dt) * 3, 0, 1);
-    if (this.bin) { this.updateBin(dt, t); return; }
+    const m = this.M(); if (m) { m.update.call(this, dt, t); return; }
     const k = Math.min(1, dt * 5);
     this.ciF += (this.ci - this.ciF) * k; if (Math.abs(this.ci - this.ciF) < 0.002) this.ciF = this.ci;
     this.vD += (this.v - this.vD) * Math.min(1, dt * 8);
@@ -171,7 +248,7 @@
   S.draw = function (c, w, h, t) {
     c.fillStyle = '#030408'; c.fillRect(0, 0, w, h);
     this.stars.draw(c, 0, 0, w, h, t, 0.5);
-    if (this.bin) { this.drawBin(c, w, h, t); return; }
+    const m = this.M(); if (m) { m.draw.call(this, c, w, h, t); return; }
     const F = this.fluxFn((2 * 400) / Math.max(120, this.scr.x1 - this.scr.x0 - 28));
     this.drawWaves(c, t);
     this.drawBeam(c, F);
@@ -461,7 +538,7 @@
     this.split = on == null ? !this.split : on;
     AL.app.refreshPanel(); this.status(); this.updateExplain();
   };
-  S.primary = function () { if (this.bin) this.capture(); else this.toggleSplit(); };
+  S.primary = function () { const m = this.M(); if (m) m.primary.call(this); else this.toggleSplit(); };
   S.choose = function (id) {
     if (this.myst) return this.guess(id);
     this.setClass(id);
@@ -479,7 +556,7 @@
     return `${this.v > 0 ? '+' : '−'}${Math.abs(this.v)} km/s · ${this.v > 0 ? 'lùi xa' : 'tiến lại'}`;
   };
   S.pointer = function (type, x, y) {
-    if (this.bin) return this.pointerBin(type, x, y);
+    const m = this.M(); if (m) return m.pointer.call(this, type, x, y);
     const near = Math.hypot(x - this.sx, y - this.sy) < this.R * 1.5 || (Math.abs(x - this.gx) < 30 && Math.abs(y - this.sy) < 22);
     if (type === 'down' && near) { this.toggleSplit(); return true; }
     if (type === 'move') AL.app.cursor(near ? 'pointer' : 'default');
@@ -487,7 +564,7 @@
 
   // ---------- Ngôi sao bí ẩn ----------
   S.startMystery = function () {
-    if (this.bin) this.setBin(false, true);
+    if (this.mode !== 'one') this.setMode('one', true);
     const opts = ORDER.filter((s) => s !== this.cur && s !== this.lastMyst);
     const id = opts[Math.floor(Math.random() * opts.length)];
     const speed = 30 + Math.round(Math.random() * 21) * 10;
@@ -528,7 +605,7 @@
 
   // ---------- Thanh phổ dùng chung ----------
   S.spectrum = function () {
-    if (this.bin) return this.spectrumBin();
+    const m = this.M(); if (m) return m.spectrum.call(this);
     const ref = this.refHover;
     const refs = ref ? D.starLines.filter((l) => !l.tell && at(l.k, ORDER.indexOf(ref)) > 0.3).map((l) => ({ id: l.id, nm: l.nm, w: l.w || 0 })) : [];
     if (this.p <= 0) return { lines: [], refs, empty: 'Ánh sáng sao chưa được tách: bấm “Qua kính phân quang”' };
@@ -543,7 +620,7 @@
 
   // ---------- Trạng thái & giải thích ----------
   S.status = function () {
-    if (this.bin) return this.statusBin(true);
+    const m = this.M(); if (m) return m.status.call(this, true);
     const s = this.cls(), sel = AL.store.state.line, L = sel && BY_ID.get(sel);
     const hint = this.split ? 'Bấm vào một vạch tối trên thanh phổ để xem chi tiết' : 'Bấm <b>Qua kính phân quang</b> hoặc phím <kbd>Space</kbd>';
     if (this.myst) { AL.app.status('<span class="rk">?</span> Ngôi sao bí ẩn<span class="rs">so các vạch tối để xác định loại quang phổ</span>', hint); return; }
@@ -556,7 +633,7 @@
   };
 
   S.explainHTML = function () {
-    if (this.bin) return this.explainBin();
+    const m = this.M(); if (m) return m.explain.call(this);
     const T = AL.term, s = this.cls();
     if (this.myst) return `<p>Màu sao chỉ gợi ý nhiệt độ. Để chắc chắn, hãy so các ${T('vạch tối', 'absorption')} với vạch chuẩn: rê chuột lên từng loại sao ở bước 1, các vạch chuẩn của nó hiện thành vạch nhỏ trên thanh phổ.</p><p class="muted">Gợi ý: He II chỉ có ở sao O, hydrogen đậm nhất ở sao A, Ca II H và K đậm ở sao G–K, dải TiO là dấu hiệu của sao M.</p>`;
     if (!this.split) return `<p>Mắt chỉ thấy ngôi sao loại ${s.sym} có màu <b>${s.look}</b>. Màu sắc đã gợi ý nhiệt độ, nhưng muốn biết sao làm từ gì và đang chuyển động thế nào, hãy tách ánh sáng của nó bằng ${T('kính phân quang', 'spectroscope')}.</p>`;
@@ -570,14 +647,31 @@
   };
   S.updateExplain = function () { if (this.explainEl) this.explainEl.innerHTML = this.explainHTML(); };
 
-  // Chọn chế độ: một ngôi sao · sao đôi quang phổ
+  // Chọn chế độ: một ngôi sao · sao đôi quang phổ · săn ngoại hành tinh · định luật Hubble
   S.modePick = function () {
-    const el = AL.ui.seg([['one', 'Một ngôi sao'], ['bin', 'Sao đôi quang phổ']], this.bin ? 'bin' : 'one', (v) => this.setBin(v === 'bin'));
-    el.classList.add('seg-top'); el.setAttribute('aria-label', 'Chế độ thí nghiệm');
+    const el = AL.ui.seg([['one', 'Một ngôi sao'], ['bin', 'Sao đôi quang phổ'], ['exo', 'Săn ngoại hành tinh'], ['hub', 'Định luật Hubble']], this.mode, (v) => this.setMode(v));
+    el.classList.add('seg-top', 'seg-2x2'); el.setAttribute('aria-label', 'Chế độ thí nghiệm');
     return el;
   };
+  S.setMode = function (mode, quiet) {
+    if (mode === this.mode || (mode !== 'one' && !MODES[mode])) return;
+    const old = this.M();
+    if (old && old.show) old.show.call(this, false);
+    this.mode = mode; this.myst = null; this.refHover = null;
+    AL.store.set({ line: null });
+    const q = document.getElementById('stage-q'); if (q) q.textContent = this.question;
+    const cv = document.getElementById('sim'); if (cv) cv.setAttribute('aria-label', 'Thí nghiệm: ' + this.question);
+    this.layout(); this.waves = [];
+    const m = this.M();
+    if (m && m.enter) m.enter.call(this);
+    if (m && m.show) m.show.call(this, true);
+    if (quiet) return;
+    AL.app.refreshPanel(); AL.app.renderChallenge(); this.status(); AL.app.accent();
+    if (m && m.intro && !this.seen[mode]) { this.seen[mode] = true; AL.app.say(m.intro); }
+  };
+  S.setBin = function (on, quiet) { this.setMode(on ? 'bin' : 'one', quiet); };
   S.panel = function () {
-    if (this.bin) return [this.modePick(), ...this.panelBin()];
+    { const m = this.M(); if (m) return [this.modePick(), ...m.panel.call(this)]; }
     const ui = AL.ui, full = AL.store.state.mode === 'full', M = this.myst;
     const exp = ui.explain(M ? 'Hướng dẫn phân tích' : 'Quan sát', this.explainHTML(), 'spectra');
     this.explainEl = exp.body;
@@ -624,7 +718,7 @@
   };
 
   S.challenge = function () {
-    if (this.bin) return this.challengeBin();
+    const m = this.M(); if (m) return m.challenge.call(this);
     return { text: 'Xác định loại quang phổ của 3 ngôi sao bí ẩn', prog: `${Math.min(3, this.score)}/3`, done: this.won, action: this.myst ? null : { label: 'Bắt đầu', fn: () => this.startMystery() } };
   };
 
@@ -632,17 +726,19 @@
     if (ch.line) this.status();
     return ch.mode;
   };
-  S.enter = function () { this.status(); if (this.bin) this.show3d(true); };
-  S.leave = function () { this.refHover = null; this.show3d(false); };
-  S.accent = function () { return this.bin ? this.binAccent() : this.myst ? '#ff8a2b' : this.cls().color || '#fff2e0'; };
+  S.enter = function () { this.status(); const m = this.M(); if (m && m.show) m.show.call(this, true); };
+  S.leave = function () { this.refHover = null; const m = this.M(); if (m && m.show) m.show.call(this, false); };
+  S.accent = function () { const m = this.M(); return m ? m.accent.call(this) : this.myst ? '#ff8a2b' : this.cls().color || '#fff2e0'; };
   S.reset = function () {
     this.setClass('sG'); this.ciF = this.ci; this.v = 0; this.vD = 0; this.split = false; this.p = 0;
     this.myst = null; this.score = 0; this.won = false; this.refHover = null;
     this.opt = { planck: true, earth: true, waves: true, names: true };
-    this.resetBin();
+    const m = this.M(); if (m && m.show) m.show.call(this, false);
+    this.mode = 'one'; this.seen = {};
+    for (const k of Object.keys(MODES)) MODES[k].reset.call(this);
   };
   S.peek = function () {
-    if (this.bin) return this.peekBin();
+    const m = this.M(); if (m) return m.peek.call(this);
     return [AL.ui.primary(this.split ? 'Bỏ kính phân quang' : 'Qua kính phân quang', () => this.toggleSplit())];
   };
 })();

@@ -1054,8 +1054,13 @@ body::before {
 
 /* Sao đôi quang phổ (thí nghiệm Đọc phổ sao) */
 .seg-top { margin-bottom: 2px; }
+.seg-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.seg-2x2 button { padding: 7px 8px; line-height: 1.25; }
+.hub-fine { justify-content: flex-start; gap: 6px; }
+.hub-fine .btn-ghost { flex: 1; min-width: 0; padding: 5px 0; font-variant-numeric: tabular-nums; }
 .el-grid-3 { grid-template-columns: repeat(3, 1fr); }
 .el-grid-2 { grid-template-columns: repeat(2, 1fr); }
+.el-grid-gal .sym { font-size: 12px; letter-spacing: -0.02em; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .bin-time { justify-content: flex-start; flex-wrap: wrap; gap: 8px; }
 .bin-time .seg { flex: 1; min-width: 170px; width: auto; }
 .btn-play { min-width: 116px; white-space: nowrap; }

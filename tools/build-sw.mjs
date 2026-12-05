@@ -17,6 +17,7 @@ const files = new Set([
   'assets/css/style.css',
   ...ls('assets/js', '.js'), ...ls('en/js', '.js'),
   ...ls('assets/img', '.png'),
+  ...ls('assets/img/gal', '.jpg'), // ảnh thật của các thiên hà (chế độ Định luật Hubble)
 ]);
 // mọi tệp cục bộ mà trang trỏ tới (ví dụ ảnh mã QR tài trợ)
 for (const page of PAGES) {

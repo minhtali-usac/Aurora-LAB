@@ -353,6 +353,55 @@
   };
   const BIN_ORDER = Object.keys(binaries);
 
+  // ---------- Ngoại hành tinh (chế độ “Săn ngoại hành tinh”) ----------
+  // Quỹ đạo coi là tròn (tâm sai công bố của τ Boo b và 51 Peg b nhỏ hơn 0,03 và cùng cỡ sai số của nó).
+  //  P chu kỳ (ngày) · K biên độ vận tốc xuyên tâm của sao (m/s) · Ms khối lượng sao (M☉) · d khoảng cách (pc)
+  //  sig sai số mỗi lần đo (m/s), lấy bằng độ lệch r.m.s. của số đo quanh quỹ đạo khớp trong nguồn
+  //  T nhiệt độ hiệu dụng sao (K) dùng vẽ phổ · ci vị trí trên thang O…M (0…6) chỉ dùng chọn độ sâu vạch (minh họa)
+  //  Msini, a: kết quả công bố để đối chiếu · tr: thông số lần đi qua (Rp/R⋆, a/R⋆, i) nếu hành tinh đi qua trước sao
+  const planets = {
+    tauboo: {
+      sym: 'τ Boo', name: 'τ Boötis b', star: 'τ Boötis', vi: 'in Boötes, 15.6 pc away', P: 3.312463, K: 461.1, Ms: 1.35, d: 15.6, sig: 62, T: 6387, ci: 3.6,
+      Msini: 4.13, a: 0.0481,
+      blurb: 'A gas giant at least 4 times as massive as Jupiter, orbiting close to its star every 3.3 days. The star wobbles at almost 0.5 km/s, which makes this the easiest target to hunt.',
+      src: 'Butler et al. (2006): P, K, r.m.s. of the measurements (table 3), the star’s mass, temperature and distance (table 2).',
+    },
+    peg51: {
+      sym: '51 Peg', name: '51 Pegasi b', star: '51 Pegasi', vi: 'in Pegasus, 15.4 pc away', P: 4.230785, K: 55.94, Ms: 1.09, d: 15.36, sig: 7.0, T: 5787, ci: 4.1,
+      Msini: 0.472, a: 0.0527,
+      blurb: 'The first planet found around a Sun-like star (Mayor and Queloz, 1995; Nobel Prize in Physics 2019). The star wobbles at only about 56 m/s, slower than a racing car.',
+      src: 'Butler et al. (2006): P, K, r.m.s. of the measurements (table 3), the star’s mass, temperature and distance (table 2); discovery: Mayor and Queloz (1995).',
+    },
+    hd209458: {
+      sym: 'HD 209458', name: 'HD 209458 b', star: 'HD 209458', vi: 'in Pegasus, 47 pc away', P: 3.524746, K: 84.67, Ms: 1.119, Rs: 1.155, d: 47.1, sig: 5.0, T: 6065, ci: 3.9,
+      Mp: 0.685, Rp: 1.359, rho: 0.338, a: 0.04707,
+      tr: { k: 0.12086, aR: 8.76, i: 86.71 },
+      blurb: 'The first planet seen passing in front of its host star (Charbonneau et al., 2000). Every 3.5 days the star dims by about 1.5%, so besides its mass we can also measure its size.',
+      src: 'Torres, Winn and Holman (2008): P, K, Rp/R⋆, a/R⋆, i, the star’s mass, radius and temperature, the planet’s mass, radius and density (tables 1, 2, 3, 5); r.m.s. of the measurements from Butler et al. (2006); distance from Butler et al. (2006).',
+    },
+  };
+  const EXO_ORDER = Object.keys(planets);
+
+  // ---------- Thiên hà (chế độ “Định luật Hubble”) ----------
+  // Freedman và cs. (2001): v vận tốc lùi xa (km/s) và D khoảng cách (Mpc) đo bằng phương pháp không dùng dịch chuyển đỏ.
+  //  Thiên hà gần: D theo Cepheid (bảng 4, cột D₀), v nhật tâm (bảng 5, V_Helio).
+  //  Cụm thiên hà: D theo Tully–Fisher dải I (bảng 7), v so với bức xạ nền vi sóng (V_CMB).
+  //  Thiên hà chủ của siêu tân tinh loại Ia: D và V_CMB theo bảng 6.
+  //  kind chỉ dùng để vẽ hình minh họa: spiral (xoắn ốc) · cluster (cụm) · host (thiên hà chủ của siêu tân tinh)
+  const galaxies = {
+    m81: { sym: 'M81', name: 'M81 (NGC 3031)', vi: 'spiral galaxy in Ursa Major', v: -34, D: 3.55, how: 'cepheid', frame: 'helio', kind: 'spiral' },
+    m100: { sym: 'M100', name: 'M100 (NGC 4321)', vi: 'spiral galaxy in the Virgo Cluster', v: 1571, D: 14.32, how: 'cepheid', frame: 'helio', kind: 'spiral' },
+    n1365: { sym: 'NGC 1365', name: 'NGC 1365', vi: 'barred spiral galaxy in the Fornax Cluster', v: 1636, D: 17.22, how: 'cepheid', frame: 'helio', kind: 'spiral' },
+    uma: { sym: 'UMa', name: 'Ursa Major group', vi: 'group of galaxies in Ursa Major', v: 1088, D: 19.8, how: 'tf', frame: 'cmb', kind: 'cluster' },
+    hydra: { sym: 'Hydra', name: 'Hydra Cluster', vi: 'cluster of galaxies in Hydra', v: 4061, D: 58.3, how: 'tf', frame: 'cmb', kind: 'cluster' },
+    coma: { sym: 'Coma', name: 'Coma Cluster', vi: 'cluster of galaxies in Coma Berenices', v: 7143, D: 85.6, how: 'tf', frame: 'cmb', kind: 'cluster' },
+    a2634: { sym: 'A2634', name: 'Abell 2634', vi: 'galaxy cluster in Pegasus', v: 8930, D: 114.9, how: 'tf', frame: 'cmb', kind: 'cluster' },
+    sn90af: { sym: '1990af', name: 'Host galaxy of SN 1990af', vi: 'where a type Ia supernova exploded in 1990', v: 15055, D: 198.6, how: 'sn', frame: 'cmb', kind: 'host' },
+    sn92ae: { sym: '1992ae', name: 'Host galaxy of SN 1992ae', vi: 'where a type Ia supernova exploded in 1992', v: 22426, D: 274.6, how: 'sn', frame: 'cmb', kind: 'host' },
+    sn92aq: { sym: '1992aq', name: 'Host galaxy of SN 1992aq', vi: 'where a type Ia supernova exploded in 1992', v: 30253, D: 467.0, how: 'sn', frame: 'cmb', kind: 'host' },
+  };
+  const GAL_ORDER = Object.keys(galaxies);
+
   const terms = {
     photon: 'A particle of light: a “packet” of energy $E = \\dfrac{hc}{\\lambda}$. The wavelength λ sets the colour.',
     electron: 'A negatively charged particle in the atom’s outer shells; it can only be at certain energy levels.',
@@ -391,6 +440,16 @@
     eclipsing: 'Eclipsing binary: a binary whose orbit is seen almost edge-on from Earth, so on every orbit the two stars take turns passing in front of each other and the combined brightness dips twice.',
     lightcurve: 'Light curve: a graph of an object’s brightness against time. For an eclipsing binary, the depth and shape of the dips reveal the inclination i and the sizes of the two stars.',
     limbdark: 'Limb darkening: a star’s disc is brightest at the centre and darker towards the edge, because near the edge we only see the cooler outer gas. This rounds off the bottom of an eclipse instead of leaving it flat.',
+    exoplanet: 'Exoplanet: a planet orbiting a star other than the Sun. The first one around a Sun-like star, 51 Pegasi b, was announced by Mayor and Queloz in 1995.',
+    rvmethod: 'Radial-velocity method: the planet and its star both orbit their common barycentre, so the star wobbles slightly. The spectrum records the star’s tiny Doppler shift, repeating with the planet’s orbital period.',
+    periodogram: 'Periodogram: a graph showing how well a sine curve with each trial period fits the measurements. The highest peak is usually the true period.',
+    alias: 'Alias: a false peak in the periodogram caused by evenly spaced measurements, for example once per night. If the true frequency is f times per day, the alias sits at 1 − f.',
+    transit: 'Transit: the planet crosses in front of the star’s disc and blocks a small part of its light. The depth of the dip is roughly (Rp/R⋆)², which gives the planet’s radius.',
+    hotjupiter: 'Hot Jupiter: a gas giant the size of Jupiter that orbits very close to its star, taking only a few days per orbit. 51 Pegasi b is about 7 times closer to its star than Mercury is to the Sun.',
+    redshift: 'Redshift z: the relative shift of a spectral line, z = (λ observed − λ laboratory) / λ laboratory. For small z, the recession velocity is v ≈ c · z.',
+    hubblelaw: 'Hubble’s law: the further away a galaxy is, the faster it recedes, v = H₀ · D. This is evidence that the universe is expanding.',
+    hubbleconst: 'Hubble constant H₀: the present expansion rate of the universe, in km/s for every megaparsec of distance (1 Mpc ≈ 3.26 million light-years).',
+    standardcandle: 'Standard candle: an object whose true brightness is known in advance, such as a Cepheid variable star or a type Ia supernova. Comparing its true brightness with how bright it looks gives its distance, without using redshift.',
   };
 
   const quiz = {
@@ -452,6 +511,31 @@
         a: ['When the orbit is closer to edge-on (i closer to 90°), so the stars cover more of each other', 'When the two stars are further from Earth', 'When the orbital period is longer', 'When the two stars are heavier'], c: 0,
         why: 'When the two stars line up with Earth, the separation of their centres on the sky is a · cos i. The closer i is to 90°, the smaller this separation, the more of the disc is covered and the deeper the dip. That is why the eclipse depth reveals i.' },
     ],
+    exoplanet: [
+      { q: 'How does the radial-velocity method detect a planet?',
+        a: ['By measuring a very slight Doppler shift in the star’s spectral lines that repeats with the planet’s orbital period', 'By photographing the planet’s light directly', 'By measuring a rise in the star’s temperature', 'By counting the dark lines in the star’s spectrum'], c: 0,
+        why: 'The planet and the star both orbit their common barycentre. The star is far heavier, so it only wobbles slightly, a few tens of m/s for a nearby Jupiter-sized planet, but that Doppler shift repeats regularly with the period.' },
+      { q: 'Why does the periodogram often show a second peak at a period other than the true one?',
+        a: ['Because we can only measure at night, the measurements are about one day apart, which produces an alias', 'Because the star always has two planets', 'Because the spectrograph is out of alignment', 'Because Earth’s atmosphere shifts the lines'], c: 0,
+        why: 'When measurements are evenly spaced about one day apart, a sine curve of frequency f and one of frequency 1 − f (times per day) pass through almost the same points. Measuring several times in one night, or from several observatories, helps rule out the alias.' },
+      { q: 'Why does the radial-velocity method usually give only the planet’s minimum mass Mp · sin i?',
+        a: ['Because the spectrum only measures the part of the star’s velocity along our line of sight, which depends on the orbital inclination i', 'Because the planet is too dark', 'Because the stars are too far away', 'Because the planet orbits too fast'], c: 0,
+        why: 'The measured semi-amplitude K equals the star’s true velocity multiplied by sin i. If the planet also transits the star, i is close to 90°, sin i ≈ 1, and we get the true mass.' },
+      { q: 'A planet transiting its star dims it by 1%. Roughly how many times the star’s radius is the planet’s radius?',
+        a: ['0.1 times', '0.01 times', '0.5 times', 'The same as the star’s radius'], c: 0,
+        why: 'The fraction of light blocked is roughly the ratio of the two discs’ areas, (Rp/R⋆)². So Rp/R⋆ ≈ √0.01 = 0.1. For a Sun-sized star, that is about the size of Jupiter.' },
+    ],
+    hubble: [
+      { q: 'A galaxy’s Ca II K line (393.4 nm) is measured at 400.0 nm. Roughly how fast is that galaxy receding?',
+        a: ['About 5,000 km/s', 'About 500 km/s', 'About 50,000 km/s', 'It is approaching'], c: 0,
+        why: 'z = (400.0 − 393.4) / 393.4 ≈ 0.0168, so v ≈ c · z ≈ 300,000 km/s × 0.0168 ≈ 5,000 km/s.' },
+      { q: 'The galaxy M81 is only 3.6 Mpc away, and its lines are even shifted slightly to the blue. Why?',
+        a: ['Nearby, peculiar motions (from gravity between neighbouring galaxies, plus the Sun’s motion in the Milky Way) outweigh the expansion velocity', 'Because Hubble’s law is wrong', 'Because the universe is contracting', 'Because M81’s light is absorbed by dust'], c: 0,
+        why: 'At 3.6 Mpc the expansion only contributes about 70 × 3.6 ≈ 250 km/s, the same order as peculiar motions of a few hundred km/s. Further away, the expansion velocity dominates, so the measured points follow the straight line v = H₀ · D closely.' },
+      { q: 'With H₀ ≈ 70 km/s/Mpc, what does the quantity 1/H₀ estimate?',
+        a: ['The age of the universe, about 14 billion years', 'The distance to the furthest galaxy', 'The age of the Sun', 'The speed of light'], c: 0,
+        why: '1/H₀ is the time galaxies would need to reach their present distances if the universe had always expanded at this rate: 977.8 / 70 ≈ 14 billion years, close to the age of 13.8 billion years derived from the cosmic microwave background.' },
+    ],
   };
 
   const tips = {
@@ -486,6 +570,18 @@
       'Choose β Aurigae and let time run for a full orbit: the brightness dips twice, exactly when the two lines merge. Drag “Model i” until the dashed line matches the measured points.',
       'Open “View from Earth” in the 3D view while the brightness dips: you will see one star partly covering the other.',
     ],
+    exoplanet: [
+      'Turn on “Automatic: once per night” and let time run for 15–20 nights: the more measurements, the sharper the peak in the periodogram.',
+      'You cannot observe in daytime. Look at the periodogram: besides the true peak there is an alias at frequency 1 − f, because the measurements are about one day apart.',
+      'Start with τ Boötis: its planet is very massive, so the star wobbles at up to 461 m/s, easy to see. 51 Pegasi wobbles at only 56 m/s.',
+      'Choose HD 209458 and let time run: the brightness drops by about 1.5% every 3.5 days, exactly when the planet passes in front of the star.',
+    ],
+    hubble: [
+      'Drag “Trial velocity” until the template lines (dashed) match the dark lines in the spectrum bar, then drag sideways in the zoom box to fine-tune.',
+      'The Ca II H and K pair at the violet end is the easiest feature to spot: for the most distant galaxy, they slide to about 433–437 nm.',
+      'The O₂ lines of Earth’s atmosphere (686.7 and 759.4 nm) do not shift with the galaxy: do not match them by mistake.',
+      'Measure both nearby galaxies (M81) and very distant ones: nearby, peculiar motions pull the points off the straight line v = H₀ · D.',
+    ],
   };
 
   // ---------- Tài liệu tham khảo (dùng chung cho USACodex, thẻ giải thích và mục Tài liệu) ----------
@@ -515,13 +611,19 @@
     swpcKp:    { kind: 'web',   au: 'NOAA Space Weather Prediction Center', y: 'accessed Nov. 2026', t: 'Planetary K-index', src: 'swpc.noaa.gov', url: 'https://www.swpc.noaa.gov/products/planetary-k-index', use: 'Definition and scale of the Kp index.' },
     astro17:   { kind: 'book',  au: 'Fraknoi, A., Morrison, D., & Wolff, S. C.', y: '2022', t: 'Astronomy 2e. Chapter 17: Analyzing Starlight', src: 'OpenStax, Rice University (free)', url: 'https://openstax.org/books/astronomy-2e/pages/17-introduction', use: 'The seven spectral classes O–M: temperature, colour and characteristic lines (Table 17.2); measuring stellar motion from spectra.' },
     gray:      { kind: 'book',  au: 'Gray, R. O., & Corbally, C. J.', y: '2009', t: 'Stellar Spectral Classification', src: 'Princeton University Press', use: 'Classification criteria: He II, He I, Mg II 448.1 nm, Ca II H and K, the G band, TiO bands.' },
-    iauB3:     { kind: 'paper', au: 'Prša, A., Harmanec, P., Torres, G., et al.', y: '2016', t: 'Nominal values for selected solar and planetary quantities: IAU 2015 Resolution B3', src: 'The Astronomical Journal, 152(2), 41', doi: '10.3847/0004-6256/152/2/41', use: 'Nominal effective temperature of the Sun: 5 772 K.' },
+    iauB3:     { kind: 'paper', au: 'Prša, A., Harmanec, P., Torres, G., et al.', y: '2016', t: 'Nominal values for selected solar and planetary quantities: IAU 2015 Resolution B3', src: 'The Astronomical Journal, 152(2), 41', doi: '10.3847/0004-6256/152/2/41', use: 'Nominal effective temperature of the Sun: 5,772 K; GM of the Sun and Jupiter, radii of the Sun and Jupiter.' },
     behr2011:  { kind: 'paper', au: 'Behr, B. B., Cenko, A. T., Hajian, A. R., McMillan, R. S., Murison, M., Meade, J., & Hindsley, R.', y: '2011', t: 'Stellar astrophysics with a dispersed Fourier transform spectrograph. II. Orbits of double-lined spectroscopic binaries', src: 'The Astronomical Journal, 142(1), 6', doi: '10.1088/0004-6256/142/1/6', use: 'Orbit and masses of the two stars of Mizar A (Table 8); the orbit of Smith (1948) for β Aurigae (Table 7).' },
     hummel1998:{ kind: 'paper', au: 'Hummel, C. A., Mozurkewich, D., Armstrong, J. T., Hajian, A. R., Elias, N. M., II, & Hutter, D. J.', y: '1998', t: 'Navy Prototype Optical Interferometer observations of the double stars Mizar A and Matar', src: 'The Astronomical Journal, 116(5), 2536–2548', doi: '10.1086/300602', use: 'Orbital inclination of Mizar A, i = 60.5°, measured by interferometry.' },
     pickering1890:{ kind: 'paper', au: 'Pickering, E. C.', y: '1890', t: 'On the spectrum of ζ Ursae Majoris', src: 'American Journal of Science, 3rd series, 39, 46–47', use: 'Discovery of the first spectroscopic binary: Mizar’s K line splits periodically.' },
     tkachenko2016:{ kind: 'paper', au: 'Tkachenko, A., Matthews, J. M., Aerts, C., et al.', y: '2016', t: 'Stellar modelling of Spica, a high-mass spectroscopic binary with a β Cep variable primary component', src: 'Monthly Notices of the Royal Astronomical Society, 458(2), 1964–1976', doi: '10.1093/mnras/stw255', use: 'Orbit, masses, radii and temperatures of the two stars of Spica.' },
     torres2015:{ kind: 'paper', au: 'Torres, G., Claret, A., Pavlovski, K., & Dotter, A.', y: '2015', t: 'Capella (α Aurigae) revisited: New binary orbit, physical properties, and evolutionary state', src: 'The Astrophysical Journal, 807(1), 26', doi: '10.1088/0004-637X/807/1/26', use: 'Orbit, masses, radii and temperatures of the two stars of Capella.' },
     southworth2007:{ kind: 'paper', au: 'Southworth, J., Bruntt, H., & Buzasi, D. L.', y: '2007', t: 'Eclipsing binaries observed with the WIRE satellite. II. β Aurigae and non-linear limb darkening in light curves', src: 'Astronomy & Astrophysics, 467(3), 1215–1226', doi: '10.1051/0004-6361:20077184', use: 'Light curve of β Aurigae: inclination i, radii, masses and limb-darkening coefficients of the two stars.' },
+    butler2006:{ kind: 'paper', au: 'Butler, R. P., Wright, J. T., Marcy, G. W., Fischer, D. A., Vogt, S. S., et al.', y: '2006', t: 'Catalog of nearby exoplanets', src: 'The Astrophysical Journal, 646(1), 505–522', doi: '10.1086/504701', use: 'Orbits of τ Boötis b and 51 Pegasi b, r.m.s. scatter of the measurements (table 3); mass, temperature and distance of the host stars (table 2).' },
+    torres2008:{ kind: 'paper', au: 'Torres, G., Winn, J. N., & Holman, M. J.', y: '2008', t: 'Improved parameters for extrasolar transiting planets', src: 'The Astrophysical Journal, 677(2), 1324–1342', url: 'https://arxiv.org/abs/0801.1841', use: 'HD 209458 b: K, Rp/R⋆, a/R⋆, inclination i, host-star parameters, the planet’s mass, radius and density.' },
+    charbonneau2000:{ kind: 'paper', au: 'Charbonneau, D., Brown, T. M., Latham, D. W., & Mayor, M.', y: '2000', t: 'Detection of planetary transits across a Sun-like star', src: 'The Astrophysical Journal, 529(1), L45–L48', doi: '10.1086/312457', use: 'First detection of a planet (HD 209458 b) passing in front of its host star.' },
+    hubble1929:{ kind: 'paper', au: 'Hubble, E.', y: '1929', t: 'A relation between distance and radial velocity among extra-galactic nebulae', src: 'Proceedings of the National Academy of Sciences, 15(3), 168–173', doi: '10.1073/pnas.15.3.168', use: 'The original paper on the velocity–distance relation of galaxies.' },
+    freedman2001:{ kind: 'paper', au: 'Freedman, W. L., Madore, B. F., Gibson, B. K., et al.', y: '2001', t: 'Final results from the Hubble Space Telescope Key Project to measure the Hubble constant', src: 'The Astrophysical Journal, 553(1), 47–72', doi: '10.1086/320638', use: 'Cepheid distances (table 4), velocities (table 5), type Ia supernovae (table 6), Tully–Fisher galaxy clusters (table 7); H₀ = 72 ± 8 km/s/Mpc.' },
+    planck2018:{ kind: 'paper', au: 'Planck Collaboration: Aghanim, N., Akrami, Y., Ashdown, M., et al.', y: '2020', t: 'Planck 2018 results. VI. Cosmological parameters', src: 'Astronomy & Astrophysics, 641, A6', doi: '10.1051/0004-6361/201833910', use: 'Age of the universe about 13.8 billion years, derived from the cosmic microwave background.' },
   };
   const REF_ORDER = Object.keys(refs);
   REF_ORDER.forEach((k, i) => { refs[k].id = k; refs[k].n = i + 1; });
@@ -562,9 +664,9 @@
 
   AL.DATA = {
     species, flame, FLAME_ORDER, extra, aurora, terms, quiz, tips, index, refs, REF_ORDER,
-    stars, STAR_ORDER, starLines, binaries, BIN_ORDER,
+    stars, STAR_ORDER, starLines, binaries, BIN_ORDER, planets, EXO_ORDER, galaxies, GAL_ORDER,
     line: (id) => index[id],
-    sp: (id) => species[id] || extra[id] || starSpecies[id] || stars[id] || binaries[id],
+    sp: (id) => species[id] || extra[id] || starSpecies[id] || stars[id] || binaries[id] || planets[id] || galaxies[id],
     lineId: lid,
   };
 })();

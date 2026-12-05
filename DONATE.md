@@ -2,11 +2,9 @@
 
 **Tiếng Việt** · [English](#english)
 
-Aurora-LAB miễn phí và sẽ luôn mở cho mọi người học. Nếu thấy dự án hữu ích, bạn có thể ủng hộ để duy trì và phát triển tiếp.
+Aurora-LAB miễn phí và sẽ luôn mở cho mọi người học. Nếu thấy dự án hữu ích, bạn có thể ủng hộ **Nhóm Giáo dục Thiên văn & Khoa học thực nghiệm STELLAR** qua số tài khoản dưới đây của Trưởng nhóm.
 
-> **Lưu ý:** khoản ủng hộ được chuyển vào **tài khoản cá nhân của người duy trì dự án**, không phải quỹ của CLB Thiên văn USAC. Ủng hộ là hoàn toàn tự nguyện và không kèm theo quyền lợi hay dịch vụ nào.
-
-Tiền ủng hộ được dùng cho: duy trì tên miền và tiếp tục phát triển dự án.
+> **Cam kết:** đội ngũ phát triển cam đoan sẽ dùng phần kinh phí ủng hộ này để duy trì và phát triển hệ thống. Ủng hộ là hoàn toàn tự nguyện và không kèm theo quyền lợi hay dịch vụ nào.
 
 ## Chuyển khoản qua VietQR
 
@@ -25,11 +23,9 @@ Mở app ngân hàng, quét mã và kiểm tra tên người nhận trước khi
 
 ## English
 
-Aurora-LAB is free and will stay open to every learner. If you find it useful, you can support its upkeep and further development.
+Aurora-LAB is free and will stay open to every learner. If you find it useful, you can support the **STELLAR Astronomy Education & Experimental Science Group** through the team leader's bank account below.
 
-> **Please note:** donations go to the **project maintainer's personal account**, not to the funds of the USAC Astronomy Club. Donating is entirely voluntary and comes with no benefits or services.
-
-Donations are used for: keeping the domain running and developing the project further.
+> **Our commitment:** the development team pledges to use these donations to maintain and develop the system. Donating is entirely voluntary and comes with no benefits or services.
 
 ### From Vietnam
 

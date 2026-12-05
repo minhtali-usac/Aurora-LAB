@@ -352,6 +352,55 @@
   };
   const BIN_ORDER = Object.keys(binaries);
 
+  // ---------- Ngoại hành tinh (chế độ “Săn ngoại hành tinh”) ----------
+  // Quỹ đạo coi là tròn (tâm sai công bố của τ Boo b và 51 Peg b nhỏ hơn 0,03 và cùng cỡ sai số của nó).
+  //  P chu kỳ (ngày) · K biên độ vận tốc xuyên tâm của sao (m/s) · Ms khối lượng sao (M☉) · d khoảng cách (pc)
+  //  sig sai số mỗi lần đo (m/s), lấy bằng độ lệch r.m.s. của số đo quanh quỹ đạo khớp trong nguồn
+  //  T nhiệt độ hiệu dụng sao (K) dùng vẽ phổ · ci vị trí trên thang O…M (0…6) chỉ dùng chọn độ sâu vạch (minh họa)
+  //  Msini, a: kết quả công bố để đối chiếu · tr: thông số lần đi qua (Rp/R⋆, a/R⋆, i) nếu hành tinh đi qua trước sao
+  const planets = {
+    tauboo: {
+      sym: 'τ Boo', name: 'τ Boötis b', star: 'τ Boötis', vi: 'chòm Mục Phu, cách 15,6 pc', P: 3.312463, K: 461.1, Ms: 1.35, d: 15.6, sig: 62, T: 6387, ci: 3.6,
+      Msini: 4.13, a: 0.0481,
+      blurb: 'Hành tinh khí khổng lồ nặng ít nhất 4 lần Sao Mộc, quay sát sao trong 3,3 ngày. Sao lắc tới gần 0,5 km/s, nên đây là mục tiêu dễ săn nhất.',
+      src: 'Butler và cs. (2006): P, K, r.m.s. của số đo (bảng 3), khối lượng, nhiệt độ và khoảng cách của sao (bảng 2).',
+    },
+    peg51: {
+      sym: '51 Peg', name: '51 Pegasi b', star: '51 Pegasi', vi: 'chòm Phi Mã, cách 15,4 pc', P: 4.230785, K: 55.94, Ms: 1.09, d: 15.36, sig: 7.0, T: 5787, ci: 4.1,
+      Msini: 0.472, a: 0.0527,
+      blurb: 'Hành tinh đầu tiên được tìm thấy quanh một ngôi sao giống Mặt Trời (Mayor và Queloz, 1995; giải Nobel Vật lý 2019). Sao chỉ lắc khoảng 56 m/s, chậm hơn một chiếc xe đua.',
+      src: 'Butler và cs. (2006): P, K, r.m.s. của số đo (bảng 3), khối lượng, nhiệt độ và khoảng cách của sao (bảng 2); phát hiện: Mayor và Queloz (1995).',
+    },
+    hd209458: {
+      sym: 'HD 209458', name: 'HD 209458 b', star: 'HD 209458', vi: 'chòm Phi Mã, cách 47 pc', P: 3.524746, K: 84.67, Ms: 1.119, Rs: 1.155, d: 47.1, sig: 5.0, T: 6065, ci: 3.9,
+      Mp: 0.685, Rp: 1.359, rho: 0.338, a: 0.04707,
+      tr: { k: 0.12086, aR: 8.76, i: 86.71 },
+      blurb: 'Hành tinh đầu tiên được thấy đi qua trước sao chủ (Charbonneau và cs., 2000). Mỗi 3,5 ngày độ sáng sao giảm khoảng 1,5%, nên ngoài khối lượng ta còn đo được cả kích thước của nó.',
+      src: 'Torres, Winn và Holman (2008): P, K, Rp/R⋆, a/R⋆, i, khối lượng, bán kính và nhiệt độ sao, khối lượng, bán kính và mật độ hành tinh (bảng 1, 2, 3, 5); r.m.s. của số đo theo Butler và cs. (2006); khoảng cách theo Butler và cs. (2006).',
+    },
+  };
+  const EXO_ORDER = Object.keys(planets);
+
+  // ---------- Thiên hà (chế độ “Định luật Hubble”) ----------
+  // Freedman và cs. (2001): v vận tốc lùi xa (km/s) và D khoảng cách (Mpc) đo bằng phương pháp không dùng dịch chuyển đỏ.
+  //  Thiên hà gần: D theo Cepheid (bảng 4, cột D₀), v nhật tâm (bảng 5, V_Helio).
+  //  Cụm thiên hà: D theo Tully–Fisher dải I (bảng 7), v so với bức xạ nền vi sóng (V_CMB).
+  //  Thiên hà chủ của siêu tân tinh loại Ia: D và V_CMB theo bảng 6.
+  //  kind chỉ dùng để vẽ hình minh họa: spiral (xoắn ốc) · cluster (cụm) · host (thiên hà chủ của siêu tân tinh)
+  const galaxies = {
+    m81: { sym: 'M81', name: 'M81 (NGC 3031)', vi: 'thiên hà xoắn ốc, chòm Đại Hùng', v: -34, D: 3.55, how: 'cepheid', frame: 'helio', kind: 'spiral' },
+    m100: { sym: 'M100', name: 'M100 (NGC 4321)', vi: 'thiên hà xoắn ốc trong cụm Xử Nữ', v: 1571, D: 14.32, how: 'cepheid', frame: 'helio', kind: 'spiral' },
+    n1365: { sym: 'NGC 1365', name: 'NGC 1365', vi: 'thiên hà xoắn ốc có thanh, cụm Thiên Lò', v: 1636, D: 17.22, how: 'cepheid', frame: 'helio', kind: 'spiral' },
+    uma: { sym: 'UMa', name: 'Nhóm Đại Hùng', vi: 'nhóm thiên hà Ursa Major', v: 1088, D: 19.8, how: 'tf', frame: 'cmb', kind: 'cluster' },
+    hydra: { sym: 'Hydra', name: 'Cụm Trường Xà', vi: 'cụm thiên hà Hydra', v: 4061, D: 58.3, how: 'tf', frame: 'cmb', kind: 'cluster' },
+    coma: { sym: 'Coma', name: 'Cụm Hậu Phát', vi: 'cụm thiên hà Coma', v: 7143, D: 85.6, how: 'tf', frame: 'cmb', kind: 'cluster' },
+    a2634: { sym: 'A2634', name: 'Abell 2634', vi: 'cụm thiên hà trong chòm Phi Mã', v: 8930, D: 114.9, how: 'tf', frame: 'cmb', kind: 'cluster' },
+    sn90af: { sym: '1990af', name: 'Thiên hà chủ của SN 1990af', vi: 'nơi một siêu tân tinh loại Ia bùng nổ năm 1990', v: 15055, D: 198.6, how: 'sn', frame: 'cmb', kind: 'host' },
+    sn92ae: { sym: '1992ae', name: 'Thiên hà chủ của SN 1992ae', vi: 'nơi một siêu tân tinh loại Ia bùng nổ năm 1992', v: 22426, D: 274.6, how: 'sn', frame: 'cmb', kind: 'host' },
+    sn92aq: { sym: '1992aq', name: 'Thiên hà chủ của SN 1992aq', vi: 'nơi một siêu tân tinh loại Ia bùng nổ năm 1992', v: 30253, D: 467.0, how: 'sn', frame: 'cmb', kind: 'host' },
+  };
+  const GAL_ORDER = Object.keys(galaxies);
+
   const terms = {
     photon: 'Hạt ánh sáng: một “gói” năng lượng $E = \\dfrac{hc}{\\lambda}$. Bước sóng λ quyết định màu.',
     electron: 'Hạt mang điện âm ở lớp vỏ nguyên tử; chỉ được ở những mức năng lượng nhất định.',
@@ -390,6 +439,16 @@
     eclipsing: 'Sao đôi che khuất: hệ sao đôi có mặt quỹ đạo gần như ngang tầm nhìn từ Trái Đất, nên mỗi vòng hai sao lần lượt che nhau và độ sáng chung tụt xuống hai lần.',
     lightcurve: 'Đường cong ánh sáng: đồ thị độ sáng của một thiên thể theo thời gian. Với sao đôi che khuất, độ sâu và hình dạng các lần tụt sáng cho biết góc nghiêng i và kích thước hai sao.',
     limbdark: 'Tối rìa: đĩa sao sáng nhất ở giữa và tối dần ra mép, vì ở mép ta chỉ nhìn thấy lớp khí ngoài, lạnh hơn. Hiệu ứng này làm đáy của lần che khuất tròn lại thay vì phẳng.',
+    exoplanet: 'Ngoại hành tinh: hành tinh quay quanh một ngôi sao khác ngoài Mặt Trời. Hành tinh đầu tiên quanh một sao giống Mặt Trời, 51 Pegasi b, được Mayor và Queloz công bố năm 1995.',
+    rvmethod: 'Phương pháp vận tốc xuyên tâm: hành tinh và sao cùng quay quanh khối tâm chung nên sao lắc nhẹ. Quang phổ ghi lại độ dịch Doppler rất nhỏ của sao, lặp lại theo chu kỳ quỹ đạo của hành tinh.',
+    periodogram: 'Chu kỳ đồ: đồ thị cho biết một đường sin với mỗi chu kỳ thử khớp với các số đo tốt đến đâu. Đỉnh cao nhất thường là chu kỳ thật.',
+    alias: 'Chu kỳ ảo (alias): đỉnh giả trên chu kỳ đồ do số đo cách đều nhau, ví dụ mỗi đêm một lần. Nếu tần số thật là f lần mỗi ngày thì đỉnh ảo nằm ở 1 − f.',
+    transit: 'Lần đi qua (transit): hành tinh đi ngang trước đĩa sao và che một phần nhỏ ánh sáng. Độ sâu lần tụt sáng xấp xỉ (Rp/R⋆)², nên cho ra bán kính hành tinh.',
+    hotjupiter: 'Sao Mộc nóng: hành tinh khí khổng lồ cỡ Sao Mộc nhưng quay rất sát sao chủ, một vòng chỉ vài ngày. 51 Pegasi b ở gần sao chủ hơn khoảng 7 lần so với Sao Thủy ở gần Mặt Trời.',
+    redshift: 'Dịch chuyển đỏ z: độ dịch tương đối của vạch phổ, z = (λ quan sát − λ phòng thí nghiệm) / λ phòng thí nghiệm. Với z nhỏ, vận tốc lùi xa v ≈ c · z.',
+    hubblelaw: 'Định luật Hubble: thiên hà càng xa thì lùi ra xa càng nhanh, v = H₀ · D. Đây là bằng chứng vũ trụ đang giãn nở.',
+    hubbleconst: 'Hằng số Hubble H₀: tốc độ giãn nở của vũ trụ hiện nay, tính bằng km/s cho mỗi megaparsec khoảng cách (1 Mpc ≈ 3,26 triệu năm ánh sáng).',
+    standardcandle: 'Ngọn nến chuẩn: thiên thể biết trước độ sáng thật, như sao biến quang Cepheid hay siêu tân tinh loại Ia. So độ sáng thật với độ sáng nhìn thấy, ta suy ra khoảng cách mà không cần tới dịch chuyển đỏ.',
   };
 
   const quiz = {
@@ -451,6 +510,31 @@
         a: ['Khi mặt quỹ đạo càng gần ngang tầm nhìn (i càng gần 90°), hai sao che nhau càng nhiều', 'Khi hai sao càng ở xa Trái Đất', 'Khi chu kỳ quỹ đạo càng dài', 'Khi hai sao càng nặng'], c: 0,
         why: 'Lúc hai sao thẳng hàng với Trái Đất, khoảng cách giữa hai tâm trên bầu trời bằng a · cos i. i càng gần 90° thì khoảng cách này càng nhỏ, phần đĩa sao bị che càng lớn và độ sáng tụt càng sâu. Vì vậy độ sâu lần che khuất cho biết i.' },
     ],
+    exoplanet: [
+      { q: 'Phương pháp vận tốc xuyên tâm phát hiện hành tinh bằng cách nào?',
+        a: ['Đo vạch phổ của sao dịch Doppler rất nhẹ, lặp lại theo chu kỳ quỹ đạo của hành tinh', 'Chụp trực tiếp ánh sáng của hành tinh', 'Đo nhiệt độ của sao tăng lên', 'Đếm số vạch tối trong phổ sao'], c: 0,
+        why: 'Hành tinh và sao cùng quay quanh khối tâm chung. Sao nặng hơn rất nhiều nên chỉ lắc nhẹ, vài chục m/s với một hành tinh cỡ Sao Mộc ở gần, nhưng độ dịch Doppler đó lặp lại đều đặn theo chu kỳ.' },
+      { q: 'Vì sao trên chu kỳ đồ thường có một đỉnh phụ ở chu kỳ khác chu kỳ thật?',
+        a: ['Vì chỉ đo được vào ban đêm, các số đo cách nhau khoảng một ngày nên sinh ra chu kỳ ảo (alias)', 'Vì sao luôn có hai hành tinh', 'Vì máy quang phổ bị lệch', 'Vì khí quyển Trái Đất làm dịch vạch'], c: 0,
+        why: 'Khi số đo cách đều nhau khoảng một ngày, một đường sin tần số f và một đường sin tần số 1 − f (lần mỗi ngày) đi qua gần như cùng các điểm đo. Đo vài lần trong một đêm, hoặc ở nhiều đài thiên văn, giúp loại chu kỳ ảo.' },
+      { q: 'Vì sao phương pháp vận tốc xuyên tâm thường chỉ cho khối lượng tối thiểu Mp · sin i của hành tinh?',
+        a: ['Vì quang phổ chỉ đo được phần vận tốc của sao dọc theo hướng nhìn, phần này phụ thuộc góc nghiêng i của quỹ đạo', 'Vì hành tinh quá tối', 'Vì sao ở quá xa', 'Vì hành tinh quay quá nhanh'], c: 0,
+        why: 'Biên độ K đo được bằng vận tốc thật của sao nhân với sin i. Nếu hành tinh còn đi qua trước sao thì i gần 90°, sin i ≈ 1, và ta có khối lượng thật.' },
+      { q: 'Một hành tinh đi qua trước sao làm độ sáng giảm 1%. Bán kính hành tinh bằng khoảng bao nhiêu lần bán kính sao?',
+        a: ['0,1 lần', '0,01 lần', '0,5 lần', 'Bằng bán kính sao'], c: 0,
+        why: 'Phần ánh sáng bị che xấp xỉ tỉ số diện tích hai đĩa, (Rp/R⋆)². Vậy Rp/R⋆ ≈ √0,01 = 0,1. Với một sao cỡ Mặt Trời, đó là cỡ Sao Mộc.' },
+    ],
+    hubble: [
+      { q: 'Vạch Ca II K (393,4 nm) của một thiên hà được đo ở 400,0 nm. Thiên hà đó lùi xa với vận tốc khoảng bao nhiêu?',
+        a: ['Khoảng 5 000 km/s', 'Khoảng 500 km/s', 'Khoảng 50 000 km/s', 'Nó đang tiến lại gần'], c: 0,
+        why: 'z = (400,0 − 393,4) / 393,4 ≈ 0,0168, nên v ≈ c · z ≈ 300 000 km/s × 0,0168 ≈ 5 000 km/s.' },
+      { q: 'Thiên hà M81 chỉ cách 3,6 Mpc và vạch của nó lại dịch nhẹ về phía xanh. Vì sao?',
+        a: ['Ở gần, chuyển động riêng (do hấp dẫn giữa các thiên hà lân cận, cộng chuyển động của Mặt Trời trong Ngân Hà) lấn át vận tốc giãn nở', 'Vì định luật Hubble sai', 'Vì vũ trụ đang co lại', 'Vì ánh sáng của M81 bị bụi hấp thụ'], c: 0,
+        why: 'Ở 3,6 Mpc, giãn nở chỉ góp khoảng 70 × 3,6 ≈ 250 km/s, cùng cỡ với các chuyển động riêng vài trăm km/s. Ở xa hơn, vận tốc giãn nở áp đảo nên các điểm đo bám sát đường thẳng v = H₀ · D.' },
+      { q: 'Với H₀ ≈ 70 km/s/Mpc, đại lượng 1/H₀ cho ta ước lượng gì?',
+        a: ['Tuổi của vũ trụ, cỡ 14 tỉ năm', 'Khoảng cách tới thiên hà xa nhất', 'Tuổi của Mặt Trời', 'Tốc độ ánh sáng'], c: 0,
+        why: '1/H₀ là thời gian để các thiên hà đi tới khoảng cách hiện nay nếu vũ trụ luôn giãn nở với tốc độ này: 977,8 / 70 ≈ 14 tỉ năm, gần với tuổi 13,8 tỉ năm tính từ bức xạ nền vi sóng.' },
+    ],
   };
 
   const tips = {
@@ -485,6 +569,18 @@
       'Chọn β Aurigae và để thời gian chạy hết một vòng: độ sáng tụt hai lần, đúng lúc hai vạch chập vào nhau. Kéo “i của mô hình” cho nét đứt trùng các điểm đo.',
       'Mở “Nhìn từ Trái Đất” trong khung 3D lúc độ sáng tụt xuống: bạn sẽ thấy một sao đang che một phần sao kia.',
     ],
+    exoplanet: [
+      'Bật “Tự động mỗi đêm một lần” và để thời gian chạy 15–20 đêm: càng nhiều số đo, đỉnh trên chu kỳ đồ càng rõ.',
+      'Ban ngày không quan sát được. Nhìn chu kỳ đồ: ngoài đỉnh thật còn có đỉnh ảo (alias) ở tần số 1 − f, do số đo cách nhau khoảng một ngày.',
+      'Bắt đầu với τ Boötis: hành tinh rất nặng nên sao lắc tới 461 m/s, dễ thấy. 51 Pegasi chỉ lắc 56 m/s.',
+      'Chọn HD 209458 và để thời gian chạy: độ sáng giảm khoảng 1,5% mỗi 3,5 ngày, đúng lúc hành tinh đi qua trước sao.',
+    ],
+    hubble: [
+      'Kéo “Vận tốc thử” cho các vạch mẫu (nét đứt) trùng vạch tối trên thanh phổ, rồi kéo ngang trong ô phóng to để chỉnh tinh.',
+      'Cặp vạch Ca II H và K ở rìa tím là dấu hiệu dễ nhận nhất: với thiên hà xa nhất, chúng trượt tới khoảng 433–437 nm.',
+      'Vạch O₂ của khí quyển Trái Đất (686,7 và 759,4 nm) không dịch theo thiên hà: đừng khớp nhầm vào chúng.',
+      'Đo cả thiên hà gần (M81) lẫn rất xa: ở gần, chuyển động riêng làm điểm đo lệch khỏi đường thẳng v = H₀ · D.',
+    ],
   };
 
   // ---------- Tài liệu tham khảo (dùng chung cho USACodex, thẻ giải thích và mục Tài liệu) ----------
@@ -514,13 +610,19 @@
     swpcKp:    { kind: 'web',   au: 'NOAA Space Weather Prediction Center', y: 'truy cập 11/2026', t: 'Planetary K-index', src: 'swpc.noaa.gov', url: 'https://www.swpc.noaa.gov/products/planetary-k-index', use: 'Định nghĩa và thang đo chỉ số Kp.' },
     astro17:   { kind: 'book',  au: 'Fraknoi, A., Morrison, D., & Wolff, S. C.', y: '2022', t: 'Astronomy 2e. Chương 17: Analyzing Starlight', src: 'OpenStax, Rice University (miễn phí)', url: 'https://openstax.org/books/astronomy-2e/pages/17-introduction', use: 'Bảy loại quang phổ O–M: nhiệt độ, màu và vạch đặc trưng (bảng 17.2); đo chuyển động của sao từ quang phổ.' },
     gray:      { kind: 'book',  au: 'Gray, R. O., & Corbally, C. J.', y: '2009', t: 'Stellar Spectral Classification', src: 'Princeton University Press', use: 'Tiêu chí phân loại quang phổ: He II, He I, Mg II 448,1 nm, Ca II H và K, dải G, dải TiO.' },
-    iauB3:     { kind: 'paper', au: 'Prša, A., Harmanec, P., Torres, G., và cs.', y: '2016', t: 'Nominal values for selected solar and planetary quantities: IAU 2015 Resolution B3', src: 'The Astronomical Journal, 152(2), 41', doi: '10.3847/0004-6256/152/2/41', use: 'Nhiệt độ hiệu dụng danh định của Mặt Trời: 5 772 K.' },
+    iauB3:     { kind: 'paper', au: 'Prša, A., Harmanec, P., Torres, G., và cs.', y: '2016', t: 'Nominal values for selected solar and planetary quantities: IAU 2015 Resolution B3', src: 'The Astronomical Journal, 152(2), 41', doi: '10.3847/0004-6256/152/2/41', use: 'Nhiệt độ hiệu dụng danh định của Mặt Trời: 5 772 K; GM của Mặt Trời và Sao Mộc, bán kính Mặt Trời và Sao Mộc.' },
     behr2011:  { kind: 'paper', au: 'Behr, B. B., Cenko, A. T., Hajian, A. R., McMillan, R. S., Murison, M., Meade, J., & Hindsley, R.', y: '2011', t: 'Stellar astrophysics with a dispersed Fourier transform spectrograph. II. Orbits of double-lined spectroscopic binaries', src: 'The Astronomical Journal, 142(1), 6', doi: '10.1088/0004-6256/142/1/6', use: 'Quỹ đạo và khối lượng hai sao của Mizar A (bảng 8); quỹ đạo của Smith (1948) cho β Aurigae (bảng 7).' },
     hummel1998:{ kind: 'paper', au: 'Hummel, C. A., Mozurkewich, D., Armstrong, J. T., Hajian, A. R., Elias, N. M., II, & Hutter, D. J.', y: '1998', t: 'Navy Prototype Optical Interferometer observations of the double stars Mizar A and Matar', src: 'The Astronomical Journal, 116(5), 2536–2548', doi: '10.1086/300602', use: 'Góc nghiêng quỹ đạo của Mizar A, i = 60,5°, đo bằng giao thoa kế.' },
     pickering1890:{ kind: 'paper', au: 'Pickering, E. C.', y: '1890', t: 'On the spectrum of ζ Ursae Majoris', src: 'American Journal of Science, 3rd series, 39, 46–47', use: 'Phát hiện sao đôi quang phổ đầu tiên: vạch K của Mizar tách đôi theo chu kỳ.' },
     tkachenko2016:{ kind: 'paper', au: 'Tkachenko, A., Matthews, J. M., Aerts, C., và cs.', y: '2016', t: 'Stellar modelling of Spica, a high-mass spectroscopic binary with a β Cep variable primary component', src: 'Monthly Notices of the Royal Astronomical Society, 458(2), 1964–1976', doi: '10.1093/mnras/stw255', use: 'Quỹ đạo, khối lượng, bán kính và nhiệt độ hai sao của Spica.' },
     torres2015:{ kind: 'paper', au: 'Torres, G., Claret, A., Pavlovski, K., & Dotter, A.', y: '2015', t: 'Capella (α Aurigae) revisited: New binary orbit, physical properties, and evolutionary state', src: 'The Astrophysical Journal, 807(1), 26', doi: '10.1088/0004-637X/807/1/26', use: 'Quỹ đạo, khối lượng, bán kính và nhiệt độ hai sao của Capella.' },
     southworth2007:{ kind: 'paper', au: 'Southworth, J., Bruntt, H., & Buzasi, D. L.', y: '2007', t: 'Eclipsing binaries observed with the WIRE satellite. II. β Aurigae and non-linear limb darkening in light curves', src: 'Astronomy & Astrophysics, 467(3), 1215–1226', doi: '10.1051/0004-6361:20077184', use: 'Đường cong ánh sáng của β Aurigae: góc nghiêng i, bán kính, khối lượng và hệ số tối rìa hai sao.' },
+    butler2006:{ kind: 'paper', au: 'Butler, R. P., Wright, J. T., Marcy, G. W., Fischer, D. A., Vogt, S. S., và cs.', y: '2006', t: 'Catalog of nearby exoplanets', src: 'The Astrophysical Journal, 646(1), 505–522', doi: '10.1086/504701', use: 'Quỹ đạo của τ Boötis b và 51 Pegasi b, độ lệch r.m.s. của số đo (bảng 3); khối lượng, nhiệt độ, khoảng cách sao chủ (bảng 2).' },
+    torres2008:{ kind: 'paper', au: 'Torres, G., Winn, J. N., & Holman, M. J.', y: '2008', t: 'Improved parameters for extrasolar transiting planets', src: 'The Astrophysical Journal, 677(2), 1324–1342', url: 'https://arxiv.org/abs/0801.1841', use: 'HD 209458 b: K, Rp/R⋆, a/R⋆, góc nghiêng i, thông số sao chủ, khối lượng, bán kính và mật độ hành tinh.' },
+    charbonneau2000:{ kind: 'paper', au: 'Charbonneau, D., Brown, T. M., Latham, D. W., & Mayor, M.', y: '2000', t: 'Detection of planetary transits across a Sun-like star', src: 'The Astrophysical Journal, 529(1), L45–L48', doi: '10.1086/312457', use: 'Lần đầu thấy một hành tinh (HD 209458 b) đi qua trước sao chủ.' },
+    hubble1929:{ kind: 'paper', au: 'Hubble, E.', y: '1929', t: 'A relation between distance and radial velocity among extra-galactic nebulae', src: 'Proceedings of the National Academy of Sciences, 15(3), 168–173', doi: '10.1073/pnas.15.3.168', use: 'Bài báo gốc về quan hệ vận tốc – khoảng cách của các thiên hà.' },
+    freedman2001:{ kind: 'paper', au: 'Freedman, W. L., Madore, B. F., Gibson, B. K., và cs.', y: '2001', t: 'Final results from the Hubble Space Telescope Key Project to measure the Hubble constant', src: 'The Astrophysical Journal, 553(1), 47–72', doi: '10.1086/320638', use: 'Khoảng cách Cepheid (bảng 4), vận tốc (bảng 5), siêu tân tinh loại Ia (bảng 6), cụm thiên hà Tully–Fisher (bảng 7); H₀ = 72 ± 8 km/s/Mpc.' },
+    planck2018:{ kind: 'paper', au: 'Planck Collaboration: Aghanim, N., Akrami, Y., Ashdown, M., và cs.', y: '2020', t: 'Planck 2018 results. VI. Cosmological parameters', src: 'Astronomy & Astrophysics, 641, A6', doi: '10.1051/0004-6361/201833910', use: 'Tuổi vũ trụ khoảng 13,8 tỉ năm, tính từ bức xạ nền vi sóng.' },
   };
   const REF_ORDER = Object.keys(refs);
   REF_ORDER.forEach((k, i) => { refs[k].id = k; refs[k].n = i + 1; });
@@ -561,9 +663,9 @@
 
   AL.DATA = {
     species, flame, FLAME_ORDER, extra, aurora, terms, quiz, tips, index, refs, REF_ORDER,
-    stars, STAR_ORDER, starLines, binaries, BIN_ORDER,
+    stars, STAR_ORDER, starLines, binaries, BIN_ORDER, planets, EXO_ORDER, galaxies, GAL_ORDER,
     line: (id) => index[id],
-    sp: (id) => species[id] || extra[id] || starSpecies[id] || stars[id] || binaries[id],
+    sp: (id) => species[id] || extra[id] || starSpecies[id] || stars[id] || binaries[id] || planets[id] || galaxies[id],
     lineId: lid,
   };
 })();

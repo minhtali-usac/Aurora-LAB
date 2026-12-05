@@ -57,9 +57,11 @@
   Object.assign(S, {
     sysId: 'mizar', bt: 0, play: true, speed: 1, iDeg: null, meas: [], auto: false, autoNext: 0,
     fitI: null, fitOK: false, wonE: false, phot: null,
-    optB: { model: false, arrows: true, lc: true }, wonB: false, binSeen: false, said: {},
+    optB: { model: false, arrows: true, lc: true }, wonB: false, said: {},
     b3: null, big3d: false, b3fail: false, b3load: null, on3d: false, flash: 0, drag: false, stT: 0, orb: null, box3: null, rvBox: null,
   });
+  // dùng chung với sim-exo.js, sim-hubble.js
+  Object.assign(S._h, { occ, niceStep });
   // màu chip mỗi hệ = màu thật của sao sáng hơn
   for (const id of D.BIN_ORDER) {
     const B = D.binaries[id], L = B.T.map((T, j) => (B.R ? B.R[j] ** 2 : 1) * planck(550, T));
@@ -683,19 +685,6 @@
   S.clearMeas = function () { this.meas = []; this.flash = 0; this.paintRes(); AL.app.renderChallenge(); };
 
   // ---------- Điều khiển ----------
-  S.setBin = function (on, quiet) {
-    if (this.bin === on) return;
-    this.bin = on; this.myst = null; this.refHover = null;
-    AL.store.set({ line: null });
-    const q = document.getElementById('stage-q'); if (q) q.textContent = this.question;
-    const cv = document.getElementById('sim'); if (cv) cv.setAttribute('aria-label', 'Thí nghiệm: ' + this.question);
-    this.layout(); this.waves = [];
-    if (on) this.orb = this.orbitAt(this.bt);
-    this.show3d(on);
-    if (quiet) return;
-    AL.app.refreshPanel(); AL.app.renderChallenge(); this.status(); AL.app.accent();
-    if (on && !this.binSeen) { this.binSeen = true; AL.app.say('Nhiều “ngôi sao” thật ra là hai sao quay quanh nhau. Bấm “Chụp phổ” vài lần: vạch tối lúc tách đôi, lúc chập lại, và từ đó ta cân được từng sao!'); }
-  };
   S.setSys = function (id) {
     if (id === this.sysId) return;
     this.sysId = id; this.meas = []; this.iDeg = null; this.bt = 0; this.autoNext = 0; this.flash = 0;
@@ -903,9 +892,20 @@
   S.peekBin = function () { return [AL.ui.primary('Chụp phổ', () => this.capture())]; };
   S.binAccent = function () { return this.sys().color; };
   S.resetBin = function () {
-    Object.assign(this, { bin: false, sysId: 'mizar', bt: 0, play: true, speed: 1, iDeg: null, meas: [], auto: false, autoNext: 0, wonB: false, flash: 0, drag: false, orb: null });
+    Object.assign(this, { sysId: 'mizar', bt: 0, play: true, speed: 1, iDeg: null, meas: [], auto: false, autoNext: 0, wonB: false, flash: 0, drag: false, orb: null });
     Object.assign(this, { fitI: null, fitOK: false, wonE: false, phot: null });
     this.optB = { model: false, arrows: true, lc: true };
     this.show3d(false);
+  };
+
+  // đăng ký chế độ với sim-star.js
+  AL.StarModes.bin = {
+    question: 'Làm sao cân được khối lượng của các ngôi sao?',
+    intro: 'Nhiều “ngôi sao” thật ra là hai sao quay quanh nhau. Bấm “Chụp phổ” vài lần: vạch tối lúc tách đôi, lúc chập lại, và từ đó ta cân được từng sao!',
+    quiz: 'binary',
+    layout: S.layoutBin, update: S.updateBin, draw: S.drawBin, primary: S.capture, pointer: S.pointerBin,
+    spectrum: S.spectrumBin, status: S.statusBin, explain: S.explainBin, panel: S.panelBin, challenge: S.challengeBin,
+    show: S.show3d, accent: S.binAccent, reset: S.resetBin, peek: S.peekBin,
+    enter() { this.orb = this.orbitAt(this.bt); },
   };
 })();

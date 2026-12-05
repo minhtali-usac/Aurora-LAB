@@ -165,7 +165,8 @@
       if (tab === 'aurora' && o.s != null) { AL.SimAurora.setE(o.s); AL.SimAurora.afterChange(); }
       if (tab === 'flame' && o.scope) setTimeout(() => AL.SimFlame.toggleScope(true), 500);
       if (tab === 'star') {
-        if (AL.SimStar.bin !== !!o.bin) AL.SimStar.setBin(!!o.bin, true);
+        const md = o.mode || (o.bin ? 'bin' : 'one');
+        if (AL.SimStar.mode !== md) AL.SimStar.setMode(md, true);
         if (o.cls) AL.SimStar.setClass(o.cls);
         if (o.v != null) AL.SimStar.v = o.v;
         if (o.split) setTimeout(() => AL.SimStar.toggleSplit(true), 500);
@@ -241,9 +242,9 @@
 
   // ================= Quiz =================
   function renderQuiz() {
-    const key = sim && sim.bin ? 'binary' : store.state.tab; // thí nghiệm Đọc phổ sao có bộ câu hỏi riêng cho sao đôi
+    const key = sim && sim.quizKey ? sim.quizKey() : store.state.tab; // các chế độ của thí nghiệm Đọc phổ sao có bộ câu hỏi riêng
     const qs = D.quiz[key], body = $('#quiz-body');
-    const names = { atom: 'Atoms emit photons', aurora: 'Aurora by altitude', flame: 'Flame → spectroscope', star: 'Reading starlight', binary: 'Spectroscopic binary' };
+    const names = { atom: 'Atoms emit photons', aurora: 'Aurora by altitude', flame: 'Flame → spectroscope', star: 'Reading starlight', binary: 'Spectroscopic binary', exoplanet: 'Exoplanet hunt', hubble: 'Hubble’s law' };
     $('#quiz-title').textContent = 'Quick quiz · ' + names[key];
     let right = 0, answered = 0;
     const score = h('p', { class: 'quiz-score' });
