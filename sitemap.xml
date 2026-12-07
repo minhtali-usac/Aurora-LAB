@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://auroralab.clbtvusac.com/</loc>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://auroralab.clbtvusac.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://auroralab.clbtvusac.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://auroralab.clbtvusac.com/"/>
+  </url>
+  <url>
+    <loc>https://auroralab.clbtvusac.com/en/</loc>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://auroralab.clbtvusac.com/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://auroralab.clbtvusac.com/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://auroralab.clbtvusac.com/"/>
+  </url>
+</urlset>

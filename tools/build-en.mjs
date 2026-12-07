@@ -45,6 +45,7 @@ html = html.split('\n').map((line) => {
 }).join('\n');
 html = html
   .replace('<html lang="vi">', '<html lang="en">')
+  .replace(/(<link rel="canonical" href="[^"]*)(">)/, '$1en/$2')
   .replace(/(href|src)="assets\//g, '$1="../assets/')
   .replace(/src="\.\.\/assets\/js\//g, 'src="js/')
   .replace('src="docs/', 'src="../docs/')
