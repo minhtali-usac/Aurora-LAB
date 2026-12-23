@@ -17,7 +17,7 @@ Pump energy into an electron, change the energy of particles raining into the up
 ![Three.js](https://img.shields.io/badge/Three.js-000000?logo=threedotjs&logoColor=white)
 ![KaTeX](https://img.shields.io/badge/KaTeX-329894?logo=latex&logoColor=white)
 
-<img src="docs/gioi-thieu/anh-en/01-tong-quan.png" alt="Aurora-LAB, Aurora experiment: the 557.7 nm green band at about 122 km" width="100%">
+<img src="docs/ra-mat/anh-en/03-cuc-quang-xanh-luc.png" alt="Aurora-LAB, Aurora experiment: the 557.7 nm green band at about 122 km" width="100%">
 
 </div>
 
@@ -64,22 +64,32 @@ Its five experiments share one core idea: **every element has its own "fingerpri
 
 ## Screenshots
 
-| Atoms emit photons | Flame through the spectroscope |
+| Atoms emit photons | Aurora by altitude |
 |---|---|
-| ![Hydrogen: an electron receives 12.09 eV and jumps from n = 1 to n = 3](docs/gioi-thieu/anh-en/02-nguyen-tu.png) | ![Strontium through the spectroscope: the 460.7 nm atomic line and the SrOH and SrCl bands](docs/gioi-thieu/anh-en/06-kinh-phan-quang.png) |
-| **Sun, solar wind and magnetosphere (3D)** | **USACodex** |
-| ![3D view: solar wind flowing around the bow shock and Earth's magnetosphere](docs/gioi-thieu/anh-en/04-mat-troi-3d.png) | ![USACodex lesson on metastable states and collisional quenching](docs/gioi-thieu/anh-en/08-usacodex.png) |
-| **Exoplanet hunt (3D)** | **3D map of the galaxies** |
-| ![HD 209458 b: star velocity folded by period, periodogram, transit light curve, and a 3D view of the star and planet orbiting their barycentre](docs/gioi-thieu/anh-en/12-ngoai-hanh-tinh-3d.png) | ![Hubble's law: velocity against distance for 10 galaxies, H₀ = 70.5 km/s/Mpc, and a 3D map placing the galaxies at their real directions and distances](docs/gioi-thieu/anh-en/14-ban-do-thien-ha-3d.png) |
+| ![Hydrogen: an electron drops from n = 3 to n = 1 and emits a 102.6 nm ultraviolet photon](docs/ra-mat/anh-en/01-nguyen-tu-hydrogen.png) | ![The green 557.7 nm oxygen aurora, brightest at about 122 km](docs/ra-mat/anh-en/03-cuc-quang-xanh-luc.png) |
+| **Sun–Earth in 3D** | **Aurora right now** |
+| ![Solar wind, bow shock, magnetosphere and auroral ovals around the Earth in 3D](docs/ra-mat/anh-en/07-mat-troi-trai-dat-3d.png) | ![Live NOAA data on a 3D Earth: Kp index, solar wind, Bz and the auroral oval](docs/ra-mat/anh-en/09b-cuc-quang-ngay-luc-nay-3d.png) |
+| **Flame through the spectroscope** | **Spectroscopic binaries** |
+| ![Strontium through the spectroscope: the 460.7 nm atomic line and the SrOH and SrCl bands](docs/ra-mat/anh-en/11-ngon-lua-strontium.png) | ![β Aurigae: two opposite velocity curves and a light curve with two eclipses, fitted at i = 76.8°](docs/ra-mat/anh-en/14-sao-doi-beta-aurigae.png) |
+| **Exoplanet hunt** | **Hubble's law** |
+| ![51 Pegasi b: star velocity folded by period, a periodogram peak at P = 4.234 days, and a 3D view of star and planet](docs/ra-mat/anh-en/16-san-ngoai-hanh-tinh-51-pegasi.png) | ![The Hubble diagram with all 10 galaxies, H₀ = 70.5 km/s/Mpc, next to a real image of the host galaxy of SN 1992aq](docs/ra-mat/anh-en/17-dinh-luat-hubble.png) |
+| **3D map of the galaxies** | **3D galaxy and dark matter** |
+| ![Galaxies placed at their true sky directions and distances around the Milky Way](docs/ra-mat/anh-en/18-ban-do-thien-ha-3d.png) | ![NGC 3198 in 3D, built from VLA hydrogen maps: red is receding, blue is approaching](docs/ra-mat/anh-en/20-thien-ha-3d-ngc3198.png) |
 
 <details>
 <summary>More screenshots</summary>
 
-| Deep dive | 3D electromagnetic wave |
+| Guide with live demos | USACodex |
 |---|---|
-| ![Common misconception card and Deep dive section](docs/gioi-thieu/anh-en/09-chuyen-sau.png) | ![3D electromagnetic wave in the first lesson](docs/gioi-thieu/anh-en/10-song-dien-tu-3d.png) |
+| ![Live demo: the pointer presses “Through the spectroscope” on the real interface](docs/ra-mat/anh-en/24-thao-tac-mau.png) | ![USACodex lesson on metastable states and collisional quenching](docs/ra-mat/anh-en/25-usacodex-bai-hoc.png) |
+| **Lab notebook** | **Worksheets** |
+| ![Lab notebook: completed challenges with their dates](docs/ra-mat/anh-en/30-so-tay-phong-lab.png) | ![A4 worksheets, downloadable as PDF, with suggested answers for teachers](docs/ra-mat/anh-en/32-phieu-thuc-hanh.png) |
 | **Seen from Earth: HD 209458 b crossing its star** | **The expanding universe, seen from another galaxy** |
 | ![Seen from Earth, the orbit is almost edge-on (i = 86.7°): the planet crosses the stellar disc and the star dims to 98.42%](docs/gioi-thieu/anh-en/13-di-qua-dia-sao.png) | ![Standing at Abell 2634, every distance multiplied by 1.36: every galaxy recedes, and the farther ones recede faster](docs/gioi-thieu/anh-en/15-vu-tru-gian-no.png) |
+
+<p align="center">
+<img src="docs/ra-mat/anh-en/34-dien-thoai-cuc-quang.png" alt="The aurora on a phone" width="24%"> <img src="docs/ra-mat/anh-en/36-dien-thoai-ngon-lua.png" alt="A strontium flame on a phone" width="24%"> <img src="docs/ra-mat/anh-en/37-dien-thoai-ngoai-hanh-tinh.png" alt="Exoplanet hunt on a phone" width="24%"> <img src="docs/ra-mat/anh-en/38-dien-thoai-thien-ha.png" alt="The NGC 3198 rotation curve on a phone" width="24%">
+</p>
 
 </details>
 
@@ -219,7 +229,8 @@ assets/js/
   mascot3d.js       3D model of the Astronaut Slug
   fx.js             Confetti when a challenge is completed
   pwa.js            Service worker registration, the “Install app” button, update notices
-docs/gioi-thieu/      Screenshots used in the README
+docs/gioi-thieu/      Earlier screenshots (a few still used in the README)
+docs/ra-mat/          Screenshots (anh/ in Vietnamese, anh-en/ in English) used in the README
 ```
 
 ## Feedback

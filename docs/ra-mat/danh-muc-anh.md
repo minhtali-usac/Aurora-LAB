@@ -7,7 +7,7 @@ Mỗi thí nghiệm được đưa vào trạng thái bằng đúng các bước
 - Điện thoại: 390 × 844, ×3 → **1170 × 2532 px** (khung iPhone)
 - Máy tính bảng: 1024 × 768, ×2 → **2048 × 1536 px**
 
-Toàn bộ ảnh nằm trong [`anh/`](anh/).
+Toàn bộ ảnh nằm trong [`anh/`](anh/). Bản tiếng Anh của cùng các ảnh (trừ 21 và 33, vốn để minh họa chế độ Đầy đủ và bản tiếng Anh) nằm trong [`anh-en/`](anh-en/), cùng tên tệp, dùng cho `README.en.md`.
 
 ## Bộ ảnh gợi ý cho bài đăng (10 ảnh)
 
@@ -42,10 +42,10 @@ Toàn bộ ảnh nằm trong [`anh/`](anh/).
 | `06-cuc-quang-tu-mat-dat.png` | Góc nhìn **Từ mặt đất**, như khi đứng ngắm cực quang |
 | `07-mat-troi-trai-dat-3d.png` | 3D: gió Mặt Trời, sóng xung kích, từ quyển và vành cực quang quanh Trái Đất (khung phóng to) |
 | `08-toan-canh-quy-dao-3d.png` | 3D *Toàn cảnh quỹ đạo*: Trái Đất mang theo từ quyển quay quanh Mặt Trời |
-| `09-cuc-quang-ngay-luc-nay.png` | **Cực quang ngay lúc này**: số liệu NOAA lấy lúc chụp (16:22, 23/12/2026): Kp 0,0 (yên tĩnh), gió Mặt Trời khoảng 323 km/s, bản đồ vành cực quang vùng Bắc cực và biểu đồ Kp |
+| `09-cuc-quang-ngay-luc-nay.png` | **Cực quang ngay lúc này**: số liệu NOAA lấy lúc chụp (22:40, 23/12/2026): Kp 1,7, gió Mặt Trời 428 km/s, Bz = −11 nT, bản đồ vành cực quang vùng Bắc cực và biểu đồ Kp |
 | `09b-cuc-quang-ngay-luc-nay-3d.png` | Cùng số liệu đó trên Trái Đất 3D, đúng vị trí trên quỹ đạo và đúng giờ ngày đêm |
 
-> Ảnh 09 và 09b là số liệu thật ở thời điểm chụp, hôm đó trời yên tĩnh nên vành cực quang mờ. Nếu muốn ảnh rực hơn, chụp lại vào một ngày có bão từ (Kp ≥ 5).
+> Ảnh 09 và 09b là số liệu thật ở thời điểm chụp (đã chụp lại lúc 22:40 khi vành cực quang rõ hơn). Muốn ảnh rực hơn nữa, chụp lại vào một ngày có bão từ (Kp ≥ 5).
 
 ### Ngọn lửa → kính phân quang
 | Tệp | Chú thích |

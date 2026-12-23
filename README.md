@@ -17,7 +17,7 @@ Tự tay “cấp năng lượng” cho electron, đổi năng lượng của d�
 ![Three.js](https://img.shields.io/badge/Three.js-000000?logo=threedotjs&logoColor=white)
 ![KaTeX](https://img.shields.io/badge/KaTeX-329894?logo=latex&logoColor=white)
 
-<img src="docs/gioi-thieu/anh/01-tong-quan.png" alt="Aurora-LAB, thí nghiệm Cực quang: dải sáng xanh lục 557,7 nm ở độ cao khoảng 122 km" width="100%">
+<img src="docs/ra-mat/anh/03-cuc-quang-xanh-luc.png" alt="Aurora-LAB, thí nghiệm Cực quang: dải sáng xanh lục 557,7 nm ở độ cao khoảng 122 km" width="100%">
 
 </div>
 
@@ -62,22 +62,32 @@ Năm thí nghiệm của Aurora-LAB cùng xoay quanh một ý tưởng nền t�
 
 ## Hình ảnh
 
-| Nguyên tử phát photon | Ngọn lửa qua kính phân quang |
+| Nguyên tử phát photon | Cực quang theo độ cao |
 |---|---|
-| ![Nguyên tử hydrogen: electron nhận 12,09 eV, nhảy từ n = 1 lên n = 3](docs/gioi-thieu/anh/02-nguyen-tu.png) | ![Strontium qua kính phân quang: vạch 460,7 nm của nguyên tử, dải SrOH và SrCl](docs/gioi-thieu/anh/06-kinh-phan-quang.png) |
-| **Mặt Trời, gió Mặt Trời và từ quyển (3D)** | **USACodex** |
-| ![Chế độ 3D: gió Mặt Trời vòng qua sóng xung kích và từ quyển Trái Đất](docs/gioi-thieu/anh/04-mat-troi-3d.png) | ![USACodex: bài Trạng thái giả bền và dập tắt do va chạm](docs/gioi-thieu/anh/08-usacodex.png) |
-| **Săn ngoại hành tinh (3D)** | **Bản đồ 3D các thiên hà** |
-| ![HD 209458 b: vận tốc sao gấp theo chu kỳ, chu kỳ đồ, đường cong ánh sáng lúc đi qua, và khung 3D sao cùng hành tinh quay quanh khối tâm](docs/gioi-thieu/anh/12-ngoai-hanh-tinh-3d.png) | ![Định luật Hubble: đồ thị vận tốc theo khoảng cách của 10 thiên hà, H₀ = 70,5 km/s/Mpc, và bản đồ 3D đặt các thiên hà theo hướng và khoảng cách thật](docs/gioi-thieu/anh/14-ban-do-thien-ha-3d.png) |
+| ![Hydrogen: electron rơi từ n = 3 về n = 1, phát photon tử ngoại 102,6 nm](docs/ra-mat/anh/01-nguyen-tu-hydrogen.png) | ![Cực quang xanh lục 557,7 nm của oxygen, sáng nhất ở khoảng 122 km](docs/ra-mat/anh/03-cuc-quang-xanh-luc.png) |
+| **Mặt Trời – Trái Đất 3D** | **Cực quang ngay lúc này** |
+| ![Gió Mặt Trời, sóng xung kích, từ quyển và vành cực quang quanh Trái Đất trong 3D](docs/ra-mat/anh/07-mat-troi-trai-dat-3d.png) | ![Số liệu NOAA trực tiếp: chỉ số Kp, gió Mặt Trời, từ trường Bz và vành cực quang vùng Bắc cực](docs/ra-mat/anh/09-cuc-quang-ngay-luc-nay.png) |
+| **Ngọn lửa qua kính phân quang** | **Sao đôi quang phổ** |
+| ![Strontium qua kính phân quang: vạch 460,7 nm của nguyên tử và dải phân tử SrOH, SrCl](docs/ra-mat/anh/11-ngon-lua-strontium.png) | ![β Aurigae: hai đường cong vận tốc ngược chiều và đường cong ánh sáng có hai lần che khuất, khớp góc nghiêng i = 76,8°](docs/ra-mat/anh/14-sao-doi-beta-aurigae.png) |
+| **Săn ngoại hành tinh** | **Định luật Hubble** |
+| ![51 Pegasi b: vận tốc sao gấp theo chu kỳ, chu kỳ đồ có đỉnh tại P = 4,234 ngày và khung 3D sao cùng hành tinh](docs/ra-mat/anh/16-san-ngoai-hanh-tinh-51-pegasi.png) | ![Đồ thị Hubble đủ 10 thiên hà, H₀ = 70,5 km/s/Mpc, bên cạnh ảnh thật của thiên hà chủ SN 1992aq](docs/ra-mat/anh/17-dinh-luat-hubble.png) |
+| **Bản đồ 3D các thiên hà** | **Thiên hà 3D và vật chất tối** |
+| ![Các thiên hà đặt đúng hướng trên bầu trời và đúng khoảng cách quanh Ngân Hà](docs/ra-mat/anh/18-ban-do-thien-ha-3d.png) | ![NGC 3198 dựng 3D từ bản đồ khí hydrogen của kính vô tuyến VLA: đỏ là phía lùi xa, lam là phía tiến lại](docs/ra-mat/anh/20-thien-ha-3d-ngc3198.png) |
 
 <details>
 <summary>Xem thêm ảnh</summary>
 
-| Tìm hiểu chuyên sâu | Sóng điện từ 3D |
+| Hướng dẫn có thao tác mẫu | USACodex |
 |---|---|
-| ![Mục Hiểu lầm thường gặp và Tìm hiểu chuyên sâu](docs/gioi-thieu/anh/09-chuyen-sau.png) | ![Sóng điện từ 3D trong bài học đầu tiên](docs/gioi-thieu/anh/10-song-dien-tu-3d.png) |
+| ![Thao tác mẫu: con trỏ tự bấm “Qua kính phân quang” trên giao diện thật](docs/ra-mat/anh/24-thao-tac-mau.png) | ![USACodex: bài Trạng thái giả bền và dập tắt do va chạm](docs/ra-mat/anh/25-usacodex-bai-hoc.png) |
+| **Sổ tay phòng lab** | **Phiếu thực hành** |
+| ![Sổ tay phòng lab: các thử thách đã hoàn thành kèm ngày](docs/ra-mat/anh/30-so-tay-phong-lab.png) | ![Phiếu thực hành khổ A4, tải PDF, có gợi ý đáp án cho giáo viên](docs/ra-mat/anh/32-phieu-thuc-hanh.png) |
 | **Nhìn từ Trái Đất: HD 209458 b đi qua đĩa sao** | **Vũ trụ giãn nở, nhìn từ một thiên hà khác** |
 | ![Nhìn từ Trái Đất, ta nhìn quỹ đạo gần như từ mép (i = 86,7°): hành tinh đi ngang đĩa sao, độ sáng sao còn 98,42%](docs/gioi-thieu/anh/13-di-qua-dia-sao.png) | ![Đứng ở Abell 2634, mọi khoảng cách nhân 1,36: thiên hà nào cũng lùi xa, càng xa càng nhanh](docs/gioi-thieu/anh/15-vu-tru-gian-no.png) |
+
+<p align="center">
+<img src="docs/ra-mat/anh/34-dien-thoai-cuc-quang.png" alt="Cực quang trên điện thoại" width="24%"> <img src="docs/ra-mat/anh/36-dien-thoai-ngon-lua.png" alt="Ngọn lửa strontium trên điện thoại" width="24%"> <img src="docs/ra-mat/anh/37-dien-thoai-ngoai-hanh-tinh.png" alt="Săn ngoại hành tinh trên điện thoại" width="24%"> <img src="docs/ra-mat/anh/38-dien-thoai-thien-ha.png" alt="Đường cong quay NGC 3198 trên điện thoại" width="24%">
+</p>
 
 </details>
 
@@ -217,7 +227,8 @@ assets/js/
   mascot3d.js       Mô hình 3D của Sên phi hành gia
   fx.js             Hiệu ứng pháo giấy khi hoàn thành thử thách
   pwa.js            Đăng ký service worker, nút “Cài ứng dụng”, thông báo khi có bản mới
-docs/gioi-thieu/      Ảnh chụp màn hình dùng trong README
+docs/gioi-thieu/      Ảnh chụp màn hình bản trước (vài ảnh vẫn dùng trong README)
+docs/ra-mat/          Ảnh chụp màn hình (anh/, anh-en/) dùng trong README, bản nháp bài ra mắt
 ```
 
 ## Góp ý
