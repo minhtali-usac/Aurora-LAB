@@ -106,22 +106,24 @@
     },
     draw(c, w, hh, t) {
       bg(c, w, hh);
-      const nm = this.s.lam, rgb = nmCol(nm), lamPx = nm / 7, y0 = hh * 0.38, amp = hh * 0.16;
+      const nm = this.s.lam, rgb = nmCol(nm), lamPx = nm / 7, y0 = hh * 0.38, amp = hh * 0.16, xEnd = w - 66; // chừa chỗ cho thanh năng lượng
       // sóng truyền sang phải
       c.save(); c.globalCompositeOperation = 'lighter';
       for (const [lw, a] of [[8, 0.12], [3, 0.9]]) {
         c.strokeStyle = AL.rgba(rgb, a); c.lineWidth = lw; c.beginPath();
-        for (let x = 20; x <= w - 20; x += 2) { const y = y0 - Math.sin(((x - t * 90) / lamPx) * TAU) * amp; x === 20 ? c.moveTo(x, y) : c.lineTo(x, y); }
+        for (let x = 20; x <= xEnd; x += 1.5) { const y = y0 - Math.sin(((x - t * 90) / lamPx) * TAU) * amp; x === 20 ? c.moveTo(x, y) : c.lineTo(x, y); }
         c.stroke();
       }
       c.restore();
-      // thước đo một bước sóng
-      const ph = (t * 90) % lamPx, xa = 20 + ((lamPx / 4 + ph) % lamPx) + lamPx, xb = xa + lamPx;
-      if (xb < w - 20) {
-        c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1; c.setLineDash([3, 3]);
-        c.beginPath(); c.moveTo(xa, y0 - amp - 4); c.lineTo(xa, y0 - amp - 22); c.moveTo(xb, y0 - amp - 4); c.lineTo(xb, y0 - amp - 22); c.stroke(); c.setLineDash([]);
-        arrow(c, (xa + xb) / 2, y0 - amp - 16, xb, y0 - amp - 16, 'rgba(255,255,255,.7)', 1); arrow(c, (xa + xb) / 2, y0 - amp - 16, xa, y0 - amp - 16, 'rgba(255,255,255,.7)', 1);
-        txt(c, 'λ', (xa + xb) / 2, y0 - amp - 30, { align: 'center', font: `700 13px ${MONO}`, color: '#fff' });
+      // thước đo một bước sóng: đỉnh sóng nằm ở x = 90t + λ/4 + nλ (chỗ sin = 1), hai vạch thước bám đúng hai đỉnh liền nhau
+      const crest = t * 90 + lamPx / 4, xa = crest + Math.ceil((60 - crest) / lamPx) * lamPx, xb = xa + lamPx, yR = y0 - amp - 18;
+      if (xb < xEnd) {
+        c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1; c.setLineDash([3, 3]);
+        c.beginPath(); c.moveTo(xa, y0 - amp - 5); c.lineTo(xa, yR - 6); c.moveTo(xb, y0 - amp - 5); c.lineTo(xb, yR - 6); c.stroke(); c.setLineDash([]);
+        if (lamPx > 24) for (const x of [xa, xb]) arrow(c, (xa + xb) / 2, yR, x, yR, 'rgba(255,255,255,.8)', 1);
+        else { c.beginPath(); c.moveTo(xa, yR); c.lineTo(xb, yR); c.stroke(); }
+        c.fillStyle = '#fff'; for (const x of [xa, xb]) { c.beginPath(); c.arc(x, y0 - amp, 3.2, 0, TAU); c.fill(); }
+        txt(c, 'λ', (xa + xb) / 2, yR - 14, { align: 'center', font: `700 13px ${MONO}`, color: '#fff' });
       }
       // thanh năng lượng photon
       const E = AL.eV(nm), bx = w - 46, bh = hh * 0.5, by = hh * 0.12, f = clamp(E / 6, 0, 1);

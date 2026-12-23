@@ -32,6 +32,7 @@
     restore() { for (const c of LIST) if (data.ch[c.id]) AL[c.sim][c.flag] = true; },
     // gọi sau mỗi lần thử thách đổi trạng thái: ghi ngày hoàn thành lần đầu
     sync() {
+      if (AL.demo) return; // đang làm mẫu trong phần Hướng dẫn: không tính là người học tự làm
       let n = 0;
       for (const c of LIST) if (AL[c.sim][c.flag] && !data.ch[c.id]) { data.ch[c.id] = Date.now(); n++; }
       if (n) save();

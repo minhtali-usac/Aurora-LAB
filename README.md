@@ -50,6 +50,7 @@ Năm thí nghiệm của Aurora-LAB cùng xoay quanh một ý tưởng nền t�
 | 🌀 **Định luật Hubble** | Mười thiên hà và cụm thiên hà cách từ 3,6 đến 467 Mpc, khoảng cách đo bằng sao biến quang Cepheid, quan hệ Tully–Fisher và siêu tân tinh loại Ia. Kéo vận tốc thử cho cặp vạch mẫu Ca II H và K trùng vạch quan sát để đo dịch chuyển đỏ, ghi từng thiên hà lên đồ thị Hubble, rồi kéo $H_0$ cho đường thẳng $v = H_0 D$ khớp các điểm và ước lượng thời gian Hubble $1/H_0$. Bản đồ 3D đặt các thiên hà đúng hướng trên bầu trời và đúng khoảng cách quanh Ngân Hà; hoạt cảnh giãn nở cho thấy dù đứng ở Ngân Hà hay ở thiên hà nào, mọi thiên hà khác đều lùi xa, càng xa lùi càng nhanh. |
 | 🌠 **Đường cong quay và vật chất tối** | Bốn thiên hà có thật (NGC 3198, NGC 2403, NGC 6503, DDO 154) với số đo của SPARC. Đo vận tốc quay bằng vạch 21 cm từ tâm ra rìa, thử giải thích bằng sao và khí, rồi thêm quầng vật chất tối cho khớp. Khung 3D dựng từ bản đồ khí hydrogen và trường vận tốc thật của kính vô tuyến VLA (khảo sát THINGS) cùng ảnh bầu trời SDSS và Legacy Surveys; vật chất quay theo đúng đường cong đo được. |
 | 🎯 **Thử thách** | Bắt đủ 4 vạch Balmer, đổi màu cực quang, xác định 3 mẫu muối chưa biết, loại quang phổ của 3 ngôi sao bí ẩn chỉ bằng quang phổ, cân khối lượng một hệ sao đôi với sai số dưới 5%, rồi tự tìm góc nghiêng $i$ của β Aurigae từ đường cong ánh sáng để cân khối lượng thật của hai sao, tìm 51 Pegasi b và đo khối lượng thật, bán kính của HD 209458 b với sai số dưới 10%, tìm $H_0$ từ ít nhất 6 thiên hà với sai số dưới 3%, và tìm mô hình khớp đường cong quay với độ lệch trung bình dưới 6%. |
+| ❔ **Hướng dẫn thao tác** | Nút “Hướng dẫn” cạnh nút đổi ngôn ngữ: từng bước cho cả chín chế độ thí nghiệm, kèm thao tác mẫu, trong đó con trỏ tự bấm và kéo trên giao diện thật. Chỉ mở khi người học bấm. |
 | 📓 **Sổ tay phòng lab** | Thử thách đã hoàn thành được lưu ngay trên máy của người học. Mỗi chế độ có đường dẫn riêng để chia sẻ. |
 | 📄 **Phiếu thực hành** | 8 phiếu khổ A4, tải thẳng tệp PDF về máy, kèm gợi ý đáp án cho giáo viên; số liệu mỗi thí nghiệm tải về dạng CSV, màn hình tải về dạng ảnh. |
 | 📖 **USACodex** | 8 bài học có mô phỏng riêng; mỗi bài có “Thử ngay”, “Hiểu lầm thường gặp” và mục mở rộng “Tìm hiểu chuyên sâu” có dẫn nguồn. Kèm bảng dữ liệu vạch phổ, máy tính năng lượng photon và bài tập có đáp án. |
@@ -180,7 +181,7 @@ Khi sửa `phieu-thuc-hanh.html`, chạy thêm `node tools/build-pdf.mjs` (cần
 en/                   Bản tiếng Anh, TỰ SINH bởi tools/build-en.mjs (đừng sửa tay)
 tools/                Từ điển dịch (en.json), script sinh bản tiếng Anh và script cập nhật sw.js
 phieu-thuc-hanh.html  Phiếu thực hành in A4 và gợi ý đáp án
-index.html            Khung trang, các hộp thoại (USACodex, Trợ giúp, Giới thiệu, Kiểm tra nhanh)
+index.html            Khung trang, các hộp thoại (USACodex, Hướng dẫn, Giới thiệu, Kiểm tra nhanh)
 manifest.webmanifest  Thông tin để cài Aurora-LAB như một ứng dụng
 sw.js                 Service worker: lưu trang vào máy để dùng khi không có mạng
 assets/css/style.css  Toàn bộ giao diện
@@ -210,6 +211,7 @@ assets/js/
   wave3d.js         Sóng điện từ 3D (bài 1 của USACodex)
   app.js            Điều phối: tab, bảng điều khiển, thử thách, kiểm tra nhanh, phím tắt
   progress.js       Sổ tay phòng lab: lưu thử thách đã hoàn thành trên máy
+  guide.js          Hướng dẫn từng bước và thao tác mẫu trên giao diện thật
   export.js         Xuất số liệu CSV và ảnh màn hình
   buddy.js          Sên phi hành gia: menu, phản ứng theo ngữ cảnh, di chuyển
   mascot3d.js       Mô hình 3D của Sên phi hành gia

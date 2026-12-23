@@ -469,6 +469,8 @@
     if (type === 'down' && inPg) { this.xPick(clamp(lxInv(b, x), PMIN, PMAX)); return true; }
     if (type === 'move') AL.app.cursor(inPg ? 'pointer' : 'default');
   };
+  // vị trí của chu kỳ p trên chu kỳ đồ (cho phần Hướng dẫn thao tác)
+  S.xPgPoint = function (p) { const b = this.pgBox; return b && this.xPgram() ? [lx(b, p), b.y0 + (b.y1 - b.y0) * 0.35] : null; };
   S.setExo = function (id) {
     if (id === this.exId) return;
     this.exId = id; this.xResetData();
@@ -574,7 +576,7 @@
     this.xResEl = h('div', { class: 'bin-res' });
     let trStep = null;
     if (P.tr) {
-      this.kkSlider = ui.slider({ value: this.xk == null ? 0.07 : this.xk, min: 0.04, max: 0.2, step: 0.001, label: 'Model Rp/R⋆', valueText: this.xk == null ? 'drag to try' : fmt(this.xk, 3), ends: ['0,04', '0,20'], onInput: (v) => this.xSetk(v) });
+      this.kkSlider = ui.slider({ value: this.xk == null ? 0.07 : this.xk, min: 0.04, max: 0.2, step: 0.001, label: 'Model Rp/R⋆', valueText: this.xk == null ? 'drag to try' : fmt(this.xk, 3), ends: ['0.04', '0.20'], onInput: (v) => this.xSetk(v) });
       this.xTrEl = h('p', { class: 'note' });
       trStep = ui.step(5, 'Measure the size from the transit', null, this.kkSlider, this.xTrEl,
         ui.note('The dashed line is the brightness computed for the planet radius you choose (relative to the star’s radius). The inclination i and a/R⋆ come from the source; real studies fit them together with Rp/R⋆.'));

@@ -47,6 +47,10 @@
         <button type="button" role="radio" data-mode="full" aria-checked="false" title="Bổ sung số liệu, bảng chuyển mức và biểu đồ">Đầy đủ</button>
       </div>
       <a class="hbtn lang-btn" id="lang-btn" href="en/" lang="en" hreflang="en" title="Switch to English" aria-label="English version">EN</a>
+      <button type="button" class="hbtn guide-btn" data-action="help" title="Hướng dẫn sử dụng, có thao tác mẫu (phím ?)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.2" fill="currentColor"/></svg>
+        <span class="lbl">Hướng dẫn</span>
+      </button>
       <button type="button" class="hbtn hbtn-codex" data-action="codex" title="Thư viện mô phỏng khái niệm, dữ liệu và bài tập">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2Zm0 0A2 2 0 0 0 6 22h13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 7h6M9 11h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <span class="lbl">USACodex</span>
@@ -64,10 +68,6 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span class="lbl">Đặt lại</span>
         </button>
-        <button type="button" class="hbtn" data-action="help" title="Hướng dẫn sử dụng (phím ?)">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.2" fill="currentColor"/></svg>
-          <span class="lbl">Trợ giúp</span>
-        </button>
         <button type="button" class="hbtn" data-action="about" title="Giới thiệu Aurora-LAB">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.2" fill="currentColor"/></svg>
           <span class="lbl">Giới thiệu</span>
@@ -77,7 +77,7 @@
           <span class="lbl">Tài trợ dự án</span>
         </button>
       </nav>
-      <button type="button" class="hbtn menu-btn" id="menu-btn" title="Sổ tay · Đặt lại · Trợ giúp · Giới thiệu · Tài trợ" aria-label="Thêm: sổ tay, đặt lại, trợ giúp, giới thiệu, tài trợ" aria-expanded="false" aria-controls="hdr-menu">
+      <button type="button" class="hbtn menu-btn" id="menu-btn" title="Sổ tay · Đặt lại · Giới thiệu · Tài trợ" aria-label="Thêm: sổ tay, đặt lại, giới thiệu, tài trợ" aria-expanded="false" aria-controls="hdr-menu">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>
       </button>
     </div>
@@ -329,10 +329,17 @@
   </div>
 </dialog>
 
-<!-- ===== Trợ giúp ===== -->
-<dialog class="modal" id="dlg-help" aria-labelledby="help-title">
+<!-- ===== Hướng dẫn (các mục theo thí nghiệm do guide.js dựng) ===== -->
+<dialog class="modal modal-guide" id="dlg-help" aria-labelledby="help-title">
   <div class="modal-head"><h2 id="help-title">Hướng dẫn sử dụng Aurora-LAB</h2><button type="button" class="icon-btn" data-close aria-label="Đóng">✕</button></div>
+  <div class="gd-nav" id="gd-nav" role="tablist" aria-label="Các mục hướng dẫn"></div>
   <div class="modal-body">
+    <div id="gd-pane" hidden></div>
+    <div id="gd-start">
+    <div class="gd-top">
+      <p>Chọn một thí nghiệm ở danh sách để xem từng bước, hoặc bấm nút này: con trỏ sẽ tự đi một vòng và chỉ từng phần của màn hình.</p>
+      <button type="button" class="btn-primary gd-play" id="gd-tour">▶ Làm quen giao diện</button>
+    </div>
     <ol class="howto steps-cards">
       <li><span class="hn">1</span><div><b>Chọn một câu hỏi</b><p>Năm tab Nguyên tử, Cực quang, Ngọn lửa, Phổ sao, Thiên hà là năm câu hỏi khoa học. Bắt đầu từ tab nào cũng được.</p></div></li>
       <li><span class="hn">2</span><div><b>Làm theo các bước 1 → 2 → 3</b><p>Bảng điều khiển nằm bên phải; trên điện thoại, kéo nó từ dưới lên.</p></div></li>
@@ -354,6 +361,7 @@
     <h3>Dùng khi không có mạng</h3>
     <p>Sau lần mở đầu tiên có mạng, Aurora-LAB được lưu vào máy và vẫn chạy khi mất kết nối, kể cả bản tiếng Anh. Riêng chế độ “Cực quang ngay lúc này” cần mạng để lấy số liệu mới; khi mất mạng, nó hiện số liệu của lần tải trước kèm giờ đo.</p>
     <p>Muốn mở nhanh như một ứng dụng: trên Chrome, Edge hay điện thoại Android, bấm <b>Cài ứng dụng</b> trong menu <b>⋯</b> ở góc trên. Trên iPhone, iPad, mở bằng Safari, bấm <b>Chia sẻ</b> rồi chọn <b>Thêm vào MH chính</b>.</p>
+    </div>
   </div>
 </dialog>
 
@@ -454,6 +462,7 @@
 <script src="assets/js/codex.js"></script>
 <script src="assets/js/progress.js"></script>
 <script src="assets/js/export.js"></script>
+<script src="assets/js/guide.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/buddy.js"></script>
 <script src="assets/js/pwa.js"></script>

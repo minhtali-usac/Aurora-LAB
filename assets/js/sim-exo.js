@@ -468,6 +468,8 @@
     if (type === 'down' && inPg) { this.xPick(clamp(lxInv(b, x), PMIN, PMAX)); return true; }
     if (type === 'move') AL.app.cursor(inPg ? 'pointer' : 'default');
   };
+  // vị trí của chu kỳ p trên chu kỳ đồ (cho phần Hướng dẫn thao tác)
+  S.xPgPoint = function (p) { const b = this.pgBox; return b && this.xPgram() ? [lx(b, p), b.y0 + (b.y1 - b.y0) * 0.35] : null; };
   S.setExo = function (id) {
     if (id === this.exId) return;
     this.exId = id; this.xResetData();

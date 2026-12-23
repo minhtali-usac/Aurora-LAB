@@ -319,9 +319,9 @@
     grid.classList.add('el-grid-2', 'el-grid-gal');
     this.rSl = ui.slider({ value: this.rIx, min: 0, max: G.rc.length - 1, step: 1, label: 'Slit position', valueText: this.rTxt(), ends: ['near the centre', 'edge'], onInput: (v) => this.setRIx(v) });
     const uT = () => `${fmt(this.rU, 2)} M☉/L☉`;
-    const uS = ui.slider({ value: this.rU, min: 0, max: 1.5, step: 0.05, label: 'Stellar mass Υ⋆', valueText: uT(), ends: ['0', '1,5'], onInput: (v) => { this.rU = v; uS.setValue(uT()); this.rAfter(); } });
+    const uS = ui.slider({ value: this.rU, min: 0, max: 1.5, step: 0.05, label: 'Stellar mass Υ⋆', valueText: uT(), ends: ['0', '1.5'], onInput: (v) => { this.rU = v; uS.setValue(uT()); this.rAfter(); } });
     const vS = ui.slider({ value: this.rVi, min: 20, max: 200, step: 1, label: 'Speed very far out V∞', valueText: `${fmt(this.rVi, 0)} km/s`, ends: ['20', '200 km/s'], onInput: (v) => { this.rVi = v; vS.setValue(`${fmt(v, 0)} km/s`); this.rAfter(); } });
-    const rS = ui.slider({ value: this.rRc, min: 0.5, max: 15, step: 0.25, label: 'Core radius Rc', valueText: `${fmt(this.rRc, 2)} kpc`, ends: ['0,5', '15 kpc'], onInput: (v) => { this.rRc = v; rS.setValue(`${fmt(v, 2)} kpc`); this.rAfter(); } });
+    const rS = ui.slider({ value: this.rRc, min: 0.5, max: 15, step: 0.25, label: 'Core radius Rc', valueText: `${fmt(this.rRc, 2)} kpc`, ends: ['0.5', '15 kpc'], onInput: (v) => { this.rRc = v; rS.setValue(`${fmt(v, 2)} kpc`); this.rAfter(); } });
     this.rMsgEl = h('p', { class: 'note' }); this.rFitEl = h('p', { class: 'note' }); this.rResEl = h('div', { class: 'bin-res' });
     const exp = ui.explain('Why does the edge move so fast?', this.explainRot(), 'spectra'); this.explainEl = exp.body;
     requestAnimationFrame(() => this.paintRot());
@@ -335,7 +335,7 @@
       ui.block('Weigh the galaxy', this.rResEl),
       ui.step(5, 'Show on the simulation', null, ui.check('Colour by velocity (Doppler)', this.rVel, (v) => (this.rVel = v)), ui.check('Labels', this.opt.names, (v) => (this.opt.names = v))),
       exp,
-      full ? ui.block('Published data', ui.table(['Galaxy', 'D (Mpc)', 'i', 'L 3,6 µm', 'M(H I)'], D.ROT_ORDER.map((id) => { const g = D.rotgals[id]; return { key: id, cells: [g.name, fmt(g.D, 2), g.inc + '°', fmt(g.L, 2), fmt(g.MHI, 2)], click: () => this.setRot(id) }; }), this.rotId), ui.note('SPARC, Table 1 (Lelli et al., 2016). L and M(H I) are in billions of solar units. Gas mass = 1.33 × M(H I) to include helium.')) : null,
+      full ? ui.block('Published data', ui.table(['Galaxy', 'D (Mpc)', 'i', 'L 3.6 µm', 'M(H I)'], D.ROT_ORDER.map((id) => { const g = D.rotgals[id]; return { key: id, cells: [g.name, fmt(g.D, 2), g.inc + '°', fmt(g.L, 2), fmt(g.MHI, 2)], click: () => this.setRot(id) }; }), this.rotId), ui.note('SPARC, Table 1 (Lelli et al., 2016). L and M(H I) are in billions of solar units. Gas mass = 1.33 × M(H I) to include helium.')) : null,
     ];
   };
   S.challengeRot = function () {

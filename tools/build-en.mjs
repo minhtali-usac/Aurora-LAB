@@ -14,6 +14,8 @@ const patch = (f, s) => {
   s = s.replace(/'assets\//g, "'../assets/").replace(/`assets\//g, '`../assets/');
   s = s.replace(/new URL\('\.\.\/assets\/js\//g, "new URL('js/");
   s = s.replace(/\{,\}/g, '.');
+  // nhãn số ngắn không có chữ tiếng Việt nên không vào từ điển: 'Hα 656,3', '0,04', 'L 3,6 µm'
+  if (/^(codex|sim-exo|sim-rot)\.js$/.test(f)) s = s.replace(/'((?:[^'\s\d,]{1,4} )?\d{1,3}),(\d{1,2}(?: µm)?)'/g, "'$1.$2'");
   if (f === 'core.js') s = s.replace("x.toFixed(d).replace('.', ',')", 'x.toFixed(d)').replace(".replace(',', '{.}')", '');
   return s;
 };

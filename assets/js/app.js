@@ -144,6 +144,12 @@
     syncHash() { const id = store.state.tab; if (sim && sim === SIMS[id] && location.hash.slice(1) !== hashOf(id)) history.replaceState(null, '', '#' + hashOf(id)); },
     // mở một thí nghiệm ở đúng chế độ
     openLab(tab, mode) { if (mode && SIMS[tab].setMode) SIMS[tab].setMode(mode, true); switchTab(tab, true); },
+    // đặt lại riêng một thí nghiệm rồi mở nó (phần Hướng dẫn thao tác)
+    freshLab(tab, mode) {
+      SIMS[tab].reset(); AL.Progress.restore(); AL.Spectrum.reset();
+      store.set({ el: 'O', line: null });
+      this.openLab(tab, mode);
+    },
     win(text) {
       mascotSay(text, 'win');
       const chip = $('#challenge'), r = (mobile() ? $('#mascot') : chip).getBoundingClientRect();
@@ -406,7 +412,7 @@
         mascotSay('Phòng thí nghiệm đã được đặt lại về trạng thái ban đầu.');
       } else if (a === 'codex') app.openCodex();
       else if (a === 'log') { AL.Progress.render(QUIZ_NAMES); $('#dlg-log').showModal(); }
-      else if (a === 'help') $('#dlg-help').showModal();
+      else if (a === 'help') AL.Guide.open();
       else if (a === 'about') $('#dlg-about').showModal();
       else if (a === 'donate') $('#dlg-donate').showModal();
     }));
@@ -434,7 +440,7 @@
       const tag = (e.target.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
       if (/^[1-9]$/.test(e.key) && TABS[+e.key - 1]) { switchTab(TABS[+e.key - 1]); return; }
-      if (e.key === '?') { $('#dlg-help').showModal(); return; }
+      if (e.key === '?') { AL.Guide.open(); return; }
       if (e.key === ' ' && (tag === 'body' || tag === 'canvas' || !e.target.closest('button,a,[tabindex]'))) { e.preventDefault(); sim.primary(); }
     });
     window.addEventListener('hashchange', () => {
@@ -443,7 +449,7 @@
       else if (p.mode) sim.setMode(p.mode);
     });
 
-    buildCodex(); AL.Codex.mount(); initTerms(); initSheet();
+    buildCodex(); AL.Guide.mount(); AL.Codex.mount(); initTerms(); initSheet();
 
     // Khôi phục lựa chọn của người xem
     setMode(storage.get('mode') === 'full' ? 'full' : 'basic');

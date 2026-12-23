@@ -46,7 +46,7 @@
     mode: 'lab', // 'lab': thí nghiệm · 'live': số liệu NOAA ngay lúc này (aurora-live.js)
     get question() { return this.mode === 'live' ? 'Cực quang đang ở đâu ngay lúc này?' : 'Vì sao cực quang có màu xanh lục, đỏ và tím?'; },
     s: 60, E: 3, flux: 0.45, labFlux: 0.45, view: 'section', opt: { layers: true, field: true, labels: true },
-    wind: [], rain: [], glows: [], polar: [0, 0], wonA: false, wonB: false,
+    wind: [], rain: [], glows: [], photons: [], polar: [0, 0], wonA: false, wonB: false,
     stars: new AL.Stars(170, 11), W: 0, H: 0,
   });
 
@@ -144,9 +144,12 @@
     this.inset = wide ? { x: 0, y: 0, w: Math.round(w * 0.34), h } : { x: 0, y: 0, w, h: Math.round(h * 0.3) };
     this.col = wide ? { x: this.inset.w, y: 0, w: w - this.inset.w, h } : { x: 0, y: this.inset.h, w, h: h - this.inset.h };
     const C = this.col, right = wide ? 176 : 12;
-    this.P = { x: C.x + 56, y: C.y + (wide ? 34 : 18), w: C.w - 56 - right, h: C.h - (wide ? 34 : 18) - 30 };
+    // ô câu hỏi nổi ở góc trên: nếu nó lấn sang trục độ cao thì dời đồ thị xuống dưới nó
+    const q = wide && document.querySelector('.stage-q'), over = q && q.offsetLeft + q.offsetWidth > C.x + 10 ? q.offsetTop + q.offsetHeight + 12 : 0;
+    const top = Math.max(wide ? 34 : 18, over);
+    this.P = { x: C.x + 56, y: C.y + top, w: C.w - 56 - right, h: C.h - top - 30 };
     this.ground = null;
-    this.wind = []; this.rain = []; this.glows = [];
+    this.wind = []; this.rain = []; this.glows = []; this.photons = [];
     if (this.b3d && !this.b3d.hidden) this.place3d();
   };
   AU.yAlt = function (km) { const P = this.P; return P.y + P.h - (km / AXIS_TOP) * P.h; };
@@ -229,19 +232,46 @@
       }
       for (const p of this.rain) {
         p.h -= p.v * dt;
-        if (p.h <= p.stop) { p.dead = true; this.glows.push({ x: this.rainX(p), y: this.yAlt(p.stop), c: this.colorAt(p.stop), t: 0 }); }
+        if (p.h <= p.stop) {
+          p.dead = true;
+          const x = this.rainX(p), y = this.yAlt(p.stop), L = this.lineAt(p.stop), col = this.colorAt(p.stop);
+          // hạt khí bị va chạm lóe lên; N₂ vẽ thành hai chấm, O một chấm
+          this.glows.push({ x, y, c: col, t: 0, mol: L ? L.g === 'violet' : p.stop < 175, a: Math.random() * 3 });
+          if (L && this.photons.length < 22 && Math.random() < 0.16) { const a = Math.random() * Math.PI * 2; this.photons.push({ x, y, dx: Math.cos(a), dy: Math.sin(a), c: L.rgb, t: 0 }); }
+        }
       }
       this.rain = this.rain.filter((p) => !p.dead);
     } else this.rain = [];
     for (const g of this.glows) g.t += dt;
     this.glows = this.glows.filter((g) => g.t < 0.6);
+    for (const p of this.photons) p.t += dt;
+    this.photons = this.photons.filter((p) => p.t < 1.3);
   };
   AU.rainX = function (p) { const P = this.P; return P.x + p.u * P.w * 0.92 + P.w * 0.04 + P.w * 0.05 * (1 - (p.h - AMIN) / (AMAX - AMIN)); };
 
-  const fold = (x, t) => {
-    const a = 0.5 + 0.5 * Math.sin(x * 0.011 + t * 0.33 + 1.6 * Math.sin(x * 0.0037 - t * 0.21));
-    const r = 0.72 + 0.28 * Math.sin(x * 0.13 + t * 1.9) * Math.sin(x * 0.051 - t * 1.1);
-    return (0.16 + 0.84 * a * a) * r;
+  // Màn cực quang: ba dải uốn lượn xếp trước sau. Mỗi dải là một đường cong trên mặt bằng; chỗ dải gập lại,
+  // nhiều tia chồng lên nhau nên sáng hơn, giống nếp rèm thật. Độ cao và màu vẫn lấy nguyên từ img (kết quả tính).
+  const TAU = Math.PI * 2;
+  const LAYERS = [{ g: 0.42, k: 1.25, s: 0.55, p: 2.1 }, { g: 0.85, k: 1, s: 1, p: 0 }, { g: 0.5, k: 0.8, s: 1.35, p: 4.3 }];
+  AU.curtain = function (c, t, o) {
+    const { x0, w, img, rows, y, h, B, dy } = o, step = Math.max(1.8, w / 260), storm = this.flux;
+    // đợt sáng bùng chạy dọc màn, càng nhiều năng lượng đổ vào càng rõ
+    const us = ((t * 0.17) % 1.7) - 0.35;
+    for (const L of LAYERS) {
+      for (let s = 0; s <= w; s += step) {
+        const u = s / w, edge = Math.min(1, u / 0.07, (1 - u) / 0.07); if (edge <= 0) continue;
+        const a1 = (s / (w * 0.42 * L.k)) * TAU, a2 = (s / (w * 0.14 * L.k)) * TAU;
+        const x = x0 + s + w * 0.058 * L.k * Math.sin(a1 + t * 0.33 * L.s + L.p) + w * 0.02 * L.k * Math.sin(a2 - t * 0.62 * L.s + 2 * L.p);
+        const slow = 0.55 + 0.45 * Math.sin(u * 5.2 - t * 0.4 * L.s + L.p);
+        const ray = 0.52 + 0.3 * Math.sin(s * 0.47 + t * 1.5 * L.s + L.p) + 0.18 * Math.sin(s * 1.13 - t * 2.3 + L.p * 3);
+        const du = (u - us) / 0.09, surge = 1 + 1.5 * storm * Math.exp(-du * du);
+        const a = B * L.g * edge * ray * (0.25 + 0.75 * slow * slow) * surge * (o.gain || 1);
+        if (a < 0.012) continue;
+        c.globalAlpha = Math.min(1, a);
+        c.drawImage(img, 0, 0, 1, rows, x, y + (dy ? dy(u, x, L) : 0), step + 1, h);
+      }
+    }
+    c.globalAlpha = 1;
   };
   AU.bright = function () { return 0.3 + 0.7 * this.flux; };
 
@@ -332,30 +362,29 @@
     this.stars.draw(c, P.x, P.y, P.w, (this.yAlt(110) - P.y), t, 0.35);
 
     // tầng khí quyển
+    this.ltxt = [];
     if (this.opt.layers) {
       const L = [[0, 12, 'Tầng đối lưu'], [12, 50, 'Bình lưu'], [50, 85, 'Trung lưu'], [85, AXIS_TOP, 'Nhiệt quyển']];
       c.font = `500 10.5px ${BODY}`; c.textAlign = 'left'; c.textBaseline = 'middle';
       L.forEach(([a, b, name], k) => {
         const ya = this.yAlt(a), yb = this.yAlt(b);
         if (k) { c.setLineDash([2, 5]); c.strokeStyle = 'rgba(160,190,240,.16)'; c.beginPath(); c.moveTo(P.x, ya); c.lineTo(P.x + P.w, ya); c.stroke(); c.setLineDash([]); }
-        c.fillStyle = 'rgba(160,185,225,.5)';
-        const y = k === 3 ? this.yAlt(360) : (ya + yb) / 2;
-        c.fillText(name + (k === 3 ? ' (> 85 km)' : ''), P.x + 8, y);
+        this.ltxt.push([name + (k === 3 ? ' (> 85 km)' : ''), k === 3 ? this.yAlt(355) : (ya + yb) / 2]);
       });
       if (full) {
-        c.fillStyle = 'rgba(160,185,225,.45)'; c.font = `500 10px ${BODY}`;
-        c.fillText('← N₂ chiếm ưu thế', P.x + 8, this.yAlt(118));
-        c.fillText('← O chiếm ưu thế', P.x + 8, this.yAlt(270));
+        // tránh đường đánh dấu đỉnh phát sáng
+        const free = (km) => (Math.abs(km - this.hp) < 13 ? this.hp + (km >= this.hp ? 15 : -15) : km);
+        this.ltxt.push(['N₂ chiếm ưu thế', this.yAlt(free(112))], ['O chiếm ưu thế', this.yAlt(free(270))]);
       }
     }
     // đường sức từ
     if (this.opt.field) {
-      c.setLineDash([4, 6]); c.strokeStyle = 'rgba(140,190,255,.14)'; c.lineWidth = 1;
+      c.setLineDash([4, 6]); c.lineDashOffset = -t * 14; c.strokeStyle = 'rgba(140,190,255,.2)'; c.lineWidth = 1;
       for (let k = 0; k < 6; k++) {
         const x = P.x + P.w * (0.06 + k * 0.18);
         c.beginPath(); c.moveTo(x, this.yAlt(AMAX)); c.lineTo(x + P.w * 0.05, this.yAlt(AMIN)); c.stroke();
       }
-      c.setLineDash([]);
+      c.setLineDash([]); c.lineDashOffset = 0;
       if (this.opt.labels) {
         c.save(); c.translate(P.x + P.w * 0.6 + 6, this.yAlt(395)); c.rotate(Math.atan2(this.yAlt(AMIN) - this.yAlt(AMAX), P.w * 0.05));
         c.font = `500 10px ${BODY}`; c.fillStyle = 'rgba(160,200,255,.5)'; c.textAlign = 'left'; c.fillText('đường sức từ', 0, -4); c.restore();
@@ -370,41 +399,75 @@
     // lớp quầng mờ rộng
     for (let x = P.x; x < P.x + P.w; x += 12) {
       const u = (x - P.x) / P.w, edge = Math.min(1, u / 0.08, (1 - u) / 0.08);
-      c.globalAlpha = Math.min(1, 0.32 * B * fold(x - P.x, t) * edge);
+      c.globalAlpha = Math.min(1, 0.2 * B * (0.7 + 0.3 * Math.sin(u * 7 + t * 0.4)) * edge);
       c.drawImage(this.prof, 0, 0, 1, N, x - 6, yTop - 8, 24, yBot - yTop + 16);
     }
-    // các tia sáng dọc theo đường sức từ
-    for (let x = P.x; x < P.x + P.w; x += sw) {
-      const u = (x - P.x) / P.w, edge = Math.min(1, u / 0.08, (1 - u) / 0.08);
-      const ray = 0.55 + 0.45 * Math.sin(x * 0.31 + t * 2.4 + 2 * Math.sin(x * 0.045 - t * 0.7));
-      const a = 1.5 * B * fold(x - P.x, t) * edge * ray;
-      if (a < 0.01) continue;
-      c.globalAlpha = Math.min(1, a);
-      const dy = 4 * Math.sin(x * 0.02 + t * 0.6);
-      c.drawImage(this.prof, 0, 0, 1, N, x, yTop + dy, sw + 0.6, yBot - yTop);
-    }
-    c.globalAlpha = 1;
-    // electron đang lao xuống
+    // các tia sáng dọc theo đường sức từ (nghiêng cùng độ dốc với đường sức)
+    c.save();
+    const sh = (P.w * 0.05) / (yBot - yTop);
+    c.transform(1, 0, sh, 1, -sh * yBot, 0);
+    this.curtain(c, t, { x0: P.x, w: P.w, img: this.prof, rows: N, y: yTop, h: yBot - yTop, B: 0.95 * B });
+    c.restore();
+    c.globalAlpha = 1; // lớp quầng ở trên để lại độ mờ của cột cuối
+    // electron xoắn quanh đường sức từ khi lao xuống
+    c.strokeStyle = 'rgba(205,232,255,.34)'; c.lineWidth = 1; c.beginPath();
     for (const p of this.rain) {
-      const x = this.rainX(p) + Math.sin(p.h * 0.5 + p.ph) * 1.6, y = this.yAlt(p.h);
-      c.fillStyle = 'rgba(200,230,255,.6)'; c.fillRect(x - 0.8, y - 0.8, 1.6, 1.6);
-      c.fillStyle = 'rgba(200,230,255,.12)'; c.fillRect(x - 0.5, y - 8, 1, 7);
+      for (let k = 0; k <= 7; k++) {
+        const q = { u: p.u, h: Math.min(AMAX + 20, p.h + k * 3.2) }, x = this.rainX(q) + 2.6 * Math.sin(q.h * 0.42 + p.ph), y = this.yAlt(q.h);
+        k ? c.lineTo(x, y) : c.moveTo(x, y);
+      }
     }
+    c.stroke();
+    c.fillStyle = 'rgba(225,242,255,.9)';
+    for (const p of this.rain) c.fillRect(this.rainX(p) + 2.6 * Math.sin(p.h * 0.42 + p.ph) - 1, this.yAlt(p.h) - 1, 2, 2);
+    // nguyên tử, phân tử vừa bị va chạm
     for (const g of this.glows) {
-      const a = (1 - g.t / 0.6) * 0.55, r = 3 + g.t * 9;
+      const f = 1 - g.t / 0.6, r = 3 + g.t * 13, hi = g.c.map((v) => Math.min(255, v + 90));
       const gr = c.createRadialGradient(g.x, g.y, 0, g.x, g.y, r);
-      gr.addColorStop(0, AL.rgba([Math.min(255, g.c[0] + 90), Math.min(255, g.c[1] + 90), Math.min(255, g.c[2] + 90)], a)); gr.addColorStop(1, AL.rgba(g.c, 0));
+      gr.addColorStop(0, AL.rgba(hi, f * 0.6)); gr.addColorStop(1, AL.rgba(g.c, 0));
       c.fillStyle = gr; c.fillRect(g.x - r, g.y - r, r * 2, r * 2);
+      c.fillStyle = AL.rgba(hi.map((v) => (v + 255) / 2), f);
+      for (const s of g.mol ? [-1, 1] : [0]) { c.beginPath(); c.arc(g.x + s * 1.9 * Math.cos(g.a), g.y + s * 1.9 * Math.sin(g.a), 1.6, 0, TAU); c.fill(); }
+    }
+    // photon bay ra từ chỗ va chạm, đúng màu của vạch
+    c.lineWidth = 1.4;
+    for (const p of this.photons) {
+      const f = Math.min(1, p.t * 5, (1.3 - p.t) * 2.2), d = 6 + p.t * 85;
+      c.strokeStyle = AL.rgba(p.c, 0.9 * f); c.beginPath();
+      for (let k = 0; k <= 18; k++) { const e = Math.sin((k / 18) * Math.PI) * 3.2 * Math.sin(k * 1.15 - p.t * 22), x = p.x + p.dx * (d + k) - p.dy * e, y = p.y + p.dy * (d + k) + p.dx * e; k ? c.lineTo(x, y) : c.moveTo(x, y); }
+      c.stroke();
     }
     c.globalCompositeOperation = 'source-over';
     c.restore();
 
-    // mặt đất
-    const yG = this.yAlt(0);
-    c.fillStyle = '#04060b'; c.fillRect(C.x, yG, C.w, C.y + C.h - yG);
-    c.fillStyle = 'rgba(120,150,200,.25)'; c.fillRect(C.x, yG, C.w, 1);
-    c.font = `500 10.5px ${BODY}`; c.fillStyle = 'rgba(170,185,210,.55)'; c.textAlign = 'left'; c.textBaseline = 'middle';
-    c.fillText('Mặt đất · vùng cực', P.x + 8, yG + 13);
+    // sao băng thỉnh thoảng cháy sáng ở khoảng 80–115 km
+    const mt = t % 11, yG = this.yAlt(0);
+    if (mt < 0.7) {
+      const n = Math.floor(t / 11), x = P.x + P.w * (0.25 + 0.5 * Math.abs(Math.sin(n * 7.3))), a = Math.sin((mt / 0.7) * Math.PI), y0 = this.yAlt(115 - 35 * (mt / 0.7)), g = c.createLinearGradient(x + mt * 60, y0, x + mt * 60 - 34, y0 - 17);
+      g.addColorStop(0, `rgba(255,250,230,${a})`); g.addColorStop(1, 'rgba(255,220,170,0)');
+      c.strokeStyle = g; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + mt * 60, y0); c.lineTo(x + mt * 60 - 34, y0 - 17); c.stroke();
+    }
+    // mây ở tầng đối lưu, trôi chậm
+    for (let k = 0; k < 5; k++) {
+      const x = P.x + ((k * 0.23 * P.w + t * (2 + k * 0.4)) % (P.w + 80)) - 40, y = this.yAlt(3 + (k % 3) * 2);
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(150,175,215,.2)'); g.addColorStop(1, 'rgba(150,175,215,0)');
+      c.save(); c.beginPath(); c.rect(P.x, P.y, P.w, P.h); c.clip(); c.translate(x, y); c.scale(34 + k * 5, 4.5); c.fillStyle = g; c.fillRect(-1, -1, 2, 2); c.restore();
+    }
+
+    // mặt đất: tuyết hắt lại màu cực quang, rặng thông và người ngắm trời
+    const dc = GROUPS[this.dom].rgb, hz = c.createLinearGradient(0, yG - 46, 0, yG);
+    hz.addColorStop(0, AL.rgba(dc, 0)); hz.addColorStop(1, AL.rgba(dc, 0.1 * B));
+    c.fillStyle = hz; c.fillRect(C.x, yG - 46, C.w, 46);
+    const sn = c.createLinearGradient(0, yG, 0, C.y + C.h), mix = (k) => AL.rgba([10 + dc[0] * k, 15 + dc[1] * k, 26 + dc[2] * k], 1);
+    sn.addColorStop(0, mix(0.14 * B)); sn.addColorStop(1, mix(0.02));
+    c.fillStyle = sn; c.fillRect(C.x, yG, C.w, C.y + C.h - yG);
+    c.fillStyle = 'rgba(150,180,220,.3)'; c.fillRect(C.x, yG, C.w, 1);
+    const rr = AL.rng(9); c.fillStyle = '#04070c';
+    for (let x = P.x + 128; x < C.x + C.w - 6; x += 5 + rr() * 13) { const th = 5 + rr() * 9; c.beginPath(); c.moveTo(x, yG - th + 2); c.lineTo(x - th * 0.32, yG + 3); c.lineTo(x + th * 0.32, yG + 3); c.fill(); }
+    const mx = P.x + 116; c.fillStyle = '#c9d6ea'; c.beginPath(); c.arc(mx, yG - 7, 1.8, 0, TAU); c.fill(); c.fillRect(mx - 1.3, yG - 5, 2.6, 7);
+    c.font = `500 10.5px ${BODY}`; c.fillStyle = 'rgba(200,212,232,.75)'; c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.fillText('Mặt đất · vùng cực', P.x + 8, yG + 16);
+    this.layerText(c, full);
 
     // trục độ cao
     c.strokeStyle = 'rgba(255,255,255,.2)'; c.beginPath(); c.moveTo(P.x - 0.5, P.y); c.lineTo(P.x - 0.5, yG); c.stroke();
@@ -426,16 +489,23 @@
 
     // mốc tham chiếu
     if (this.opt.labels) {
-      const ix = P.x + P.w * (this.wide ? 0.8 : 0.55), iy = this.yAlt(408);
+      const ix = P.x + P.w * (this.wide ? 0.78 + 0.16 * Math.sin(t * 0.09) : 0.45 + 0.1 * Math.sin(t * 0.09)), iy = this.yAlt(408);
       c.fillStyle = 'rgba(220,230,245,.85)'; c.fillRect(ix - 3, iy - 2, 6, 4);
       c.fillStyle = 'rgba(120,170,255,.8)'; c.fillRect(ix - 14, iy - 1.5, 9, 3); c.fillRect(ix + 5, iy - 1.5, 9, 3);
       c.font = `500 10px ${BODY}`; c.textAlign = 'left'; c.fillStyle = 'rgba(200,210,225,.6)'; c.fillText('Trạm ISS ~ 410 km', ix + 18, iy);
-      const px = P.x + P.w * 0.3, py = this.yAlt(11);
+      const pr = Math.max(20, P.w - (this.wide ? 90 : 200)), px = P.x + 96 + ((t * 7) % pr), py = this.yAlt(11);
       c.fillStyle = 'rgba(200,210,225,.65)';
       c.beginPath(); c.moveTo(px + 9, py); c.lineTo(px - 7, py - 3); c.lineTo(px - 7, py + 3); c.fill();
       c.fillText('máy bay ~ 10 km', px + 14, py);
       this.drawLabels(c, (km) => this.yAlt(km), this.wide ? P.x + P.w + 14 : P.x + P.w - 6, !this.wide);
     }
+  };
+
+  AU.layerText = function (c, full) {
+    c.save(); c.font = `500 10.5px ${BODY}`; c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = 'rgba(3,6,12,.75)'; c.fillStyle = 'rgba(190,208,238,.85)';
+    for (const [s, y] of this.ltxt) { c.strokeText(s, this.P.x + 8, y); c.fillText(s, this.P.x + 8, y); }
+    c.restore();
   };
 
   AU.drawLabels = function (c, yFor, x, inside) {
@@ -470,16 +540,8 @@
     this.stars.draw(c, C.x, C.y, C.w, yH - C.y, t, 0.85);
     c.save(); c.beginPath(); c.rect(C.x, C.y, C.w, yH - C.y); c.clip();
     c.globalCompositeOperation = 'lighter';
-    const sw = 3, rows = this.ground.rows;
-    for (let x = C.x; x < C.x + C.w; x += sw) {
-      const u = (x - C.x) / C.w, edge = Math.min(1, u / 0.05, (1 - u) / 0.05);
-      const a = B * fold((x - C.x) * 0.8 + 40, t * 0.8) * edge * 1.1;
-      if (a < 0.01) continue;
-      const dy = 12 * Math.sin(x * 0.006 + t * 0.25) + 6 * Math.sin(x * 0.017 - t * 0.5);
-      c.globalAlpha = Math.min(1, a);
-      c.drawImage(this.gcv, 0, 0, 1, rows, x, yT + dy, sw + 0.6, rows);
-    }
-    c.globalAlpha = 1;
+    const rows = this.ground.rows, arc = (u, x, L) => 34 * (2 * u - 1) ** 2 + 9 * Math.sin(x * 0.006 + t * 0.25 + L.p) + 14 * (L.k - 1);
+    this.curtain(c, t, { x0: C.x - C.w * 0.06, w: C.w * 1.12, img: this.gcv, rows, y: yT, h: rows, B: 0.8 * B, dy: arc });
     // ánh phản chiếu nhẹ phía chân trời
     const dc = GROUPS[this.dom].rgb, hg = c.createLinearGradient(0, yH - 70, 0, yH);
     hg.addColorStop(0, AL.rgba(dc, 0)); hg.addColorStop(1, AL.rgba(dc, 0.12 * B));
@@ -497,6 +559,17 @@
       c.beginPath(); c.moveTo(x, y - th); c.lineTo(x - th * 0.28, y); c.lineTo(x + th * 0.28, y); c.fill();
     }
     c.fillRect(C.x, yH + 8, C.w, C.y + C.h - yH - 8);
+    // mặt hồ phản chiếu màn cực quang (lật ngược, mờ và gợn sóng)
+    const lk = yH + 9, lh = C.y + C.h - lk;
+    c.save(); c.beginPath(); c.rect(C.x, lk, C.w, lh); c.clip();
+    c.fillStyle = '#050b18'; c.fillRect(C.x, lk, C.w, lh);
+    c.globalCompositeOperation = 'lighter';
+    c.translate(0, lk); c.scale(1, -0.42); // sau phép lật, y âm là phía dưới mặt hồ
+    this.curtain(c, t, { x0: C.x - C.w * 0.06, w: C.w * 1.12, img: this.gcv, rows, y: -rows, h: rows, B: 0.3 * B, dy: (u, x, L) => arc(u, x, L) + 10 * Math.sin(x * 0.09 + t * 1.7) });
+    c.restore();
+    c.fillStyle = 'rgba(3,6,12,.55)';
+    for (let k = 0; k < 9; k++) { const y = lk + (lh * (k + 0.5 + 0.25 * Math.sin(t * 0.9 + k * 1.7))) / 9; c.fillRect(C.x, y, C.w, 1 + k * 0.22); }
+    c.fillStyle = 'rgba(160,190,230,.22)'; c.fillRect(C.x, lk, C.w, 1);
     c.font = `500 11px ${BODY}`; c.fillStyle = 'rgba(170,185,210,.55)'; c.textAlign = 'left'; c.textBaseline = 'middle';
     c.fillText('Nhìn về phía cực · màn cực quang cách ~ 300 km', C.x + 14, C.y + C.h - 14);
     if (this.opt.labels) this.drawLabels(c, (km) => this.gY(km), C.x + C.w - 14, true);
