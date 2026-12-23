@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phiếu thực hành Aurora-LAB | CLB Thiên văn USAC</title>
+<meta name="description" content="Tám phiếu thực hành in trên giấy A4 cho phòng thí nghiệm ảo Aurora-LAB: nguyên tử, cực quang, ngọn lửa, phổ sao, sao đôi, ngoại hành tinh, định luật Hubble, vật chất tối. Có gợi ý đáp án cho giáo viên.">
+<link rel="canonical" href="https://auroralab.clbtvusac.com/phieu-thuc-hanh.html">
+<link rel="alternate" hreflang="vi" href="https://auroralab.clbtvusac.com/phieu-thuc-hanh.html">
+<link rel="alternate" hreflang="en" href="https://auroralab.clbtvusac.com/en/phieu-thuc-hanh.html">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+:root { --ink: #16202e; --mut: #56637a; --line: #b9c3d2; --acc: #c2560a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #dfe4ec; color: var(--ink); font: 400 10.5pt/1.45 "Be Vietnam Pro", system-ui, sans-serif; }
+.bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 16px; background: #0b1220; color: #eef3fa; font-size: 14px; }
+.bar b { font-family: "Chakra Petch", system-ui, sans-serif; font-size: 16px; }
+.bar a { color: #ffb27a; }
+.bar select { min-width: 0; flex: 1 1 auto; }
+.bar label { max-width: 100%; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.bar select, .bar .dl { font: inherit; min-height: 36px; border-radius: 8px; border: 1px solid #44516a; background: #18233a; color: inherit; padding: 4px 10px; max-width: 100%; }
+.bar .dl { display: inline-flex; align-items: center; background: #ff8a2b; border-color: #ff8a2b; color: #1a0d02; font-weight: 700; text-decoration: none; }
+.bar :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.sheet { width: 210mm; max-width: 100%; min-height: 297mm; margin: 18px auto; padding: 14mm 15mm; background: #fff; box-shadow: 0 4px 24px rgba(20, 30, 50, .18); scroll-margin-top: 70px; }
+.sheet[hidden] { display: none; }
+header { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+header div { flex: 1; min-width: 0; }
+.k { margin: 0; color: var(--acc); font-weight: 600; font-size: 9pt; }
+h2 { margin: 0; font: 700 17pt/1.2 "Chakra Petch", system-ui, sans-serif; }
+h3 { margin: 13px 0 4px; font: 700 11.5pt/1.3 "Chakra Petch", system-ui, sans-serif; }
+.go { color: var(--mut); font-size: 8pt; text-align: right; overflow-wrap: anywhere; max-width: 64mm; }
+.who { display: flex; gap: 14px; margin: 14px 0 0; }
+.who span { flex: 2; display: flex; gap: 6px; white-space: nowrap; }
+.who .s { flex: 1; }
+.who i { flex: 1; border-bottom: 1px dotted var(--mut); }
+p { margin: 0; }
+ol, ul { margin: 0; padding-left: 20px; }
+li { margin: 2px 0; }
+.q li { margin: 7px 0; break-inside: avoid; }
+.ln { padding-top: 2px; }
+.ln i { display: block; height: 8mm; border-bottom: 1px dotted var(--line); }
+table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+th, td { border: 1px solid var(--line); padding: 4px 7px; text-align: left; }
+th { background: #eef2f8; font-weight: 600; font-size: 9pt; }
+td { height: 8mm; }
+.ans li { margin: 4px 0; }
+@media (max-width: 700px) {
+  .sheet { padding: 18px 14px; min-height: 0; margin: 10px auto; }
+  header { flex-wrap: wrap; }
+  .go { max-width: 100%; text-align: left; font-size: 12px; }
+  .who { flex-direction: column; }
+  table { display: block; overflow-x: auto; }
+}
+@media print {
+  @page { size: A4; margin: 0; }
+  body { background: #fff; }
+  .bar { display: none; }
+  .sheet { margin: 0; box-shadow: none; width: 210mm; min-height: 0; height: 297mm; overflow: hidden; padding: 12mm 15mm; break-after: page; }
+  .sheet { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+<b>Phiếu thực hành Aurora-LAB</b>
+<label>Phiếu
+<select id="pick">
+<option value="">Tất cả 8 phiếu</option>
+<option value="p1">1. Nguyên tử phát photon</option>
+<option value="p2">2. Màu cực quang theo độ cao</option>
+<option value="p3">3. Từ ngọn lửa đến kính phân quang</option>
+<option value="p4">4. Đọc phổ sao: nhiệt độ và chuyển động</option>
+<option value="p5">5. Cân sao đôi bằng quang phổ</option>
+<option value="p6">6. Săn ngoại hành tinh</option>
+<option value="p7">7. Đo sự giãn nở của vũ trụ</option>
+<option value="p8">8. Đường cong quay và vật chất tối</option>
+</select></label>
+<label><input type="checkbox" id="ans"> Kèm đáp án cho giáo viên</label>
+<a class="dl" id="dl" href="assets/pdf/phieu-tat-ca.pdf" download="aurora-lab-phieu-tat-ca.pdf" data-all="tat-ca" data-ans="-dap-an">Tải PDF về máy</a>
+<a href="./">Về phòng thí nghiệm</a>
+<a href="en/phieu-thuc-hanh.html" lang="en" hreflang="en" id="lang">English</a>
+</div>
+<main>
+<section class="sheet" id="p1">
+<header>
+<img src="assets/img/icon-192.png" alt="" width="40" height="40">
+<div>
+<p class="k">Aurora-LAB · Phiếu thực hành 1</p>
+<h2>Nguyên tử phát photon</h2>
+</div>
+<a class="go" href="https://auroralab.clbtvusac.com/#nguyen-tu">auroralab.clbtvusac.com/#nguyen-tu</a>
+</header>
+<p class="who"><span>Họ và tên: <i></i></span> <span class="s">Lớp: <i></i></span> <span class="s">Ngày: <i></i></span></p>
+<h3>Mục tiêu</h3>
+<p>Kiểm chứng rằng mỗi nguyên tố chỉ phát ra những bước sóng nhất định, và liên hệ bước sóng với chênh lệch năng lượng giữa hai mức.</p>
+<h3>Các bước</h3>
+<ol>
+<li>Mở thí nghiệm <b>Nguyên tử</b>, chọn hydrogen (H).</li>
+<li>Bấm <b>Cấp năng lượng</b> nhiều lần, quan sát electron nhảy lên rồi rơi xuống và phát photon.</li>
+<li>Ghi lại bốn vạch nhìn thấy được của hydrogen (dãy Balmer) vào bảng, rồi tính năng lượng photon bằng ΔE = 1240 / λ (λ tính bằng nm, ΔE bằng eV).</li>
+<li>Đổi sang sodium (Na) rồi oxygen (O), so sánh thanh phổ.</li>
+</ol>
+<h3>Kết quả</h3>
+<table><thead><tr>
+<th>Chuyển mức (từ n = … về n = 2)</th>
+<th>Bước sóng λ (nm)</th>
+<th>Màu</th>
+<th>ΔE = 1240 / λ (eV)</th>
+</tr></thead><tbody>
+<tr><td></td><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td></tr>
+</tbody></table>
+<h3>Câu hỏi</h3>
+<ol class="q">
+<li>Vì sao hydrogen chỉ phát ra vài màu nhất định mà không phát ra mọi màu?
+<div class="ln"><i></i><i></i></div></li>
+<li>Electron rơi từ n = 6 về n = 2 cho photon có năng lượng lớn hơn hay nhỏ hơn so với khi rơi từ n = 3 về n = 2? Vì sao?
+<div class="ln"><i></i><i></i></div></li>
+<li>Tính bước sóng của chuyển mức n = 2 về n = 1 (ΔE = 10,2 eV). Mắt ta có thấy photon này không?
+<div class="ln"><i></i><i></i></div></li>
+</ol>
+</section>
+
+<section class="sheet" id="p2">
+<header>
+<img src="assets/img/icon-192.png" alt="" width="40" height="40">
+<div>
+<p class="k">Aurora-LAB · Phiếu thực hành 2</p>
+<h2>Màu cực quang theo độ cao</h2>
+</div>
+<a class="go" href="https://auroralab.clbtvusac.com/#cuc-quang">auroralab.clbtvusac.com/#cuc-quang</a>
+</header>
+<p class="who"><span>Họ và tên: <i></i></span> <span class="s">Lớp: <i></i></span> <span class="s">Ngày: <i></i></span></p>
+<h3>Mục tiêu</h3>
+<p>Tìm mối liên hệ giữa năng lượng của electron, độ cao phát sáng và màu của cực quang.</p>
+<h3>Các bước</h3>
+<ol>
+<li>Mở thí nghiệm <b>Cực quang</b>, phần <b>Thí nghiệm</b>.</li>
+<li>Kéo thanh <b>Năng lượng electron</b> tới từng giá trị trong bảng, ghi độ cao sáng nhất và màu trội.</li>
+<li>Chuyển sang <b>Từ mặt đất</b> để xem cực quang như khi đứng ngắm.</li>
+<li>Nếu có mạng: mở <b>Ngay lúc này</b>, bấm tải số liệu NOAA và ghi chỉ số Kp cùng giờ đo.</li>
+</ol>
+<h3>Kết quả</h3>
+<table><thead><tr>
+<th>Năng lượng electron (keV)</th>
+<th>Độ cao sáng nhất (km)</th>
+<th>Màu trội</th>
+<th>Chất phát sáng</th>
+</tr></thead><tbody>
+<tr><td>0,3</td><td></td><td></td><td></td></tr>
+<tr><td>1</td><td></td><td></td><td></td></tr>
+<tr><td>3</td><td></td><td></td><td></td></tr>
+<tr><td>10</td><td></td><td></td><td></td></tr>
+<tr><td>30</td><td></td><td></td><td></td></tr>
+</tbody></table>
+<h3>Câu hỏi</h3>
+<ol class="q">
+<li>Electron có năng lượng lớn hơn dừng lại ở cao hơn hay thấp hơn? Giải thích.
+<div class="ln"><i></i><i></i></div></li>
+<li>Vì sao vạch đỏ 630 nm của oxygen hầu như không xuất hiện ở 100 km?
+<div class="ln"><i></i><i></i></div></li>
+<li>Chỉ số Kp lúc này là bao nhiêu, đo lúc mấy giờ? Theo quy tắc gần đúng, mép vành cực quang ở vĩ độ địa từ 66° − 2° × Kp. Hãy tính.
+<div class="ln"><i></i><i></i></div></li>
+</ol>
+</section>
+
+<section class="sheet" id="p3">
+<header>
+<img src="assets/img/icon-192.png" alt="" width="40" height="40">
+<div>
+<p class="k">Aurora-LAB · Phiếu thực hành 3</p>
+<h2>Từ ngọn lửa đến kính phân quang</h2>
+</div>
+<a class="go" href="https://auroralab.clbtvusac.com/#ngon-lua">auroralab.clbtvusac.com/#ngon-lua</a>
+</header>
+<p class="who"><span>Họ và tên: <i></i></span> <span class="s">Lớp: <i></i></span> <span class="s">Ngày: <i></i></span></p>
+<h3>Mục tiêu</h3>
+<p>Nhận biết kim loại trong mẫu muối bằng màu ngọn lửa và bằng quang phổ, rồi so sánh độ tin cậy của hai cách.</p>
+<h3>Các bước</h3>
+<ol>
+<li>Mở thí nghiệm <b>Ngọn lửa</b>, lần lượt chọn từng muối trong bảng và ghi màu ngọn lửa.</li>
+<li>Đưa kính phân quang vào, ghi bước sóng các vạch hoặc dải rõ nhất.</li>
+<li>Bấm <b>Phân tích mẫu chưa biết</b> và xác định ba mẫu chỉ bằng quang phổ.</li>
+</ol>
+<h3>Kết quả</h3>
+<table><thead><tr>
+<th>Muối</th>
+<th>Màu ngọn lửa</th>
+<th>Vạch, dải rõ nhất (nm)</th>
+</tr></thead><tbody>
+<tr><td>LiCl</td><td></td><td></td></tr>
+<tr><td>NaCl</td><td></td><td></td></tr>
+<tr><td>KCl</td><td></td><td></td></tr>
+<tr><td>CaCl₂</td><td></td><td></td></tr>
+<tr><td>SrCl₂</td><td></td><td></td></tr>
+<tr><td>BaCl₂</td><td></td><td></td></tr>
+<tr><td>CuCl₂</td><td></td><td></td></tr>
+</tbody></table>
+<h3>Câu hỏi</h3>
+<ol class="q">
+<li>Lithium và strontium đều cho ngọn lửa đỏ. Dựa vào đâu trên quang phổ để phân biệt?
+<div class="ln"><i></i><i></i></div></li>
+<li>Vì sao thép và thủy tinh dính muối ăn thường làm ngọn lửa ngả vàng, che mất màu của mẫu?
+<div class="ln"><i></i><i></i></div></li>
+<li>Ba mẫu bí ẩn của bạn là gì? Vạch nào giúp bạn kết luận?
+<div class="ln"><i></i><i></i></div></li>
+</ol>
+</section>
+
+<section class="sheet" id="p4">
+<header>
+<img src="assets/img/icon-192.png" alt="" width="40" height="40">
+<div>
+<p class="k">Aurora-LAB · Phiếu thực hành 4</p>
+<h2>Đọc phổ sao: nhiệt độ và chuyển động</h2>
+</div>
+<a class="go" href="https://auroralab.clbtvusac.com/#pho-sao">auroralab.clbtvusac.com/#pho-sao</a>
+</header>
+<p class="who"><span>Họ và tên: <i></i></span> <span class="s">Lớp: <i></i></span> <span class="s">Ngày: <i></i></span></p>
+<h3>Mục tiêu</h3>
+<p>Dùng vạch hấp thụ để đoán nhiệt độ của sao, và dùng hiệu ứng Doppler để đo vận tốc xuyên tâm.</p>
+<h3>Các bước</h3>
+<ol>
+<li>Mở thí nghiệm <b>Phổ sao</b>, phần <b>Một ngôi sao</b>, bấm <b>Qua kính phân quang</b>.</li>
+<li>Chọn lần lượt các loại sao trong bảng, ghi nhiệt độ, màu và vạch rõ nhất.</li>
+<li>Kéo thanh <b>Vận tốc xuyên tâm</b> và quan sát các vạch dịch về phía đỏ hoặc phía xanh.</li>
+</ol>
+<h3>Kết quả</h3>
+<table><thead><tr>
+<th>Loại sao</th>
+<th>Nhiệt độ T (K)</th>
+<th>Màu</th>
+<th>Vạch rõ nhất</th>
+<th>λ đỉnh = 2 898 000 / T (nm)</th>
+</tr></thead><tbody>
+<tr><td>B</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>A</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>G</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>M</td><td></td><td></td><td></td><td></td></tr>
+</tbody></table>
+<h3>Câu hỏi</h3>
+<ol class="q">
+<li>Loại sao nào có vạch hydrogen đậm nhất? Đó có phải là loại nóng nhất không?
+<div class="ln"><i></i><i></i></div></li>
+<li>Một ngôi sao có vạch Hα đo được ở 657,0 nm thay vì 656,3 nm. Tính vận tốc xuyên tâm: v = c · Δλ / λ. Sao đang lại gần hay ra xa?
+<div class="ln"><i></i><i></i><i></i></div></li>
+<li>Vì sao vạch O₂ ở 686,7 nm không dịch theo khi ta đổi vận tốc của sao?
+<div class="ln"><i></i><i></i></div></li>
+</ol>
+</section>
+
+<section class="sheet" id="p5">
+<header>
+<img src="assets/img/icon-192.png" alt="" width="40" height="40">
+<div>
+<p class="k">Aurora-LAB · Phiếu thực hành 5</p>
+<h2>Cân sao đôi bằng quang phổ</h2>
+</div>
+<a class="go" href="https://auroralab.clbtvusac.com/#pho-sao/sao-doi">auroralab.clbtvusac.com/#pho-sao/sao-doi</a>
+</header>
+<p class="who"><span>Họ và tên: <i></i></span> <span class="s">Lớp: <i></i></span> <span class="s">Ngày: <i></i></span></p>
+<h3>Mục tiêu</h3>
+<p>Từ vận tốc xuyên tâm của hai ngôi sao quay quanh nhau, suy ra tỉ số khối lượng và khối lượng của chúng.</p>
+<h3>Các bước</h3>
+<ol>
+<li>Mở <b>Phổ sao</b>, phần <b>Sao đôi quang phổ</b>, chọn Spica.</li>
+<li>Tạm dừng rồi kéo trên đồ thị tới các thời điểm khác nhau, bấm <b>Chụp phổ</b> ít nhất 6 lần, có cả đỉnh và đáy.</li>
+<li>Ghi số đo vào bảng, hoặc bấm <b>Tải số liệu (CSV)</b> rồi vẽ đồ thị bằng phần mềm bảng tính.</li>
+</ol>
+<h3>Kết quả</h3>
+<table><thead><tr>
+<th>Lần đo</th>
+<th>Thời gian (ngày)</th>
+<th>v sao A (km/s)</th>
+<th>v sao B (km/s)</th>
+</tr></thead><tbody>
+<tr><td>1</td><td></td><td></td><td></td></tr>
+<tr><td>2</td><td></td><td></td><td></td></tr>
+<tr><td>3</td><td></td><td></td><td></td></tr>
+<tr><td>4</td><td></td><td></td><td></td></tr>
+<tr><td>5</td><td></td><td></td><td></td></tr>
+<tr><td>6</td><td></td><td></td><td></td></tr>
+</tbody></table>
+<h3>Câu hỏi</h3>
+<ol class="q">
+<li>Biên độ vận tốc K của mỗi sao là bao nhiêu? K = (vận tốc lớn nhất − vận tốc nhỏ nhất) / 2.
+<div class="ln"><i></i><i></i></div></li>
+<li>Tính tỉ số khối lượng M_A / M_B = K_B / K_A. Sao nào nặng hơn?
+<div class="ln"><i></i><i></i></div></li>
+<li>Vì sao có lúc hai vạch nhập lại làm một?
+<div class="ln"><i></i><i></i></div></li>
+</ol>
+</section>
+
+<section class="sheet" id="p6">
+<header>
+<img src="assets/img/icon-192.png" alt="" width="40" height="40">
+<div>
+<p class="k">Aurora-LAB · Phiếu thực hành 6</p>
+<h2>Săn ngoại hành tinh</h2>
+</div>
+<a class="go" href="https://auroralab.clbtvusac.com/#pho-sao/ngoai-hanh-tinh">auroralab.clbtvusac.com/#pho-sao/ngoai-hanh-tinh</a>
+</header>
+<p class="who"><span>Họ và tên: <i></i></span> <span class="s">Lớp: <i></i></span> <span class="s">Ngày: <i></i></span></p>
+<h3>Mục tiêu</h3>
+<p>Phát hiện một hành tinh qua chuyển động lắc của ngôi sao, và đo kích thước của nó khi nó đi qua trước sao.</p>
+<h3>Các bước</h3>
+<ol>
+<li>Mở <b>Phổ sao</b>, phần <b>Săn ngoại hành tinh</b>, chọn 51 Pegasi.</li>
+<li>Chụp phổ nhiều đêm (có thể bật <b>Tự động</b>), rồi bấm vào đỉnh cao nhất của chu kỳ đồ.</li>
+<li>Chọn <b>Gấp theo chu kỳ</b> và kéo biên độ K cho đường cong đi qua các số đo.</li>
+<li>Lặp lại với HD 209458, thêm bước đo Rp/R⋆ từ lần đi qua.</li>
+</ol>
+<h3>Kết quả</h3>
+<table><thead><tr>
+<th>Ngôi sao</th>
+<th>Số lần đo</th>
+<th>Chu kỳ P (ngày)</th>
+<th>Biên độ K (m/s)</th>
+<th>Khối lượng tìm được</th>
+<th>Rp/R⋆</th>
+</tr></thead><tbody>
+<tr><td>51 Pegasi</td><td></td><td></td><td></td><td></td><td>(không có)</td></tr>
+<tr><td>HD 209458</td><td></td><td></td><td></td><td></td><td></td></tr>
+</tbody></table>
+<h3>Câu hỏi</h3>
+<ol class="q">
+<li>Vì sao cần đo nhiều đêm chứ một lần đo không đủ để kết luận có hành tinh?
+<div class="ln"><i></i><i></i></div></li>
+<li>Độ sâu của lần tụt sáng xấp xỉ (Rp/R⋆)². Với Rp/R⋆ = 0,12, sao mờ đi bao nhiêu phần trăm?
+<div class="ln"><i></i><i></i></div></li>
+<li>Với 51 Pegasi b, ta chỉ biết khối lượng tối thiểu. Còn thiếu thông tin gì?
+<div class="ln"><i></i><i></i></div></li>
+</ol>
+</section>
+
+<section class="sheet" id="p7">
+<header>
+<img src="assets/img/icon-192.png" alt="" width="40" height="40">
+<div>
+<p class="k">Aurora-LAB · Phiếu thực hành 7</p>
+<h2>Đo sự giãn nở của vũ trụ</h2>
+</div>
+<a class="go" href="https://auroralab.clbtvusac.com/#thien-ha/hubble">auroralab.clbtvusac.com/#thien-ha/hubble</a>
+</header>
+<p class="who"><span>Họ và tên: <i></i></span> <span class="s">Lớp: <i></i></span> <span class="s">Ngày: <i></i></span></p>
+<h3>Mục tiêu</h3>
+<p>Đo dịch chuyển đỏ của các thiên hà, vẽ đồ thị Hubble và ước lượng hằng số Hubble.</p>
+<h3>Các bước</h3>
+<ol>
+<li>Mở thí nghiệm <b>Thiên hà</b>, phần <b>Định luật Hubble</b>.</li>
+<li>Với từng thiên hà, kéo <b>Vận tốc thử</b> cho các vạch mẫu trùng vạch quan sát, rồi bấm <b>Ghi lên đồ thị Hubble</b>.</li>
+<li>Đo ít nhất 6 thiên hà, có cả gần và xa, rồi kéo đường thẳng cho khớp.</li>
+</ol>
+<h3>Kết quả</h3>
+<table><thead><tr>
+<th>Thiên hà</th>
+<th>Khoảng cách D (Mpc)</th>
+<th>Vận tốc v (km/s)</th>
+<th>v / D (km/s/Mpc)</th>
+</tr></thead><tbody>
+<tr><td></td><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td></tr>
+<tr><td></td><td></td><td></td><td></td></tr>
+</tbody></table>
+<h3>Câu hỏi</h3>
+<ol class="q">
+<li>Trung bình của v / D ở các thiên hà xa là bao nhiêu? So với H₀ bạn tìm được từ đường thẳng.
+<div class="ln"><i></i><i></i></div></li>
+<li>Vì sao M81 lại không nằm trên đường thẳng?
+<div class="ln"><i></i><i></i></div></li>
+<li>Ước lượng tuổi vũ trụ: t ≈ 978 / H₀ (tỉ năm).
+<div class="ln"><i></i><i></i></div></li>
+</ol>
+</section>
+
+<section class="sheet" id="p8">
+<header>
+<img src="assets/img/icon-192.png" alt="" width="40" height="40">
+<div>
+<p class="k">Aurora-LAB · Phiếu thực hành 8</p>
+<h2>Đường cong quay và vật chất tối</h2>
+</div>
+<a class="go" href="https://auroralab.clbtvusac.com/#thien-ha/duong-cong-quay">auroralab.clbtvusac.com/#thien-ha/duong-cong-quay</a>
+</header>
+<p class="who"><span>Họ và tên: <i></i></span> <span class="s">Lớp: <i></i></span> <span class="s">Ngày: <i></i></span></p>
+<h3>Mục tiêu</h3>
+<p>Đo vận tốc quay của thiên hà theo khoảng cách tới tâm và so khối lượng cần có với khối lượng nhìn thấy.</p>
+<h3>Các bước</h3>
+<ol>
+<li>Mở thí nghiệm <b>Thiên hà</b>, phần <b>Đường cong quay</b>, chọn NGC 3198.</li>
+<li>Kéo khe đo tới các vị trí khác nhau từ tâm ra rìa, bấm <b>Đo vận tốc</b> và ghi vào bảng.</li>
+<li>Tính khối lượng nằm trong bán kính R: M = V² · R / G, với G = 4,30 × 10⁻⁶ kpc · (km/s)² / M☉.</li>
+<li>Thử khớp bằng sao và khí, rồi bật quầng vật chất tối.</li>
+</ol>
+<h3>Kết quả</h3>
+<table><thead><tr>
+<th>Lần đo</th>
+<th>R (kpc)</th>
+<th>V đo được (km/s)</th>
+<th>V do sao + khí (km/s)</th>
+<th>M = V² · R / G (tỉ M☉)</th>
+</tr></thead><tbody>
+<tr><td>1</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>2</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>3</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>4</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>5</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>6</td><td></td><td></td><td></td><td></td></tr>
+</tbody></table>
+<h3>Câu hỏi</h3>
+<ol class="q">
+<li>Từ giữa đĩa ra rìa, V thay đổi thế nào? Nếu khối lượng chỉ tập trung ở tâm thì V phải thế nào?
+<div class="ln"><i></i><i></i></div></li>
+<li>Khi R tăng gấp đôi mà V không đổi, khối lượng M trong bán kính R thay đổi ra sao?
+<div class="ln"><i></i><i></i></div></li>
+<li>Ở điểm xa nhất, sao và khí chiếm bao nhiêu phần trăm khối lượng cần có? Phần còn lại có thể là gì?
+<div class="ln"><i></i><i></i><i></i></div></li>
+</ol>
+</section>
+
+<section class="sheet ans">
+<header>
+<img src="assets/img/icon-192.png" alt="" width="40" height="40">
+<div>
+<p class="k">Aurora-LAB · Dành cho giáo viên</p>
+<h2>Gợi ý đáp án, phiếu 1–4</h2>
+</div>
+</header>
+<h3>1. Nguyên tử phát photon</h3>
+<ul>
+<li>n = 3 → 2: 656,3 nm, đỏ, 1,89 eV · n = 4 → 2: 486,1 nm, xanh lơ, 2,55 eV · n = 5 → 2: 434,0 nm, tím-lam, 2,86 eV · n = 6 → 2: 410,2 nm, tím, 3,02 eV.</li>
+<li>Câu 1: electron chỉ ở được những mức năng lượng xác định, nên photon phát ra chỉ có những năng lượng bằng hiệu hai mức.</li>
+<li>Câu 2: lớn hơn, vì khoảng cách giữa hai mức lớn hơn (3,02 eV so với 1,89 eV).</li>
+<li>Câu 3: 1240 / 10,2 ≈ 121,6 nm, thuộc vùng tử ngoại nên mắt không thấy.</li>
+</ul>
+<h3>2. Màu cực quang theo độ cao</h3>
+<ul>
+<li>Độ cao dừng lại của electron trong mô hình (gần đúng): 0,3 keV: 200 km · 1 keV: 150 km · 3 keV: 122 km · 10 keV: 106 km · 30 keV: 92 km. Màu trội: đỏ (O), rồi xanh lục (O), và tím-lam (N₂⁺) khi xuống dưới khoảng 100 km. Độ cao sáng nhất hiện trên màn hình có thể lệch vài chục km ở vạch đỏ vì vạch này bị dập tắt ở phía dưới.</li>
+<li>Câu 1: thấp hơn, vì electron nhiều năng lượng phải va chạm nhiều lần hơn mới dừng, nên xuyên sâu hơn vào lớp khí dày.</li>
+<li>Câu 2: trạng thái ¹D của oxygen có thời gian sống khoảng 134 s; ở 100 km, nguyên tử va chạm và mất năng lượng từ lâu trước khi kịp phát sáng.</li>
+<li>Câu 3: tùy lúc đo. Ví dụ Kp = 3 thì mép vành ở khoảng 60° vĩ độ địa từ. Đây là quy tắc gần đúng của NOAA.</li>
+</ul>
+<h3>3. Từ ngọn lửa đến kính phân quang</h3>
+<ul>
+<li>LiCl: đỏ, 670,8 · NaCl: vàng, 589,0 và 589,6 · KCl: tím nhạt, 766,5 và 769,9 · CaCl₂: đỏ cam, dải 554 và 622, vạch 422,7 · SrCl₂: đỏ, dải 606 và 662, vạch 460,7 · BaCl₂: lục nhạt, dải 513 và 524, vạch 553,5 · CuCl₂: lục-lam, dải 435 và 535, vạch 510,6, 515,3, 521,8.</li>
+<li>Câu 1: lithium có một vạch đỏ hẹp 670,8 nm; strontium có các dải đỏ rộng và thêm vạch lam 460,7 nm.</li>
+<li>Câu 2: vạch vàng của sodium rất mạnh, chỉ một lượng rất nhỏ cũng đủ lấn át màu khác.</li>
+<li>Câu 3: tùy mẫu; chấm theo việc học sinh nêu đúng vạch đặc trưng.</li>
+</ul>
+<h3>4. Đọc phổ sao: nhiệt độ và chuyển động</h3>
+<ul>
+<li>B: 15 000 K, trắng-lam, He I và hydrogen, đỉnh 193 nm · A: 9 000 K, trắng, hydrogen, đỉnh 322 nm · G: 5 772 K, vàng nhạt, Ca II H và K, đỉnh 502 nm · M: 3 300 K, đỏ cam, dải TiO, đỉnh 878 nm.</li>
+<li>Câu 1: loại A. Không phải loại nóng nhất: ở sao O và B, phần lớn hydrogen đã bị ion hóa.</li>
+<li>Câu 2: Δλ = 0,7 nm, v ≈ 300 000 × 0,7 / 656,3 ≈ 320 km/s, vạch dịch về phía đỏ nên sao đang ra xa.</li>
+<li>Câu 3: vạch này do oxygen trong khí quyển Trái Đất hấp thụ, không thuộc về ngôi sao.</li>
+</ul>
+</section>
+
+<section class="sheet ans">
+<header>
+<img src="assets/img/icon-192.png" alt="" width="40" height="40">
+<div>
+<p class="k">Aurora-LAB · Dành cho giáo viên</p>
+<h2>Gợi ý đáp án, phiếu 5–8</h2>
+</div>
+</header>
+<h3>5. Cân sao đôi bằng quang phổ</h3>
+<ul>
+<li>Giá trị công bố của Spica (Tkachenko và cs., 2016): P = 4,01 ngày, K_A = 123,7 km/s, K_B = 196,1 km/s, khối lượng 11,4 và 7,2 lần Mặt Trời.</li>
+<li>Câu 1: số đo của học sinh nên gần các giá trị trên; nếu thiếu đỉnh hoặc đáy, K sẽ nhỏ hơn.</li>
+<li>Câu 2: M_A / M_B = 196,1 / 123,7 ≈ 1,59. Sao A nặng hơn nên chuyển động chậm hơn.</li>
+<li>Câu 3: khi hai sao chuyển động ngang so với hướng nhìn, vận tốc xuyên tâm của chúng gần bằng nhau nên hai vạch trùng nhau.</li>
+</ul>
+<h3>6. Săn ngoại hành tinh</h3>
+<ul>
+<li>51 Pegasi b: P ≈ 4,23 ngày, K ≈ 56 m/s, khối lượng tối thiểu ≈ 0,47 lần Sao Mộc (Butler và cs., 2006).</li>
+<li>HD 209458 b: P ≈ 3,52 ngày, K ≈ 85 m/s, khối lượng ≈ 0,69 lần Sao Mộc, Rp/R⋆ ≈ 0,121, bán kính ≈ 1,36 lần Sao Mộc (Torres và cs., 2008).</li>
+<li>Câu 1: một số đo chỉ cho vận tốc ở một thời điểm và có sai số; phải thấy vận tốc lặp lại đều đặn mới suy ra được quỹ đạo.</li>
+<li>Câu 2: 0,12² = 0,0144, khoảng 1,4%; đo thật sâu hơn một chút (khoảng 1,5%) vì sao sáng hơn ở giữa đĩa.</li>
+<li>Câu 3: góc nghiêng i của quỹ đạo. Vận tốc xuyên tâm chỉ cho M · sin i.</li>
+</ul>
+<h3>7. Đo sự giãn nở của vũ trụ</h3>
+<ul>
+<li>Khoảng cách và vận tốc công bố (Freedman và cs., 2001): M81 3,55 Mpc, −34 km/s · M100 14,3 và 1 571 · Cụm Trường Xà 58,3 và 4 061 · Cụm Hậu Phát 85,6 và 7 143 · Abell 2634 114,9 và 8 930 · SN 1990af 198,6 và 15 055 · SN 1992ae 274,6 và 22 426 · SN 1992aq 467 và 30 253.</li>
+<li>Câu 1: v / D dao động trong khoảng 65 – 85, đường thẳng cho H₀ khoảng 70 km/s/Mpc.</li>
+<li>Câu 2: M81 ở gần nên chuyển động riêng do hấp dẫn của các thiên hà lân cận, cộng với chuyển động của Mặt Trời trong Ngân Hà, lấn át vận tốc giãn nở.</li>
+<li>Câu 3: 978 / 70 ≈ 14 tỉ năm, gần với tuổi 13,8 tỉ năm tính từ bức xạ nền vi sóng.</li>
+</ul>
+<h3>8. Đường cong quay và vật chất tối</h3>
+<ul>
+<li>NGC 3198, điểm xa nhất: R = 44,1 kpc, V = 149 ± 3 km/s; sao và khí chỉ cho khoảng 65 km/s (với Υ⋆ = 0,5). M ≈ 228 tỉ M☉.</li>
+<li>Câu 1: V gần như không đổi (khoảng 150 km/s). Nếu khối lượng tập trung ở tâm, V phải giảm theo 1/√R.</li>
+<li>Câu 2: M tăng gấp đôi, vì M tỉ lệ với V² · R.</li>
+<li>Câu 3: sao khoảng 19 tỉ M☉, khí khoảng 14 tỉ M☉, tổng cộng khoảng 15% khối lượng cần có. Phần còn lại, khoảng 85%, được giải thích bằng vật chất tối; một hướng khác là sửa định luật hấp dẫn (MOND). Khớp tốt với V∞ ≈ 140 km/s, Rc ≈ 2,3 kpc. Số liệu: SPARC (Lelli và cs., 2016).</li>
+</ul>
+</section>
+</main>
+<script>
+(function () {
+  var pick = document.getElementById('pick'), ans = document.getElementById('ans'), dl = document.getElementById('dl');
+  var dir = dl.getAttribute('href').replace(/[^/]*$/, ''), pre = dl.getAttribute('download').replace(dl.dataset.all + '.pdf', '');
+  ans.checked = /[?&]ans=1/.test(location.search);
+  function show() {
+    document.querySelectorAll('.sheet').forEach(function (s) {
+      s.hidden = s.classList.contains('ans') ? !ans.checked : !!pick.value && s.id !== pick.value;
+    });
+    var n = pick.value.slice(1), a = ans.checked;
+    dl.href = dir + 'phieu-' + (n || 'tat-ca') + (a ? '-dap-an' : '') + '.pdf';
+    dl.download = pre + (n || dl.dataset.all) + (a ? dl.dataset.ans : '') + '.pdf';
+  }
+  function fromHash() { var id = location.hash.slice(1); pick.value = /^p[1-8]$/.test(id) ? id : ''; show(); window.scrollTo(0, 0); }
+  pick.onchange = function () { history.replaceState(null, '', pick.value ? '#' + pick.value : location.pathname); show(); };
+  ans.onchange = show;
+  document.getElementById('lang').onclick = function () { this.href = this.href.split('#')[0] + location.hash; };
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+})();
+</script>
+</body>
+</html>

@@ -20,13 +20,13 @@
       note: 'Oxygen (Z = 8, configuration 1s²2s²2p⁴). The 2p⁴ configuration gives three terms: ³P, ¹D and ¹S. The ¹S → ¹D (557.7 nm) and ¹D → ³P (630.0 nm) transitions are forbidden, so these two excited states live a long time; this is the origin of the aurora’s two signature colours.',
       levels: [
         { id: '3P', t: '³P', tl: '2p⁴ ³P (ground)', E: 0 },
-        { id: '1D', t: '¹D', tl: '2p⁴ ¹D', E: 1.967, x: 0.4, meta: true, tau: '≈ 110 s' },
-        { id: '1S', t: '¹S', tl: '2p⁴ ¹S', E: 4.19, x: 0.6, meta: true, tau: '≈ 0.74 s' },
+        { id: '1D', t: '¹D', tl: '2p⁴ ¹D', E: 1.967, x: 0.4, meta: true, tau: '≈ 134 s' },
+        { id: '1S', t: '¹S', tl: '2p⁴ ¹S', E: 4.19, x: 0.6, meta: true, tau: '≈ 0.75 s' },
       ],
       trans: [
-        { u: '1S', l: '1D', nm: 557.7, p: 0.95, name: 'auroral green line', d: 'The most common auroral colour. It is a forbidden line: the ¹S state lives about 0.74 s before radiating.' },
+        { u: '1S', l: '1D', nm: 557.7, p: 0.95, name: 'auroral green line', d: 'The most common auroral colour. It is a forbidden line: the ¹S state lives about 0.75 s before radiating.' },
         { u: '1S', l: '3P', nm: 297.2, p: 0.05, d: 'An ultraviolet line, very rare.' },
-        { u: '1D', l: '3P', nm: 630.0, p: 0.76, name: 'auroral red line', d: 'The ¹D state lives about 110 s, so it can only radiate at great altitude (> 200 km), where the gas is thin enough that the excitation energy is not lost in collisions.' },
+        { u: '1D', l: '3P', nm: 630.0, p: 0.76, name: 'auroral red line', d: 'The ¹D state lives about 134 s, so it can only radiate at great altitude (> 200 km), where the gas is thin enough that the excitation energy is not lost in collisions.' },
         { u: '1D', l: '3P', nm: 636.4, p: 0.24, d: 'A weaker red line, also from ¹D like the 630.0 nm line but ending on the ³P₁ sublevel.' },
       ],
     },
@@ -402,6 +402,26 @@
   };
   const GAL_ORDER = Object.keys(galaxies);
 
+  // ---------- Đường cong quay (chế độ “Đường cong quay”) ----------
+  // Cơ sở dữ liệu SPARC (Lelli, McGaugh & Schombert, 2016): khoảng cách D (Mpc), góc nghiêng inc (độ), độ sáng ở 3,6 µm L và
+  // khối lượng hydrogen trung hòa MHI (10⁹ lần Mặt Trời), thang dài đĩa sao Rd (kpc).
+  // rc: từng điểm đo [R (kpc), V đo được, sai số, V do khí, V do sao khi Υ⋆ = 1 M☉/L☉] (km/s); V khí đã nhân 1,33 để kể cả helium.
+  const rotgals = {
+    n3198: { sym: 'NGC 3198', name: 'NGC 3198', vi: 'spiral galaxy in Ursa Major', D: 13.8, inc: 73, L: 38.279, MHI: 10.869, Rd: 3.14, color: '#9fd0ff',
+      orig: 'Daigle et al. (2006); Begeman et al. (1991)',
+      rc: [[0.32,24.4,35.9,0,63.28],[0.64,43.3,16.3,0,73.66],[0.96,45.5,16.1,0,78.98],[1.28,58.5,15.4,0.35,82.7],[1.61,68.8,7.61,0.15,84.22],[1.93,76.9,10.3,-0.05,83.17],[2.24,82,8.09,-0.47,87.04],[2.57,86.9,7.6,-0.95,88.91],[2.89,97.6,3.03,-1.43,88.98],[3.21,100,5.31,-1.14,93.81],[3.54,107,7.51,-0.39,101.22],[3.85,113,7.32,0.36,108.53],[4.17,117,5.21,1.52,115.51],[4.5,119,5.67,3.07,120.51],[4.82,127,5.39,4.63,125.42],[5.15,132,4.34,6.02,129.4],[5.46,134,2.36,7.16,133.15],[5.78,137,0.89,8.31,136.45],[6.1,140,2.84,9.46,139.41],[6.43,142,0.88,10.61,141.85],[6.74,144,1.23,11.77,142.32],[7.06,146,1.57,12.87,140.94],[8.04,147,3,16.39,135.68],[9.04,148,3,20.03,130.79],[10.04,152,2,23.68,128.1],[11.04,155,2,27.08,126.67],[12.05,156,2,30.11,124.98],[14.05,157,2,34.48,118.12],[16.07,153,2,36.43,108.22],[18.13,153,2,37.76,101.1],[20.05,154,2,39.83,96.4],[22.12,153,2,40.92,91.56],[24.03,150,2,41.77,87.03],[26.1,149,2,43.71,82.67],[28.16,148,2,45.41,79.06],[30.08,146,2,45.29,76.07],[32.14,147,2,44.56,73.27],[34.06,148,2,44.81,70.91],[36.12,148,2,45.9,68.62],[38.19,149,2,46.75,66.59],[40.1,150,2,47.48,64.84],[42.17,150,3,48.93,63.1],[44.08,149,3,47.84,61.63]] },
+    n2403: { sym: 'NGC 2403', name: 'NGC 2403', vi: 'spiral galaxy in Camelopardalis', D: 3.16, inc: 63, L: 10.041, MHI: 3.199, Rd: 1.39, color: '#8fe3d0',
+      orig: 'Daigle et al. (2006); Fraternali et al. (2002)',
+      rc: [[0.16,24.5,2.83,0,23.21],[0.26,35.3,2.46,0,35.33],[0.36,43.2,1.12,1.92,46.97],[0.46,52,1.25,2.29,56.68],[0.56,60.9,2.93,2.64,63.77],[0.66,65.8,1.25,3,67.56],[0.76,71.7,1.25,3.34,70.83],[0.86,74.6,1.6,3.68,72.8],[0.96,74.6,1.03,4.02,74.87],[1.06,76.6,1.12,4.37,77.12],[1.16,78.5,1.6,4.75,79.47],[1.27,83.4,1.8,5.15,82.18],[1.36,86.4,1.6,5.51,85.19],[1.47,87.4,1.41,5.76,87.94],[1.57,90.3,1.41,5.98,90.77],[1.67,93.3,1.6,6.21,93.98],[1.77,93.3,1.41,6.42,96.86],[1.87,95.2,1.25,6.61,99.21],[1.97,97.2,1.6,6.81,101.42],[2.08,99.1,2.02,7.01,103.79],[2.18,98.2,2.02,7.27,106.07],[2.28,98.2,1.6,7.54,106.73],[2.37,98.2,1,7.81,106.19],[2.47,97.2,1.12,8.25,105.57],[2.57,98.2,1.41,8.77,105.08],[2.68,98.2,1.12,9.31,104.39],[2.78,98.2,1.6,9.95,103.8],[2.88,99.1,2.69,10.97,103.16],[2.98,100,2.69,11.96,102.68],[3.08,102,3.16,13.06,102.46],[3.19,101,3.4,14.06,102.29],[3.29,101,3.4,15.05,102.51],[3.39,103,2.93,16.15,102.82],[3.49,107,2.46,17.15,103.06],[3.59,110,2.46,18.14,102.95],[3.69,112,3.4,19.24,103.12],[3.79,114,5.1,20.24,102.93],[3.9,118,5.1,21.03,102.5],[3.99,118,4.85,21.83,101.99],[4.47,118,5.36,25.72,99.49],[4.97,121,2.57,27.81,97.06],[5.47,124,0.22,29.41,94.4],[5.96,125,0.88,30.7,91.13],[6.46,126,0.45,31.7,87.9],[6.96,126,0.55,33.29,84.95],[7.45,126,0.45,34.99,81.98],[7.95,126,0.24,36.58,79.11],[8.45,127,1.45,38.38,76.42],[8.94,128,1.12,39.97,74.09],[9.44,128,1.68,41.47,71.75],[9.94,127,2.56,42.57,69.58],[10.43,127,1.24,43.96,67.61],[10.93,128,0.21,45.06,65.75],[11.43,130,1.13,45.76,64.12],[11.92,130,2.23,46.15,62.55],[12.42,132,2.68,46.65,61.06],[12.92,133,2.68,46.95,59.67],[13.42,133,3.37,46.75,58.37],[13.91,133,3.81,46.25,57.26],[14.41,133,2.56,45.95,56.12],[14.91,134,0.56,45.66,55.05],[15.4,134,0.79,45.26,54.06],[15.9,133,0.67,44.76,53.11],[16.4,134,2.35,44.16,52.26],[16.89,134,4.13,43.36,51.43],[17.39,136,3.91,42.67,50.61],[17.89,136,6.38,41.87,49.84],[18.38,135,8.39,41.07,49.16],[18.88,133,7.83,40.27,48.46],[19.38,134,6.26,39.87,47.78],[19.87,136,5.6,39.87,47.15],[20.37,135,5.24,39.87,46.52],[20.87,134,3.12,39.87,45.97]] },
+    n6503: { sym: 'NGC 6503', name: 'NGC 6503', vi: 'small spiral galaxy in Draco', D: 6.26, inc: 74, L: 12.845, MHI: 1.744, Rd: 2.16, color: '#ffd08a',
+      orig: 'Begeman et al. (1991)',
+      rc: [[0.76,77,10,4.04,70.72],[1.52,100,5,7.62,123.17],[2.28,110,2,9.72,142.64],[3.04,118,2,12.42,134.42],[3.79,121,2,13.35,121.97],[4.55,121,2,14.78,111.53],[5.31,117,2,17.55,103.23],[6.07,116,2,19.2,96.65],[6.83,116,2,20.33,91.96],[7.59,116,2,21.66,87.62],[8.35,115,1,22.79,83.25],[9.11,115,1,23.92,79.58],[9.86,116,1,24.84,76.81],[10.64,117,1,25.46,74.18],[11.38,117,1,26.38,71.5],[12.12,118,1,27.2,69.18],[12.86,117,1,28.13,67.04],[13.7,116,1,28.74,64.84],[14.44,115,1,28.64,63.05],[15.18,117,1,28.33,61.39],[15.91,116,1,28.13,59.88],[16.65,115,2,28.33,58.45],[17.49,115,2,28.23,56.93],[18.23,115,2,27.82,55.71],[18.97,114,2,27.2,54.55],[19.71,115,2,26.9,53.46],[20.45,114,2,26.69,52.44],[21.29,116,2,26.49,51.35],[22.03,115,3,26.18,50.44],[22.76,118,4,25.87,49.61],[23.5,115,10,25.46,48.79]] },
+    d154: { sym: 'DDO 154', name: 'DDO 154', vi: 'gas-rich dwarf galaxy in Canes Venatici', D: 4.04, inc: 64, L: 0.053, MHI: 0.275, Rd: 0.37, color: '#d6a6ff',
+      orig: 'Begeman et al. (1991); Carignan & Beaulieu (1989)',
+      rc: [[0.49,13.8,1.6,3.74,12.31],[0.99,21.6,0.8,7.46,14.55],[1.48,28.9,0.7,10.87,12.95],[1.97,34.3,0.5,13.32,11.54],[2.47,38.2,0.4,14.77,10.18],[2.96,42,0.2,16.2,9.16],[3.46,44.6,0.2,17.6,8.37],[3.95,46.3,0.2,17.91,7.77],[4.44,47.4,0.3,17.48,7.29],[4.94,48.2,0.6,16.93,6.89],[5.43,47.4,0.7,16.28,6.55],[5.92,45.5,1.3,15.64,6.26]] },
+  };
+  const ROT_ORDER = Object.keys(rotgals);
+
   const terms = {
     photon: 'A particle of light: a “packet” of energy $E = \\dfrac{hc}{\\lambda}$. The wavelength λ sets the colour.',
     electron: 'A negatively charged particle in the atom’s outer shells; it can only be at certain energy levels.',
@@ -411,7 +431,7 @@
     eV: 'Electronvolt, a tiny unit of energy: $1\\ \\mathrm{eV} = 1.602 \\times 10^{-19}\\ \\mathrm{J}$.',
     keV: 'Kilo-electronvolt = 1000 eV, the energy scale of the electrons that rain into the atmosphere and make the aurora.',
     wavelength: 'The distance between two crests of a light wave. Human eyes see about 380–780 nm.',
-    meta: 'An excited state with a long lifetime (milliseconds to hundreds of seconds) because selection rules hinder its decay; the lines it emits are called forbidden lines.',
+    meta: 'An excited state that lives far longer than usual (from microseconds in Sr and Ba to more than two minutes in oxygen) because selection rules restrict its transition to a lower state; the line it emits is called a forbidden line.',
     uv: 'Ultraviolet (UV): light with λ < 380 nm, invisible to the eye.',
     ir: 'Infrared (IR): light with λ > 780 nm, invisible to the eye.',
     solarwind: 'A stream of plasma (mainly protons and electrons) flowing continuously from the Sun, typically at 300–800 km/s. It does not plunge straight into the atmosphere but “charges up” the magnetosphere.',
@@ -450,6 +470,13 @@
     hubblelaw: 'Hubble’s law: the further away a galaxy is, the faster it recedes, v = H₀ · D. This is evidence that the universe is expanding.',
     hubbleconst: 'Hubble constant H₀: the present expansion rate of the universe, in km/s for every megaparsec of distance (1 Mpc ≈ 3.26 million light-years).',
     standardcandle: 'Standard candle: an object whose true brightness is known in advance, such as a Cepheid variable star or a type Ia supernova. Comparing its true brightness with how bright it looks gives its distance, without using redshift.',
+    rotcurve: 'Rotation curve: a graph of how fast a galaxy\'s stars and gas orbit against distance from its centre.',
+    darkmatter: 'Dark matter: something that neither emits nor absorbs light and is known only through its gravity. What it is made of is still unknown.',
+    line21: '21 cm line: radio waves of wavelength 21.106 cm emitted by neutral hydrogen when the electron\'s spin flips relative to the proton. It lets us see cold gas far beyond the disc of stars.',
+    masslight: 'Mass-to-light ratio Υ⋆: how many solar masses correspond to each solar unit of luminosity. At 3.6 µm, stellar models give Υ⋆ of about 0.5.',
+    halo: 'Dark matter halo: a roughly spherical region, much wider than the disc of stars, surrounding a galaxy.',
+    ovation: 'OVATION: a NOAA model that estimates the chance of seeing the aurora at each place, based on solar-wind measurements from a satellite between the Earth and the Sun.',
+    bz: 'Bz: the north–south component of the magnetic field in the solar wind. When Bz is negative (pointing south) it connects with Earth\'s field, so energy enters the magnetosphere easily.',
   };
 
   const quiz = {
@@ -472,7 +499,7 @@
         a: ['moves lower', 'moves higher', 'stays at the same height', 'disappears'], c: 0,
         why: 'The more energetic an electron, the deeper it goes into denser gas before stopping, so the glow sits lower.' },
       { q: 'Why does the 630 nm red line only appear high up (> 200 km)?',
-        a: ['Because it is hotter up there', 'Because the ¹D state must wait ~110 s; low down, collisions take its energy before it can shine', 'Because the Sun is red', 'Because there is no oxygen low down'], c: 1,
+        a: ['Because it is hotter up there', 'Because the ¹D state must wait over 2 minutes (~134 s); low down, collisions take its energy before it can shine', 'Because the Sun is red', 'Because there is no oxygen low down'], c: 1,
         why: 'Low down the air is dense, so atoms collide constantly: the red line is “quenched”. Only high up, where it is very thin, can it shine in time.' },
     ],
     flame: [
@@ -536,6 +563,17 @@
         a: ['The age of the universe, about 14 billion years', 'The distance to the furthest galaxy', 'The age of the Sun', 'The speed of light'], c: 0,
         why: '1/H₀ is the time galaxies would need to reach their present distances if the universe had always expanded at this rate: 977.8 / 70 ≈ 14 billion years, close to the age of 13.8 billion years derived from the cosmic microwave background.' },
     ],
+    rotation: [
+      { q: 'If most of a galaxy\'s mass were in the bright region near its centre, how should the rotation speed behave very far out?',
+        a: ['Fall with distance, like the planets around the Sun', 'Keep rising with distance', 'Be zero', 'Stay the same'], c: 0,
+        why: 'Outside the region holding almost all the mass, V = √(GM/R) with M nearly constant, so V falls as R grows. That is also why Neptune orbits more slowly than the Earth.' },
+      { q: 'At the edge of a galaxy, the rotation speed stays the same when R doubles. How does the mass inside R change?',
+        a: ['It doubles', 'Stay the same', 'It halves', 'It quadruples'], c: 0,
+        why: 'M(R) ≈ V²R/G: with V constant, M is proportional to R. Hardly any light is left out there, so the added mass is something we cannot see.' },
+      { q: 'A galaxy\'s disc is inclined at i = 73°. The 21 cm lines on the two sides of the centre differ by 2 × 143 km/s. What is the true rotation speed?',
+        a: ['About 150 km/s', 'About 143 km/s', 'About 286 km/s', 'About 42 km/s'], c: 0,
+        why: 'The Doppler effect only measures the velocity along the line of sight: V · sin i = 143 km/s, so V = 143 / sin 73° ≈ 150 km/s.' },
+    ],
   };
 
   const tips = {
@@ -550,6 +588,7 @@
       'Click a glowing band to see its spectral line.',
       'Switch to “From the ground” to see the aurora as you would watch it.',
       'A stronger solar wind pushes the magnetosphere closer to Earth.',
+      'Switch to “Right now” at the top of the control panel to see the real auroral oval from NOAA data.',
     ],
     flame: [
       'Drag the prism into the light beam, or click “Through the spectroscope”.',
@@ -581,6 +620,12 @@
       'The Ca II H and K pair at the violet end is the easiest feature to spot: for the most distant galaxy, they slide to about 433–437 nm.',
       'The O₂ lines of Earth’s atmosphere (686.7 and 759.4 nm) do not shift with the galaxy: do not match them by mistake.',
       'Measure both nearby galaxies (M81) and very distant ones: nearby, peculiar motions pull the points off the straight line v = H₀ · D.',
+    ],
+    rotation: [
+      'Drag the slit from centre to edge and watch the 21 cm box: the two sides shift in opposite directions because one approaches and the other recedes.',
+      'Measure far from the centre too, where hardly any stars remain: that is where the rotation curve is most surprising.',
+      'Try raising Υ⋆ to use only stars and gas: the inner part overshoots the data while the outer part still falls short.',
+      'Switch on the dark matter halo, adjust V∞ to fit the outer region first, then Rc to fit the inner region.',
     ],
   };
 
@@ -624,6 +669,14 @@
     hubble1929:{ kind: 'paper', au: 'Hubble, E.', y: '1929', t: 'A relation between distance and radial velocity among extra-galactic nebulae', src: 'Proceedings of the National Academy of Sciences, 15(3), 168–173', doi: '10.1073/pnas.15.3.168', use: 'The original paper on the velocity–distance relation of galaxies.' },
     freedman2001:{ kind: 'paper', au: 'Freedman, W. L., Madore, B. F., Gibson, B. K., et al.', y: '2001', t: 'Final results from the Hubble Space Telescope Key Project to measure the Hubble constant', src: 'The Astrophysical Journal, 553(1), 47–72', doi: '10.1086/320638', use: 'Cepheid distances (table 4), velocities (table 5), type Ia supernovae (table 6), Tully–Fisher galaxy clusters (table 7); H₀ = 72 ± 8 km/s/Mpc.' },
     planck2018:{ kind: 'paper', au: 'Planck Collaboration: Aghanim, N., Akrami, Y., Ashdown, M., et al.', y: '2020', t: 'Planck 2018 results. VI. Cosmological parameters', src: 'Astronomy & Astrophysics, 641, A6', doi: '10.1051/0004-6361/201833910', use: 'Age of the universe about 13.8 billion years, derived from the cosmic microwave background.' },
+    lelli2016: { kind: 'data', au: 'Lelli, F., McGaugh, S. S., & Schombert, J. M.', y: '2016', t: 'SPARC: Mass models for 175 disk galaxies with Spitzer photometry and accurate rotation curves', src: 'The Astronomical Journal, 152(6), 157', doi: '10.3847/0004-6256/152/6/157', use: 'Rotation curves, 3.6 µm luminosities and gas masses of NGC 3198, NGC 2403, NGC 6503 and DDO 154.' },
+    walter2008:{ kind: 'data', au: 'Walter, F., Brinks, E., de Blok, W. J. G., Bigiel, F., Kennicutt, R. C., Jr., Thornley, M. D., & Leroy, A.', y: '2008', t: 'THINGS: The H I Nearby Galaxy Survey', src: 'The Astronomical Journal, 136(6), 2563–2647', doi: '10.1088/0004-6256/136/6/2563', use: 'Hydrogen maps and velocity fields (VLA radio telescope) behind the 3D views of NGC 3198, NGC 2403 and DDO 154.' },
+    begeman1991:{ kind: 'paper', au: 'Begeman, K. G., Broeils, A. H., & Sanders, R. H.', y: '1991', t: 'Extended rotation curves of spiral galaxies: Dark haloes and modified dynamics', src: 'Monthly Notices of the Royal Astronomical Society, 249(3), 523–537', doi: '10.1093/mnras/249.3.523', use: 'Rotation curves measured with the 21 cm line, and the isothermal dark-halo model.' },
+    rubin1970:{ kind: 'paper', au: 'Rubin, V. C., & Ford, W. K., Jr.', y: '1970', t: 'Rotation of the Andromeda Nebula from a spectroscopic survey of emission regions', src: 'The Astrophysical Journal, 159, 379', doi: '10.1086/150317', use: 'Measuring the rotation of the Andromeda Galaxy with spectra.' },
+    milgrom1983:{ kind: 'paper', au: 'Milgrom, M.', y: '1983', t: 'A modification of the Newtonian dynamics as a possible alternative to the hidden mass hypothesis', src: 'The Astrophysical Journal, 270, 365', doi: '10.1086/161130', use: 'A different explanation: changing the law of dynamics instead of adding dark matter.' },
+    newell2014:{ kind: 'paper', au: 'Newell, P. T., Liou, K., Zhang, Y., Sotirelis, T., Paxton, L. J., & Mitchell, E. J.', y: '2014', t: 'OVATION Prime-2013: Extension of auroral precipitation model to higher disturbance levels', src: 'Space Weather, 12(6), 368–379', doi: '10.1002/2014SW001056', use: 'The OVATION auroral-oval model.' },
+    swpcData:{ kind: 'data', au: 'NOAA Space Weather Prediction Center', y: 'accessed 12/2026', t: 'Aurora – 30 Minute Forecast; Planetary K-index; Real Time Solar Wind (JSON data)', src: 'services.swpc.noaa.gov', url: 'https://www.swpc.noaa.gov/products/aurora-30-minute-forecast', use: 'Real-time data for the “Right now” mode.' },
+    swpcTips:{ kind: 'web', au: 'NOAA Space Weather Prediction Center', y: 'accessed 12/2026', t: 'Tips on viewing the aurora', src: 'swpc.noaa.gov', url: 'https://www.swpc.noaa.gov/content/tips-viewing-aurora', use: 'Approximate relation between Kp and the geomagnetic latitude of the edge of the auroral oval.' },
   };
   const REF_ORDER = Object.keys(refs);
   REF_ORDER.forEach((k, i) => { refs[k].id = k; refs[k].n = i + 1; });
@@ -664,9 +717,9 @@
 
   AL.DATA = {
     species, flame, FLAME_ORDER, extra, aurora, terms, quiz, tips, index, refs, REF_ORDER,
-    stars, STAR_ORDER, starLines, binaries, BIN_ORDER, planets, EXO_ORDER, galaxies, GAL_ORDER,
+    stars, STAR_ORDER, starLines, binaries, BIN_ORDER, planets, EXO_ORDER, galaxies, GAL_ORDER, rotgals, ROT_ORDER,
     line: (id) => index[id],
-    sp: (id) => species[id] || extra[id] || starSpecies[id] || stars[id] || binaries[id] || planets[id] || galaxies[id],
+    sp: (id) => species[id] || extra[id] || starSpecies[id] || stars[id] || binaries[id] || planets[id] || galaxies[id] || rotgals[id],
     lineId: lid,
   };
 })();

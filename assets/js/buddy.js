@@ -20,6 +20,7 @@
     aurora: 'Lên vùng cực nào! Kéo thanh “Năng lượng mỗi electron” và để ý: electron càng mạnh, dải sáng càng xuống thấp và đổi màu.',
     flame: 'Phòng thí nghiệm ngọn lửa! Chọn một muối, xem màu lửa, rồi đưa kính phân quang vào để thấy “dấu vân tay ánh sáng” của nó.',
     star: 'Mình hướng kính về các vì sao nào! Chọn một loại sao, tách ánh sáng của nó, rồi đọc các vạch tối: chúng cho biết sao nóng bao nhiêu và đang chuyển động thế nào.',
+    gal: 'Ra ngoài Ngân Hà nào! Cũng chỉ bằng độ dịch của vạch phổ, ta đo được vũ trụ giãn nở nhanh bao nhiêu và cân được cả một thiên hà.',
   };
   const NEXT = {
     atom: [
@@ -50,12 +51,13 @@
     binary: D.tips.binary,
     exoplanet: D.tips.exoplanet,
     hubble: D.tips.hubble,
+    rotation: D.tips.rotation,
   };
-  const CONCEPT = { atom: 'emit', aurora: 'quench', flame: 'spectra', star: 'spectra' };
-  const nextIx = { atom: 0, aurora: 0, flame: 0, star: 0, binary: 0, exoplanet: 0, hubble: 0 };
+  const CONCEPT = { atom: 'emit', aurora: 'quench', flame: 'spectra', star: 'spectra', gal: 'spectra' };
+  const nextIx = { atom: 0, aurora: 0, flame: 0, star: 0, binary: 0, exoplanet: 0, hubble: 0, rotation: 0 };
   const tab = () => (AL.store && AL.store.state.tab) || 'atom';
-  // gợi ý theo chế độ: mỗi chế độ của thí nghiệm Đọc phổ sao có bộ gợi ý riêng
-  const topic = () => (tab() === 'star' && AL.SimStar ? AL.SimStar.quizKey() : tab());
+  // gợi ý theo chế độ: mỗi chế độ của thí nghiệm Phổ sao và Thiên hà có bộ gợi ý riêng
+  const topic = () => (tab() === 'star' ? AL.SimStar.quizKey() : tab() === 'gal' ? AL.SimGal.quizKey() : tab());
 
   // ---------- Menu ----------
   let menu;
@@ -109,6 +111,7 @@
         const sp = D.sp(info.sp) || {}, E = AL.eV(info.nm), reg = AL.region(info.nm);
         const where = reg === 'VIS' ? 'màu ' + AL.colorName(info.nm) : reg === 'UV' ? 'tử ngoại, mắt không thấy' : 'hồng ngoại, mắt không thấy';
         const who = info.mol ? 'phân tử ' + info.mol : (sp.name || sp.sym || '');
+        if (s.tab === 'gal') return; // vạch của thiên hà đã dịch chuyển đỏ, thanh trạng thái giải thích rõ hơn
         if (s.tab === 'star') {
           throttled(() => say(info.tell
             ? `${fmt(info.nm, 1)} nm là vạch của oxygen trong khí quyển Trái Đất, không phải của ngôi sao. Vì thế nó không dịch chuyển khi sao chuyển động.`

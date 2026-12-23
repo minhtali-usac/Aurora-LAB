@@ -33,6 +33,7 @@
     };
     im.src = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/earth_atmos_2048.jpg';
   })();
+  AL.earthPixels = () => (EARTH.px ? EARTH : null); // cho bản đồ vùng cực (aurora-live.js)
   const TILT = 0.41; // nghiêng trục ~23,4°
   AL.drawEarth = (c, ex, ey, re, t, opt = {}) => {
     // khí quyển phát sáng mờ

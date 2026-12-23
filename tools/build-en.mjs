@@ -2,7 +2,7 @@
 //   node tools/build-en.mjs
 // Sửa nội dung tiếng Việt xong: chạy tools/i18n-extract.mjs để xem chuỗi mới, thêm bản dịch vào tools/en.json, rồi chạy lại.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { JS_FILES, literals, needs, htmlUnits, loadDict } from './i18n-lib.mjs';
+import { JS_FILES, PAGES, literals, needs, htmlUnits, loadDict } from './i18n-lib.mjs';
 
 const dict = loadDict('tools/en.json');
 const read = (p) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
@@ -37,7 +37,8 @@ for (const f of JS_FILES) {
 }
 // các tệp không có chữ vẫn nằm trong JS_FILES nên đã được chép
 
-let html = read('index.html');
+for (const page of PAGES) {
+let html = read(page);
 const units = new Set(htmlUnits(html));
 html = html.split('\n').map((line) => {
   const t = line.trim();
@@ -45,13 +46,16 @@ html = html.split('\n').map((line) => {
 }).join('\n');
 html = html
   .replace('<html lang="vi">', '<html lang="en">')
-  .replace(/(<link rel="canonical" href="[^"]*)(">)/, '$1en/$2')
+  .replace(/(<link rel="canonical" href="https:\/\/[^"/]+\/)([^"]*">)/, '$1en/$2')
   .replace(/(href|src)="assets\//g, '$1="../assets/')
   .replace(/src="\.\.\/assets\/js\//g, 'src="js/')
   .replace('src="docs/', 'src="../docs/')
   .replace(/<a class="hbtn lang-btn"[^>]*>EN<\/a>/, '<a class="hbtn lang-btn" id="lang-btn" href="../" lang="vi" hreflang="vi" title="Chuyển sang tiếng Việt" aria-label="Tiếng Việt">VI</a>')
+  .replace(/<a href="en\/phieu-thuc-hanh\.html"[^>]*>English<\/a>/, '<a href="../phieu-thuc-hanh.html" lang="vi" hreflang="vi" id="lang">Tiếng Việt</a>')
+  .replace(/auroralab\.clbtvusac\.com\/#/g, 'auroralab.clbtvusac.com/en/#')
   .replace(/\{,\}/g, '.');
-writeFileSync('en/index.html', html);
+writeFileSync('en/' + page, html);
+}
 
 // Manifest để cài bản tiếng Anh như một ứng dụng riêng (đường dẫn tính từ en/)
 const man = JSON.parse(read('manifest.webmanifest'));

@@ -5,8 +5,18 @@
   const AL = window.AL, D = AL.DATA, store = AL.store, h = AL.h, { fmt } = AL;
 
 
-  const SIMS = { atom: AL.SimAtom, aurora: AL.SimAurora, flame: AL.SimFlame, star: AL.SimStar };
-  const HASH = { atom: 'nguyen-tu', aurora: 'cuc-quang', flame: 'ngon-lua', star: 'pho-sao' };
+  const SIMS = { atom: AL.SimAtom, aurora: AL.SimAurora, flame: AL.SimFlame, star: AL.SimStar, gal: AL.SimGal };
+  const TABS = Object.keys(SIMS);
+  const HASH = { atom: 'nguyen-tu', aurora: 'cuc-quang', flame: 'ngon-lua', star: 'pho-sao', gal: 'thien-ha' };
+  // Địa chỉ riêng cho từng chế độ, ví dụ #pho-sao/sao-doi; chế độ mặc định của tab chỉ dùng tên tab
+  const SUB = { star: { bin: 'sao-doi', exo: 'ngoai-hanh-tinh' }, gal: { hub: 'hubble', rot: 'duong-cong-quay' }, aurora: { live: 'ngay-luc-nay' } };
+  const hashOf = (id) => { const s = SUB[id] && SUB[id][SIMS[id].mode]; return HASH[id] + (s ? '/' + s : ''); };
+  const parseHash = () => {
+    const [a, b] = location.hash.slice(1).split('/'), tab = TABS.find((k) => HASH[k] === a);
+    if (!tab) return null;
+    return { tab, mode: SUB[tab] ? Object.keys(SUB[tab]).find((k) => SUB[tab][k] === b) || DEF[tab] : null };
+  };
+  const DEF = { star: 'one', gal: 'hub', aurora: 'lab' };
   const $ = (s) => document.querySelector(s);
   const mobile = () => window.matchMedia('(max-width: 860px)').matches;
   const storage = {
@@ -128,7 +138,12 @@
     toViewport(x, y) { const r = cv.getBoundingClientRect(); return { x: r.left + x, y: r.top + y }; },
     cursor(c) { if (cv.style.cursor !== c) cv.style.cursor = c; },
     refreshPanel() { renderPanel(); },
+    isActive(s) { return s === sim; },
     say(text, mood) { mascotSay(text, mood); },
+    // ghi chế độ đang xem lên thanh địa chỉ (để chia sẻ hoặc đánh dấu trang)
+    syncHash() { const id = store.state.tab; if (sim && sim === SIMS[id] && location.hash.slice(1) !== hashOf(id)) history.replaceState(null, '', '#' + hashOf(id)); },
+    // mở một thí nghiệm ở đúng chế độ
+    openLab(tab, mode) { if (mode && SIMS[tab].setMode) SIMS[tab].setMode(mode, true); switchTab(tab, true); },
     win(text) {
       mascotSay(text, 'win');
       const chip = $('#challenge'), r = (mobile() ? $('#mascot') : chip).getBoundingClientRect();
@@ -146,9 +161,10 @@
     },
     renderChallenge() {
       const c = sim.challenge(), chip = $('#challenge');
+      if (AL.Progress) AL.Progress.sync();
       chip.classList.toggle('done', !!c.done);
       chip.innerHTML = `<span class="ch-ic">${c.done ? '✓' : '🎯'}</span><span class="ch-t"><small>Thử thách</small>${AL.esc(c.text)}</span>` +
-        (c.prog ? `<span class="ch-p">${c.prog}</span>` : '') + (c.action && !c.done ? `<span class="ch-a">${AL.esc(c.action.label)} →</span>` : '');
+        (c.prog && !c.done ? `<span class="ch-p">${c.prog}</span>` : '') + (c.action && !c.done ? `<span class="ch-a">${AL.esc(c.action.label)} →</span>` : '');
       chip.onclick = c.action && !c.done ? c.action.fn : null;
       chip.style.cursor = c.action && !c.done ? 'pointer' : 'default';
       const mob = $('#panel-body .challenge-m');
@@ -158,6 +174,7 @@
     openCodex(id) { AL.Codex.open(id); },
     // Chuyển sang thí nghiệm chính với thông số đặt sẵn (dùng từ USACodex)
     goLab(tab, o = {}) {
+      if (tab === 'aurora') AL.SimAurora.setMode('lab', true);
       switchTab(tab, true);
       store.set({ ...(o.el ? { el: o.el } : {}), line: null });
       if (tab === 'atom' && o.ghost) AL.SimAtom.opt.ghost = true;
@@ -170,6 +187,7 @@
         if (o.v != null) AL.SimStar.v = o.v;
         if (o.split) setTimeout(() => AL.SimStar.toggleSplit(true), 500);
       }
+      app.syncHash();
       renderPanel();
     },
     openQuiz() { renderQuiz(); $('#dlg-quiz').showModal(); },
@@ -184,14 +202,14 @@
     const el = h('button', { type: 'button', class: 'challenge challenge-m' + (c.done ? ' done' : ''), onclick: c.action && !c.done ? c.action.fn : null },
       h('span', { class: 'ch-ic' }, c.done ? '✓' : '🎯'),
       h('span', { class: 'ch-t' }, h('small', null, 'Thử thách'), c.text),
-      c.prog ? h('span', { class: 'ch-p' }, c.prog) : null);
+      c.prog && !c.done ? h('span', { class: 'ch-p' }, c.prog) : null);
     return el;
   }
 
   // ================= Panel =================
   function renderPanel() {
     const body = $('#panel-body'), top = body.scrollTop;
-    body.replaceChildren(challengeMobile(), ...sim.panel().filter(Boolean));
+    body.replaceChildren(challengeMobile(), ...sim.panel().filter(Boolean), AL.Export.block(sim));
     body.scrollTop = top;
     $('#peek-body').replaceChildren(...sim.peek().filter(Boolean));
   }
@@ -213,7 +231,7 @@
       renderPanel(); app.renderChallenge(); app.accent();
       wrap.classList.remove('fading');
       storage.set('tab', id);
-      if (location.hash.slice(1) !== HASH[id]) history.replaceState(null, '', '#' + HASH[id]);
+      app.syncHash();
     };
     if (instant || !sim) go();
     else { wrap.classList.add('fading'); setTimeout(go, 160); }
@@ -240,11 +258,11 @@
   }
 
   // ================= Quiz =================
+  const QUIZ_NAMES = { atom: 'Nguyên tử phát photon', aurora: 'Cực quang theo độ cao', flame: 'Ngọn lửa → kính phân quang', star: 'Đọc phổ sao', binary: 'Sao đôi quang phổ', exoplanet: 'Săn ngoại hành tinh', hubble: 'Định luật Hubble', rotation: 'Đường cong quay và vật chất tối' };
   function renderQuiz() {
     const key = sim && sim.quizKey ? sim.quizKey() : store.state.tab; // các chế độ của thí nghiệm Đọc phổ sao có bộ câu hỏi riêng
     const qs = D.quiz[key], body = $('#quiz-body');
-    const names = { atom: 'Nguyên tử phát photon', aurora: 'Cực quang theo độ cao', flame: 'Ngọn lửa → kính phân quang', star: 'Đọc phổ sao', binary: 'Sao đôi quang phổ', exoplanet: 'Săn ngoại hành tinh', hubble: 'Định luật Hubble' };
-    $('#quiz-title').textContent = 'Kiểm tra nhanh · ' + names[key];
+    $('#quiz-title').textContent = 'Kiểm tra nhanh · ' + QUIZ_NAMES[key];
     let right = 0, answered = 0;
     const score = h('p', { class: 'quiz-score' });
     const list = qs.map((q, i) => {
@@ -256,6 +274,7 @@
         box.querySelectorAll('button').forEach((b, j) => { b.disabled = true; if (j === q.c) b.classList.add('ok'); });
         if (k === q.c) right++; else e.currentTarget.classList.add('bad');
         why.hidden = false; why.innerHTML = (k === q.c ? '<b>Đúng rồi.</b> ' : '<b>Chưa đúng.</b> ') + AL.esc(q.why);
+        if (answered === qs.length) AL.Progress.quiz(key, right, qs.length);
         if (answered === qs.length) score.innerHTML = `Bạn trả lời đúng <b>${right}/${qs.length}</b>. ${right === qs.length ? 'Tuyệt vời!' : 'Thử lại mô phỏng rồi làm lại nhé.'}`;
       } }, h('span', { class: 'qo-k' }, 'ABCD'[k]), a));
       return h('div', { class: 'quiz-q' }, h('p', { class: 'quiz-t' }, h('b', null, `Câu ${i + 1}. `), q.q), h('div', { class: 'quiz-opts' }, opts), why);
@@ -364,6 +383,7 @@
     cv.addEventListener('pointerleave', (e) => sim.pointer && sim.pointer('leave', ...local(e)));
 
     Object.values(SIMS).forEach((s) => s.init());
+    AL.Progress.restore();
 
     // State chung → các mô phỏng
     store.on((s, ch) => {
@@ -385,6 +405,7 @@
         sim.resize(W, H); sim.enter(); renderPanel(); app.renderChallenge(); app.accent();
         mascotSay('Phòng thí nghiệm đã được đặt lại về trạng thái ban đầu.');
       } else if (a === 'codex') app.openCodex();
+      else if (a === 'log') { AL.Progress.render(QUIZ_NAMES); $('#dlg-log').showModal(); }
       else if (a === 'help') $('#dlg-help').showModal();
       else if (a === 'about') $('#dlg-about').showModal();
       else if (a === 'donate') $('#dlg-donate').showModal();
@@ -405,28 +426,30 @@
     if (lang) lang.addEventListener('click', () => { lang.href = lang.getAttribute('href').split('#')[0] + location.hash; });
 
     // Linh vật: bấm để nhận mẹo
-    $('#mascot').addEventListener('click', () => { const t = D.tips[store.state.tab]; mascotSay(t[tipIx++ % t.length]); });
+    $('#mascot').addEventListener('click', () => { const t = D.tips[sim.quizKey ? sim.quizKey() : store.state.tab]; mascotSay(t[tipIx++ % t.length]); });
 
     // Phím tắt
     document.addEventListener('keydown', (e) => {
       if (document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey) return;
       const tag = (e.target.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-      if (['1', '2', '3', '4'].includes(e.key)) { switchTab(['atom', 'aurora', 'flame', 'star'][+e.key - 1]); return; }
+      if (/^[1-9]$/.test(e.key) && TABS[+e.key - 1]) { switchTab(TABS[+e.key - 1]); return; }
       if (e.key === '?') { $('#dlg-help').showModal(); return; }
       if (e.key === ' ' && (tag === 'body' || tag === 'canvas' || !e.target.closest('button,a,[tabindex]'))) { e.preventDefault(); sim.primary(); }
     });
     window.addEventListener('hashchange', () => {
-      const id = Object.keys(HASH).find((k) => HASH[k] === location.hash.slice(1));
-      if (id && id !== store.state.tab) switchTab(id);
+      const p = parseHash(); if (!p) return;
+      if (p.tab !== store.state.tab) { if (p.mode) SIMS[p.tab].setMode(p.mode, true); switchTab(p.tab); }
+      else if (p.mode) sim.setMode(p.mode);
     });
 
     buildCodex(); AL.Codex.mount(); initTerms(); initSheet();
 
     // Khôi phục lựa chọn của người xem
     setMode(storage.get('mode') === 'full' ? 'full' : 'basic');
-    const fromHash = Object.keys(HASH).find((k) => HASH[k] === location.hash.slice(1));
-    switchTab(fromHash || storage.get('tab') || 'atom', true);
+    const fromHash = parseHash();
+    if (fromHash && fromHash.mode) SIMS[fromHash.tab].setMode(fromHash.mode, true);
+    switchTab((fromHash && fromHash.tab) || storage.get('tab') || 'atom', true);
     if (!storage.get('seen')) { setTimeout(() => mascotSay('Chào mừng đến với Aurora-LAB! Thực hiện các bước 1 → 2 → 3 ở bảng điều khiển, rồi quan sát quang phổ hình thành ở phía dưới. Bấm USACodex để học các khái niệm qua mô phỏng có sẵn.'), 900); storage.set('seen', '1'); }
 
     // Vòng lặp vẽ (tạm dừng khi tab trình duyệt bị ẩn)

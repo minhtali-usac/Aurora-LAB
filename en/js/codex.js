@@ -467,7 +467,7 @@
       const effG = 1 / TAU_G / (1 / TAU_G + rate), effR = 1 / TAU_R / (1 / TAU_R + rate);
       const px = narrow ? bx : bx + bw + 30, pw = narrow ? w - 32 : w - px - 20, py = narrow ? by + bH + 14 : by;
       txt(c, 'Fraction of atoms that manage to shine', px, py + 8, { font: `600 12px ${BODY}`, color: '#e8edf5' });
-      [[effG, [110, 255, 125], 'green 557.7 nm · τ ≈ 0.74 s'], [effR, [255, 70, 70], 'red 630.0 nm · τ ≈ 110 s']].forEach(([e, col, lb], i) => {
+      [[effG, [110, 255, 125], 'green 557.7 nm · τ ≈ 0.75 s'], [effR, [255, 70, 70], 'red 630.0 nm · τ ≈ 134 s']].forEach(([e, col, lb], i) => {
         const y = py + (narrow ? 40 + i * 44 : 44 + i * 70);
         txt(c, lb, px, y - 12, { font: `500 11px ${BODY}`, color: AL.rgba(col, 0.95) });
         c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(px, y, pw, 16);
@@ -478,10 +478,10 @@
       txt(c, `≈ ${Math.round(300 - 200 * s.d)} km`, bx + 10, by + 14, { font: `700 12px ${MONO}`, color: '#ffb066' });
     },
     text: [
-      'When auroral electrons hit it, an oxygen atom can reach the ¹S or ¹D state. Unlike ordinary excited states, these are <b>metastable</b>: the atom must “wait” a long time before shining, about <b>0.7 seconds</b> for ¹S and about <b>110 seconds</b> for ¹D. The lines they emit are called forbidden lines.',
+      'When an auroral electron strikes it, an oxygen atom can be raised to the ¹S or ¹D state. Unlike ordinary excited states, these are <b>metastable</b>: the atom has to “wait” quite a while before it shines, about <b>0.75 seconds</b> for ¹S and about <b>134 seconds</b> for ¹D. The lines they emit are called forbidden lines.',
       'While waiting, if the atom bumps into another molecule (mainly N₂ and O₂), its energy is taken away without producing light. This is <b>collisional quenching</b>. The denser the air, the more frequent the collisions, and the longer a state has to wait, the easier it is to quench.',
     ],
-    key: 'High up (about 200–300 km) the air is so thin that atoms can wait 110 seconds: the red 630 nm line shines. At about 100–150 km only the short-lived ¹S state still manages to shine: the green 557.7 nm line. That is why the aurora is usually red on top and green below.',
+    key: 'High up (about 200–300 km) the air is so thin that atoms can wait more than two minutes: the red 630 nm line lights up. At about 100–150 km only the short-lived ¹S state still has time to shine: the green 557.7 nm line. That is why auroras are often red on top and green below.',
     refs: ['slanger', 'solomon', 'nist', 'rees'],
   });
 

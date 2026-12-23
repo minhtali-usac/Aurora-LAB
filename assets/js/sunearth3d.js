@@ -20,7 +20,7 @@ export function create(host, getState) {
       <span><i style="background:#ff9c5a;opacity:.6"></i>Sóng xung kích</span>
       <span><i class="se3d-au"></i>Vành cực quang</span>
     </div>
-    <div class="se3d-hint">Kéo để xoay · cuộn để phóng to · nhấp đúp để đặt lại<br><span>Kích thước, khoảng cách và tốc độ quỹ đạo không theo tỉ lệ thật (1 vòng ≈ 80 giây thay vì 1 năm)</span></div>`;
+    <div class="se3d-hint">Kéo để xoay · cuộn để phóng to · nhấp đúp để đặt lại<br><span class="se3d-note">Kích thước, khoảng cách và tốc độ quỹ đạo không theo tỉ lệ thật (1 vòng ≈ 80 giây thay vì 1 năm)</span></div>`;
   host.append(wrap);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -35,8 +35,12 @@ export function create(host, getState) {
   ctl.enableDamping = true; ctl.minDistance = 4; ctl.maxDistance = 220;
   let follow = true; // true: bám theo Trái Đất · false: toàn cảnh quỹ đạo
   const sys = new THREE.Group(); scene.add(sys); // hệ Trái Đất + từ quyển + gió, trục −x luôn hướng về Mặt Trời
+  let liveView = false; // chế độ “Ngay lúc này” nhìn gần, từ phía hoàng hôn và hơi chếch lên trên cực Bắc
   const home = () => {
-    if (follow) { const p = sys.position; ctl.target.set(p.x - Math.cos(orbitA) * 10, 0, p.z + Math.sin(orbitA) * 10); cam.position.set(ctl.target.x + 18, 16, ctl.target.z + 44); }
+    if (follow && liveView) {
+      const p = sys.position, sx = -Math.cos(orbitA), sz = Math.sin(orbitA); // hướng về Mặt Trời
+      ctl.target.copy(p); cam.position.set(p.x + sx * 2.5 - sz * 5, 5, p.z + sz * 2.5 + sx * 5);
+    } else if (follow) { const p = sys.position; ctl.target.set(p.x - Math.cos(orbitA) * 10, 0, p.z + Math.sin(orbitA) * 10); cam.position.set(ctl.target.x + 18, 16, ctl.target.z + 44); }
     else { ctl.target.set(0, 0, 0); cam.position.set(0, 70, 105); }
     ctl.update();
   };
@@ -99,6 +103,23 @@ export function create(host, getState) {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x7dff72, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
     sp.scale.set(1.6, 1.6, 1); sp.position.y = s * RE * 1.0; sys.add(sp); return sp;
   });
+
+  // ---- chế độ “Ngay lúc này”: bản đồ OVATION phủ lên Trái Đất, cùng lưới kinh vĩ với ảnh bề mặt ----
+  const ovCv = document.createElement('canvas'); ovCv.width = 360; ovCv.height = 181;
+  const ovTex = new THREE.CanvasTexture(ovCv); ovTex.colorSpace = THREE.SRGBColorSpace;
+  const ovMesh = new THREE.Mesh(new THREE.SphereGeometry(RE * 1.03, 96, 64), new THREE.MeshBasicMaterial({ map: ovTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  ovMesh.visible = false; earth.add(ovMesh);
+  let ovSeen = null;
+  const paintOv = (ov) => {
+    const x = ovCv.getContext('2d'), im = x.createImageData(360, 181);
+    for (let r = 0; r < 181; r++) for (let q = 0; q < 360; q++) { // cột 0 = kinh độ −180°, hàng 0 = cực Bắc
+      const v = ov[((q + 180) % 360) * 181 + (180 - r)], k = (r * 360 + q) * 4, a = v > 3 ? Math.min(1, (v - 3) / 16) : 0, t = Math.min(1, v / 70);
+      im.data[k] = 60 + 195 * t; im.data[k + 1] = 255 - 60 * t; im.data[k + 2] = 110 - 50 * t; im.data[k + 3] = 255 * a;
+    }
+    x.putImageData(im, 0, 0); ovTex.needsUpdate = true;
+  };
+  const NOTE = { lab: wrap.querySelector('.se3d-note').textContent, live: 'Vị trí trên quỹ đạo, mùa và giờ ngày đêm theo thời gian thật · kích thước, khoảng cách và hạt gió: minh họa' };
+  let wasLive = null;
 
   // ---- từ quyển: đường sức dạng lưỡng cực, bị ép phía ngày (hướng Mặt Trời, x < 0), kéo dài phía đêm ----
   const fieldGroup = new THREE.Group(); sys.add(fieldGroup); // từ quyển định hướng theo gió Mặt Trời
@@ -163,6 +184,8 @@ export function create(host, getState) {
     p.v = 9 + Math.random() * 4;
   };
 
+  const SOLSTICE = Date.UTC(2025, 11, 21, 15, 3) / 864e5; // đông chí 21/12/2025, 15:03 UTC
+  const TILT_INV = TILT_Q.clone().invert(), sunDir = new THREE.Vector3();
   let running = false, raf = 0, last = performance.now(), T = 0;
   const auroraCol = new THREE.Color();
   const step = (dt) => {
@@ -173,14 +196,28 @@ export function create(host, getState) {
     ovalMat.color.copy(auroraCol); ovalHalo.forEach((s) => { s.material.color.copy(auroraCol); s.material.opacity = 0.25 + 0.6 * flux; });
     ovalMat.opacity = 0.4 + 0.55 * flux;
     ovals.forEach((o) => { const k = 0.42 + 0.14 * flux; o.scale.set(k / 0.42, k / 0.42, 1); }); // bão mạnh → vành mở rộng về phía xích đạo
-    earth.rotation.y += dt * 0.12;
+    const live = st.live;
+    if (!!live !== wasLive) {
+      wasLive = !!live; ovMesh.visible = false; ovSeen = null;
+      wrap.querySelector('.se3d-note').textContent = live ? NOTE.live : NOTE.lab;
+      ovals.concat(ovalHalo).forEach((o) => (o.visible = !live));
+    }
+    if (live && live.ov && live.ov !== ovSeen) { ovSeen = live.ov; paintOv(live.ov); ovMesh.visible = true; }
+    if (!live) earth.rotation.y += dt * 0.12;
     // Trái Đất quay quanh Mặt Trời (rất nhanh so với thực tế: 1 vòng ≈ 80 s thay vì 1 năm)
     const prev = sys.position.clone();
-    orbitA += dt * (Math.PI * 2 / 80);
+    // chế độ “Ngay lúc này”: góc quỹ đạo tính từ ngày đông chí (quỹ đạo coi như tròn)
+    if (live) orbitA = (((Date.now() / 864e5 - SOLSTICE) / 365.2422) % 1) * Math.PI * 2;
+    else orbitA += dt * (Math.PI * 2 / 80);
     sys.position.set(Math.cos(orbitA) * -SUN_X, 0, -Math.sin(orbitA) * -SUN_X);
     sys.rotation.y = orbitA; // trục −x của hệ luôn chỉ về Mặt Trời
     earthTilt.quaternion.copy(sys.quaternion).invert().multiply(TILT_Q);
-    if (follow) { const d = sys.position.clone().sub(prev); cam.position.add(d); ctl.target.add(d); }
+    if (live) { // xoay sao cho kinh độ đang giữa trưa hướng về Mặt Trời
+      sunDir.copy(sys.position).negate().normalize().applyQuaternion(TILT_INV);
+      earth.rotation.y = Math.atan2(-sunDir.z, sunDir.x) - live.sun.lon * Math.PI / 180;
+    }
+    if (liveView !== !!live) { liveView = !!live; follow = true; paintMode(); home(); }
+    else if (follow) { const d = sys.position.clone().sub(prev); cam.position.add(d); ctl.target.add(d); }
     // hạt
     const rate = 120 + 360 * flux; let toSpawn = rate * dt;
     for (let i = 0; i < N; i++) {

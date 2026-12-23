@@ -56,6 +56,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <span class="lbl">Install app</span>
         </button>
+        <button type="button" class="hbtn" data-action="log" title="Lab notebook: completed challenges and quiz scores">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M3.5 8H7M3.5 12H7M3.5 16H7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m10.5 12 2 2 3.5-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="lbl">Notebook</span>
+        </button>
         <button type="button" class="hbtn" data-action="reset" title="Reset the laboratory">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span class="lbl">Reset</span>
@@ -73,7 +77,7 @@
           <span class="lbl">Support us</span>
         </button>
       </nav>
-      <button type="button" class="hbtn menu-btn" id="menu-btn" title="Reset · Help · About · Support" aria-label="More: reset, help, about, support" aria-expanded="false" aria-controls="hdr-menu">
+      <button type="button" class="hbtn menu-btn" id="menu-btn" title="Notebook · Reset · Help · About · Support" aria-label="More: notebook, reset, help, about, support" aria-expanded="false" aria-controls="hdr-menu">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>
       </button>
     </div>
@@ -92,6 +96,9 @@
     </button>
     <button type="button" class="tab" role="tab" id="tab-star" data-tab="star" aria-controls="stage" aria-selected="false">
       <span class="tab-num">4</span><span class="tab-label"><span class="tab-title">Starlight</span><span class="tab-sub">temperature · motion</span></span>
+    </button>
+    <button type="button" class="tab" role="tab" id="tab-gal" data-tab="gal" aria-controls="stage" aria-selected="false">
+      <span class="tab-num">5</span><span class="tab-label"><span class="tab-title">Galaxies</span><span class="tab-sub">expansion · dark matter</span></span>
     </button>
     <div class="tabs-aside">
       <button type="button" class="challenge" id="challenge" aria-live="polite"></button>
@@ -249,7 +256,7 @@
         <li>A photon has an energy of 2.9 eV. What colour is it, and which auroral species could emit it?
           <details><summary>Show answer</summary><p>$$\lambda \approx \frac{1240}{2.9} \approx \mathbf{428\ nm}$$ violet-blue, matching the 427.8 nm band of the N₂⁺ ion low in the atmosphere (about 90–110 km).</p></details></li>
         <li>Explain why the 630 nm red line of oxygen hardly appears at an altitude of 100 km.
-          <details><summary>Show answer</summary><p>The ¹D state has to “wait” about 110 s before radiating. At 100 km the air is thousands of times denser than at 250 km, so during that time the atom almost certainly collides with N₂ or O₂ and loses its energy without emitting light (collisional quenching).</p></details></li>
+          <details><summary>Show answer</summary><p>The ¹D state must “wait” about 134 s before radiating. At 100 km the air is thousands of times denser than at 250 km, so in that time the atom almost certainly collides with N₂ or O₂ and loses its energy without shining (collisional quenching).</p></details></li>
         <li>An unknown salt gives a red flame. Through the spectroscope you see a broad red band at 640–690 nm and a blue line at 460.7 nm. Which metal is in the sample?
           <details><summary>Show answer</summary><p><b>Strontium</b>. Lithium also gives a red flame, but only one narrow line at 670.8 nm and no blue line at 460.7 nm.</p></details></li>
         <li>The solar spectrum has a dark line at 589 nm. What does it tell us?
@@ -327,7 +334,7 @@
   <div class="modal-head"><h2 id="help-title">How to use Aurora-LAB</h2><button type="button" class="icon-btn" data-close aria-label="Close">✕</button></div>
   <div class="modal-body">
     <ol class="howto steps-cards">
-      <li><span class="hn">1</span><div><b>Pick a question</b><p>The four tabs Atom, Aurora, Flame and Starlight are four scientific questions. Start with any of them.</p></div></li>
+      <li><span class="hn">1</span><div><b>Pick a question</b><p>The five tabs Atom, Aurora, Flame, Starlight and Galaxies are five scientific questions. Start with any of them.</p></div></li>
       <li><span class="hn">2</span><div><b>Follow steps 1 → 2 → 3</b><p>The control panel is on the right; on a phone, drag it up from the bottom.</p></div></li>
       <li><span class="hn">3</span><div><b>Observe and explain it yourself</b><p>Watch the scene and the <b>380–780 nm spectrum bar</b> at the bottom, then open “Why…?” to compare with your own idea.</p></div></li>
     </ol>
@@ -335,14 +342,17 @@
     <p><b>Basic</b> keeps the screen uncluttered with only the main controls. <b>Full</b> adds energy values, transition tables, emission-versus-altitude plots and reference lines on the spectrum bar, for when you want to dig deeper.</p>
     <h3>Links between experiments</h3>
     <p>The selected element and spectral line carry over between experiments. For example, pick the green band in the Aurora experiment, switch to the Atom experiment, and oxygen's 557.7 nm transition is ready for you.</p>
+    <h3>Saving and sharing results</h3>
+    <p>At the bottom of the control panel you can download the data (CSV), save an image and open a <b>worksheet</b> to print. Every mode has its own address in the address bar: copy it to send a classmate the exact experiment you have open. The <b>Notebook</b> records the challenges you have completed, in this browser only.</p>
+    <p><a href="phieu-thuc-hanh.html" target="_blank" rel="noopener">Printable A4 worksheets, with suggested answers for teachers</a></p>
     <h3>Keyboard shortcuts</h3>
     <ul class="keys">
-      <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> switch experiment</li>
+      <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd> switch experiment</li>
       <li><kbd>Space</kbd> main action (add energy, insert the spectroscope, change view)</li>
       <li><kbd>?</kbd> open help · <kbd>Esc</kbd> close window</li>
     </ul>
     <h3>Using it offline</h3>
-    <p>After you first open it with an internet connection, Aurora-LAB is saved on your device and keeps working offline, in both English and Vietnamese.</p>
+    <p>After the first visit with a connection, Aurora-LAB is saved on your device and keeps working offline, including the Vietnamese version. Only the “Aurora right now” mode needs a connection to fetch new data; offline, it shows the data from the last download with the time of measurement.</p>
     <p>To open it like an app: in Chrome, Edge or on an Android phone, choose <b>Install app</b> from the <b>⋯</b> menu at the top. On an iPhone or iPad, open it in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>
   </div>
 </dialog>
@@ -357,13 +367,15 @@
     <blockquote class="about-quote">Instead of only receiving a ready-made conclusion, you take part in the process that leads to it.</blockquote>
 
     <h3>From observation to understanding</h3>
-    <p>Aurora-LAB focuses on three closely connected topics, all opening up one of the most important ways humanity studies the universe: the study of light.</p>
+    <p>Aurora-LAB focuses on five closely connected topics that together open up one of the most important ways humans explore the Universe: studying light.</p>
     <div class="about-cards">
       <div class="about-card"><span class="ac-n">1</span><b>Photon emission by atoms</b><p>What happens when an electron absorbs energy and moves to a higher level? Why, on returning to a lower level, does the atom emit photons of precise energies, creating characteristic spectral lines?</p></div>
       <div class="about-card"><span class="ac-n">2</span><b>The aurora and the glowing atmosphere</b><p>How do charged particles, energised by the solar wind, interact with atoms and molecules in the atmosphere? Why do altitude and atmospheric composition produce the different colours of the aurora?</p></div>
       <div class="about-card"><span class="ac-n">3</span><b>From flame to spectrum</b><p>What can the light of heated elements reveal about the composition of matter? How can a bright line in a spectrum become the signature that identifies an element?</p></div>
+      <div class="about-card"><span class="ac-n">4</span><b>Reading starlight</b><p>Dark lines in starlight reveal how hot a star is, whether it is approaching or receding, how massive it is, and even whether a planet orbits it.</p></div>
+      <div class="about-card"><span class="ac-n">5</span><b>From galaxies to the Universe</b><p>Why are the spectral lines of more distant galaxies shifted further to the red? And why do the edges of galaxies rotate so fast that the visible stars and gas could not hold them together?</p></div>
     </div>
-    <p>All three point to one basic principle: <b>light carries information about the matter that emitted it or interacted with it.</b> Every element has its own set of energy levels and its own spectral signature. By studying these signatures, scientists can determine the chemical composition, temperature and many physical properties of objects thousands or even millions of light-years away.</p>
+    <p>All five topics point to one basic principle: <b>light carries information about the matter that emitted it or interacted with it.</b> Each element has its own energy levels and spectral features. By studying them, scientists can determine the chemical composition, temperature and many physical properties of objects thousands or even millions of light-years from Earth.</p>
     <p>From a small experiment with light in a classroom, learners can reach a research method that has opened the door to understanding stars, nebulae and distant galaxies.</p>
 
     <h3>The educational philosophy behind Aurora-LAB</h3>
@@ -411,6 +423,12 @@
   </div>
 </dialog>
 
+<!-- ===== Sổ tay phòng lab ===== -->
+<dialog class="modal" id="dlg-log" aria-labelledby="log-title">
+  <div class="modal-head"><h2 id="log-title">Lab notebook</h2><button type="button" class="icon-btn" data-close aria-label="Close">✕</button></div>
+  <div class="modal-body" id="log-body"></div>
+</dialog>
+
 <!-- ===== Kiểm tra nhanh ===== -->
 <dialog class="modal" id="dlg-quiz" aria-labelledby="quiz-title">
   <div class="modal-head"><h2 id="quiz-title">Quick quiz</h2><button type="button" class="icon-btn" data-close aria-label="Close">✕</button></div>
@@ -424,13 +442,18 @@
 <script src="js/fx.js"></script>
 <script src="js/sim-atom.js"></script>
 <script src="js/sim-aurora.js"></script>
+<script src="js/aurora-live.js"></script>
 <script src="js/sim-flame.js"></script>
 <script src="js/sim-star.js"></script>
 <script src="js/sim-binary.js"></script>
 <script src="js/sim-exo.js"></script>
 <script src="js/sim-hubble.js"></script>
+<script src="js/sim-rot.js"></script>
+<script src="js/sim-gal.js"></script>
 <script src="js/codex-deep.js"></script>
 <script src="js/codex.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/export.js"></script>
 <script src="js/app.js"></script>
 <script src="js/buddy.js"></script>
 <script src="js/pwa.js"></script>

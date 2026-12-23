@@ -56,6 +56,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <span class="lbl">Cài ứng dụng</span>
         </button>
+        <button type="button" class="hbtn" data-action="log" title="Sổ tay phòng lab: thử thách đã hoàn thành và điểm kiểm tra nhanh">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM6 3v18M3.5 8H7M3.5 12H7M3.5 16H7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m10.5 12 2 2 3.5-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="lbl">Sổ tay</span>
+        </button>
         <button type="button" class="hbtn" data-action="reset" title="Đặt lại phòng thí nghiệm">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 3v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span class="lbl">Đặt lại</span>
@@ -73,7 +77,7 @@
           <span class="lbl">Tài trợ dự án</span>
         </button>
       </nav>
-      <button type="button" class="hbtn menu-btn" id="menu-btn" title="Đặt lại · Trợ giúp · Giới thiệu · Tài trợ" aria-label="Thêm: đặt lại, trợ giúp, giới thiệu, tài trợ" aria-expanded="false" aria-controls="hdr-menu">
+      <button type="button" class="hbtn menu-btn" id="menu-btn" title="Sổ tay · Đặt lại · Trợ giúp · Giới thiệu · Tài trợ" aria-label="Thêm: sổ tay, đặt lại, trợ giúp, giới thiệu, tài trợ" aria-expanded="false" aria-controls="hdr-menu">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>
       </button>
     </div>
@@ -92,6 +96,9 @@
     </button>
     <button type="button" class="tab" role="tab" id="tab-star" data-tab="star" aria-controls="stage" aria-selected="false">
       <span class="tab-num">4</span><span class="tab-label"><span class="tab-title">Phổ sao</span><span class="tab-sub">nhiệt độ · chuyển động</span></span>
+    </button>
+    <button type="button" class="tab" role="tab" id="tab-gal" data-tab="gal" aria-controls="stage" aria-selected="false">
+      <span class="tab-num">5</span><span class="tab-label"><span class="tab-title">Thiên hà</span><span class="tab-sub">giãn nở · vật chất tối</span></span>
     </button>
     <div class="tabs-aside">
       <button type="button" class="challenge" id="challenge" aria-live="polite"></button>
@@ -249,7 +256,7 @@
         <li>Một photon có năng lượng 2,9 eV. Xác định màu của bức xạ và tiểu phân trong cực quang có thể phát ra nó.
           <details><summary>Xem đáp án</summary><p>$$\lambda \approx \frac{1240}{2{,}9} \approx \mathbf{428\ nm}$$ màu tím-lam, ứng với vạch 427,8 nm của ion N₂⁺ ở tầng thấp (khoảng 90–110 km).</p></details></li>
         <li>Giải thích vì sao vạch đỏ 630 nm của oxygen hầu như không xuất hiện ở độ cao 100 km.
-          <details><summary>Xem đáp án</summary><p>Trạng thái ¹D phải “chờ” khoảng 110 s mới phát xạ. Ở 100 km không khí dày hơn tầng 250 km hàng nghìn lần, nên trong thời gian đó nguyên tử gần như chắc chắn va chạm với N₂, O₂ và mất năng lượng mà không phát sáng (dập tắt do va chạm).</p></details></li>
+          <details><summary>Xem đáp án</summary><p>Trạng thái ¹D phải “chờ” khoảng 134 s mới phát xạ. Ở 100 km không khí dày hơn tầng 250 km hàng nghìn lần, nên trong thời gian đó nguyên tử gần như chắc chắn va chạm với N₂, O₂ và mất năng lượng mà không phát sáng (dập tắt do va chạm).</p></details></li>
         <li>Một mẫu muối chưa biết cho ngọn lửa màu đỏ. Qua kính phân quang quan sát được một dải đỏ rộng 640–690 nm và một vạch lam 460,7 nm. Xác định kim loại trong mẫu.
           <details><summary>Xem đáp án</summary><p><b>Strontium</b>. Lithium cũng cho ngọn lửa đỏ nhưng chỉ có một vạch hẹp 670,8 nm và không có vạch lam 460,7 nm.</p></details></li>
         <li>Quang phổ Mặt Trời có một vạch tối ở 589 nm. Vạch này cho biết điều gì?
@@ -327,7 +334,7 @@
   <div class="modal-head"><h2 id="help-title">Hướng dẫn sử dụng Aurora-LAB</h2><button type="button" class="icon-btn" data-close aria-label="Đóng">✕</button></div>
   <div class="modal-body">
     <ol class="howto steps-cards">
-      <li><span class="hn">1</span><div><b>Chọn một câu hỏi</b><p>Bốn tab Nguyên tử, Cực quang, Ngọn lửa, Phổ sao là bốn câu hỏi khoa học. Bắt đầu từ tab nào cũng được.</p></div></li>
+      <li><span class="hn">1</span><div><b>Chọn một câu hỏi</b><p>Năm tab Nguyên tử, Cực quang, Ngọn lửa, Phổ sao, Thiên hà là năm câu hỏi khoa học. Bắt đầu từ tab nào cũng được.</p></div></li>
       <li><span class="hn">2</span><div><b>Làm theo các bước 1 → 2 → 3</b><p>Bảng điều khiển nằm bên phải; trên điện thoại, kéo nó từ dưới lên.</p></div></li>
       <li><span class="hn">3</span><div><b>Quan sát và tự giải thích</b><p>Nhìn hình và <b>thanh phổ 380–780 nm</b> ở dưới cùng, rồi mở “Vì sao…?” để đối chiếu với suy nghĩ của bạn.</p></div></li>
     </ol>
@@ -335,14 +342,17 @@
     <p><b>Cơ bản</b> giữ màn hình gọn, chỉ những thao tác chính. <b>Đầy đủ</b> thêm số liệu năng lượng, bảng chuyển mức, biểu đồ cường độ theo độ cao và vạch tham chiếu trên thanh phổ, hợp khi bạn muốn đào sâu.</p>
     <h3>Liên kết giữa các thí nghiệm</h3>
     <p>Nguyên tố và vạch phổ đã chọn được giữ nguyên khi chuyển thí nghiệm. Ví dụ: chọn dải xanh lục ở thí nghiệm Cực quang rồi chuyển sang thí nghiệm Nguyên tử, bước chuyển mức 557,7 nm của oxygen sẽ được chuẩn bị sẵn.</p>
+    <h3>Lưu kết quả và chia sẻ</h3>
+    <p>Cuối bảng điều khiển có nút tải số liệu (CSV), tải ảnh và mở <b>phiếu thực hành</b> để in. Mỗi chế độ có địa chỉ riêng trên thanh địa chỉ: sao chép để gửi cho bạn học đúng thí nghiệm đang mở. <b>Sổ tay</b> ghi các thử thách bạn đã hoàn thành, chỉ lưu trong trình duyệt này.</p>
+    <p><a href="phieu-thuc-hanh.html" target="_blank" rel="noopener">Phiếu thực hành in trên giấy A4, kèm gợi ý đáp án cho giáo viên</a></p>
     <h3>Phím tắt</h3>
     <ul class="keys">
-      <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> chuyển thí nghiệm</li>
+      <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd> chuyển thí nghiệm</li>
       <li><kbd>Space</kbd> thao tác chính (cấp năng lượng, đưa kính phân quang vào, đổi góc nhìn)</li>
       <li><kbd>?</kbd> mở hướng dẫn · <kbd>Esc</kbd> đóng cửa sổ</li>
     </ul>
     <h3>Dùng khi không có mạng</h3>
-    <p>Sau lần mở đầu tiên có mạng, Aurora-LAB được lưu vào máy và vẫn chạy khi mất kết nối, kể cả bản tiếng Anh.</p>
+    <p>Sau lần mở đầu tiên có mạng, Aurora-LAB được lưu vào máy và vẫn chạy khi mất kết nối, kể cả bản tiếng Anh. Riêng chế độ “Cực quang ngay lúc này” cần mạng để lấy số liệu mới; khi mất mạng, nó hiện số liệu của lần tải trước kèm giờ đo.</p>
     <p>Muốn mở nhanh như một ứng dụng: trên Chrome, Edge hay điện thoại Android, bấm <b>Cài ứng dụng</b> trong menu <b>⋯</b> ở góc trên. Trên iPhone, iPad, mở bằng Safari, bấm <b>Chia sẻ</b> rồi chọn <b>Thêm vào MH chính</b>.</p>
   </div>
 </dialog>
@@ -357,13 +367,15 @@
     <blockquote class="about-quote">Thay vì chỉ tiếp nhận một kết luận có sẵn, bạn được trực tiếp tham gia vào quá trình dẫn đến kết luận ấy.</blockquote>
 
     <h3>Từ quan sát đến thấu hiểu</h3>
-    <p>Aurora-LAB tập trung vào ba nội dung có mối liên hệ chặt chẽ với nhau, cùng khai mở một trong những phương pháp quan trọng nhất mà con người sử dụng để tìm hiểu vũ trụ: nghiên cứu ánh sáng.</p>
+    <p>Aurora-LAB tập trung vào năm nội dung có mối liên hệ chặt chẽ với nhau, cùng khai mở một trong những phương pháp quan trọng nhất mà con người sử dụng để tìm hiểu vũ trụ: nghiên cứu ánh sáng.</p>
     <div class="about-cards">
       <div class="about-card"><span class="ac-n">1</span><b>Sự phát xạ photon từ nguyên tử</b><p>Điều gì xảy ra khi electron hấp thụ năng lượng và chuyển lên mức năng lượng cao hơn? Vì sao khi trở về trạng thái năng lượng thấp hơn, nguyên tử lại phát ra những photon có năng lượng xác định, tạo nên các vạch quang phổ đặc trưng?</p></div>
       <div class="about-card"><span class="ac-n">2</span><b>Cực quang và sự phát sáng của khí quyển</b><p>Những hạt mang điện, được gió Mặt Trời tiếp năng lượng, tương tác với các nguyên tử và phân tử trong khí quyển như thế nào? Vì sao độ cao và thành phần khí quyển lại góp phần tạo nên những màu sắc khác nhau của cực quang?</p></div>
       <div class="about-card"><span class="ac-n">3</span><b>Từ ngọn lửa đến quang phổ</b><p>Ánh sáng phát ra khi các nguyên tố được nung nóng có thể tiết lộ điều gì về thành phần vật chất? Bằng cách nào một vạch sáng trong quang phổ có thể trở thành dấu hiệu nhận biết một nguyên tố?</p></div>
+      <div class="about-card"><span class="ac-n">4</span><b>Đọc phổ sao</b><p>Vạch tối trong ánh sáng sao cho biết sao nóng bao nhiêu, đang tiến lại hay lùi xa, nặng bao nhiêu, và cả việc có hành tinh nào quay quanh nó hay không?</p></div>
+      <div class="about-card"><span class="ac-n">5</span><b>Từ thiên hà tới vũ trụ</b><p>Vì sao thiên hà càng xa thì vạch phổ càng dịch về phía đỏ? Và vì sao rìa các thiên hà quay nhanh đến mức sao và khí nhìn thấy được không đủ sức giữ chúng lại?</p></div>
     </div>
-    <p>Ba nội dung này cùng hướng đến một nguyên lý nền tảng: <b>ánh sáng mang theo thông tin về vật chất đã phát ra hoặc tương tác với nó.</b> Mỗi nguyên tố có hệ thống mức năng lượng và những đặc trưng quang phổ riêng. Nhờ nghiên cứu những đặc trưng ấy, các nhà khoa học có thể xác định thành phần hóa học, nhiệt độ và nhiều tính chất vật lý của những thiên thể ở cách Trái Đất hàng nghìn, thậm chí hàng triệu năm ánh sáng.</p>
+    <p>Năm nội dung này cùng hướng đến một nguyên lý nền tảng: <b>ánh sáng mang theo thông tin về vật chất đã phát ra hoặc tương tác với nó.</b> Mỗi nguyên tố có hệ thống mức năng lượng và những đặc trưng quang phổ riêng. Nhờ nghiên cứu những đặc trưng ấy, các nhà khoa học có thể xác định thành phần hóa học, nhiệt độ và nhiều tính chất vật lý của những thiên thể ở cách Trái Đất hàng nghìn, thậm chí hàng triệu năm ánh sáng.</p>
     <p>Từ một thí nghiệm nhỏ về ánh sáng trong phòng học, người học có thể tiếp cận một phương pháp nghiên cứu đã mở ra cánh cửa để con người tìm hiểu những ngôi sao, tinh vân và các thiên hà xa xôi.</p>
 
     <h3>Triết lý giáo dục phía sau Aurora-LAB</h3>
@@ -411,6 +423,12 @@
   </div>
 </dialog>
 
+<!-- ===== Sổ tay phòng lab ===== -->
+<dialog class="modal" id="dlg-log" aria-labelledby="log-title">
+  <div class="modal-head"><h2 id="log-title">Sổ tay phòng lab</h2><button type="button" class="icon-btn" data-close aria-label="Đóng">✕</button></div>
+  <div class="modal-body" id="log-body"></div>
+</dialog>
+
 <!-- ===== Kiểm tra nhanh ===== -->
 <dialog class="modal" id="dlg-quiz" aria-labelledby="quiz-title">
   <div class="modal-head"><h2 id="quiz-title">Kiểm tra nhanh</h2><button type="button" class="icon-btn" data-close aria-label="Đóng">✕</button></div>
@@ -424,13 +442,18 @@
 <script src="assets/js/fx.js"></script>
 <script src="assets/js/sim-atom.js"></script>
 <script src="assets/js/sim-aurora.js"></script>
+<script src="assets/js/aurora-live.js"></script>
 <script src="assets/js/sim-flame.js"></script>
 <script src="assets/js/sim-star.js"></script>
 <script src="assets/js/sim-binary.js"></script>
 <script src="assets/js/sim-exo.js"></script>
 <script src="assets/js/sim-hubble.js"></script>
+<script src="assets/js/sim-rot.js"></script>
+<script src="assets/js/sim-gal.js"></script>
 <script src="assets/js/codex-deep.js"></script>
 <script src="assets/js/codex.js"></script>
+<script src="assets/js/progress.js"></script>
+<script src="assets/js/export.js"></script>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/buddy.js"></script>
 <script src="assets/js/pwa.js"></script>

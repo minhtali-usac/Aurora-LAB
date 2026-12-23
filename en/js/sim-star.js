@@ -74,7 +74,7 @@
 
   const S = (AL.SimStar = {
     id: 'star',
-    mode: 'one', // chế độ phụ đăng ký trong AL.StarModes: bin (sim-binary.js) · exo (sim-exo.js) · hub (sim-hubble.js)
+    mode: 'one', // chế độ phụ đăng ký trong AL.StarModes: bin (sim-binary.js) · exo (sim-exo.js); hub và rot thuộc AL.SimGal (sim-gal.js)
     seen: {},
     cur: 'sG', ci: 4, ciF: 4, v: 0, vD: 0,
     split: false, p: 0, earthA: 1,
@@ -648,10 +648,10 @@
   };
   S.updateExplain = function () { if (this.explainEl) this.explainEl.innerHTML = this.explainHTML(); };
 
-  // Chọn chế độ: một ngôi sao · sao đôi quang phổ · săn ngoại hành tinh · định luật Hubble
+  // Chọn chế độ: một ngôi sao · sao đôi quang phổ · săn ngoại hành tinh
   S.modePick = function () {
-    const el = AL.ui.seg([['one', 'One star'], ['bin', 'Spectroscopic binary'], ['exo', 'Exoplanet hunt'], ['hub', 'Hubble’s law']], this.mode, (v) => this.setMode(v));
-    el.classList.add('seg-top', 'seg-2x2'); el.setAttribute('aria-label', 'Experiment mode');
+    const el = AL.ui.seg([['one', 'One star'], ['bin', 'Spectroscopic binary'], ['exo', 'Exoplanet hunt']], this.mode, (v) => this.setMode(v));
+    el.classList.add('seg-top', 'seg-3'); el.setAttribute('aria-label', 'Experiment mode');
     return el;
   };
   S.setMode = function (mode, quiet) {
@@ -659,7 +659,9 @@
     const old = this.M();
     if (old && old.show) old.show.call(this, false);
     this.mode = mode; this.myst = null; this.refHover = null;
-    AL.store.set({ line: null });
+    // đang đứng ở tab khác (mở bằng địa chỉ riêng): khung hình và bảng điều khiển do lúc chuyển tab dựng
+    if (!AL.app.isActive(this)) return;
+    AL.store.set({ line: null }); AL.app.syncHash();
     const q = document.getElementById('stage-q'); if (q) q.textContent = this.question;
     const cv = document.getElementById('sim'); if (cv) cv.setAttribute('aria-label', 'Experiment: ' + this.question);
     this.layout(); this.waves = [];
@@ -727,7 +729,7 @@
     if (ch.line) this.status();
     return ch.mode;
   };
-  S.enter = function () { this.status(); const m = this.M(); if (m && m.show) m.show.call(this, true); };
+  S.enter = function () { const m = this.M(); if (m && m.enter) m.enter.call(this); this.status(); if (m && m.show) m.show.call(this, true); };
   S.leave = function () { this.refHover = null; const m = this.M(); if (m && m.show) m.show.call(this, false); };
   S.accent = function () { const m = this.M(); return m ? m.accent.call(this) : this.myst ? '#ff8a2b' : this.cls().color || '#fff2e0'; };
   S.reset = function () {
@@ -736,7 +738,7 @@
     this.opt = { planck: true, earth: true, waves: true, names: true };
     const m = this.M(); if (m && m.show) m.show.call(this, false);
     this.mode = 'one'; this.seen = {};
-    for (const k of Object.keys(MODES)) MODES[k].reset.call(this);
+    for (const k of ['bin', 'exo']) MODES[k].reset.call(this);
   };
   S.peek = function () {
     const m = this.M(); if (m) return m.peek.call(this);

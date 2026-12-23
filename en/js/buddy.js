@@ -21,6 +21,7 @@
     aurora: 'Off to the polar regions! Drag “Energy of each electron” and notice: the stronger the electron, the lower the band goes and the colour changes.',
     flame: 'The flame lab! Choose a salt, look at the flame colour, then put the spectroscope in to see its “fingerprint of light”.',
     star: 'Let’s point the telescope at the stars! Pick a star class, split its light, then read the dark lines: they tell us how hot the star is and how it is moving.',
+    gal: 'Let\'s leave the Milky Way! With nothing but shifts of spectral lines, we can measure how fast the Universe expands and even weigh a whole galaxy.',
   };
   const NEXT = {
     atom: [
@@ -51,12 +52,13 @@
     binary: D.tips.binary,
     exoplanet: D.tips.exoplanet,
     hubble: D.tips.hubble,
+    rotation: D.tips.rotation,
   };
-  const CONCEPT = { atom: 'emit', aurora: 'quench', flame: 'spectra', star: 'spectra' };
-  const nextIx = { atom: 0, aurora: 0, flame: 0, star: 0, binary: 0, exoplanet: 0, hubble: 0 };
+  const CONCEPT = { atom: 'emit', aurora: 'quench', flame: 'spectra', star: 'spectra', gal: 'spectra' };
+  const nextIx = { atom: 0, aurora: 0, flame: 0, star: 0, binary: 0, exoplanet: 0, hubble: 0, rotation: 0 };
   const tab = () => (AL.store && AL.store.state.tab) || 'atom';
-  // gợi ý theo chế độ: mỗi chế độ của thí nghiệm Đọc phổ sao có bộ gợi ý riêng
-  const topic = () => (tab() === 'star' && AL.SimStar ? AL.SimStar.quizKey() : tab());
+  // gợi ý theo chế độ: mỗi chế độ của thí nghiệm Phổ sao và Thiên hà có bộ gợi ý riêng
+  const topic = () => (tab() === 'star' ? AL.SimStar.quizKey() : tab() === 'gal' ? AL.SimGal.quizKey() : tab());
 
   // ---------- Menu ----------
   let menu;
@@ -110,6 +112,7 @@
         const sp = D.sp(info.sp) || {}, E = AL.eV(info.nm), reg = AL.region(info.nm);
         const where = reg === 'VIS' ? 'visible ' + AL.colorName(info.nm) : reg === 'UV' ? 'ultraviolet, invisible to the eye' : 'infrared, invisible to the eye';
         const who = info.mol ? 'the molecule ' + info.mol : (sp.name || sp.sym || '');
+        if (s.tab === 'gal') return; // vạch của thiên hà đã dịch chuyển đỏ, thanh trạng thái giải thích rõ hơn
         if (s.tab === 'star') {
           throttled(() => say(info.tell
             ? `${fmt(info.nm, 1)} nm is a line of oxygen in Earth’s atmosphere, not of the star. That is why it does not shift when the star moves.`

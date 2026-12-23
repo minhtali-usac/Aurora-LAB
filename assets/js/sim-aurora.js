@@ -43,8 +43,9 @@
 
   const AU = (AL.SimAurora = {
     id: 'aurora',
-    question: 'Vì sao cực quang có màu xanh lục, đỏ và tím?',
-    s: 60, E: 3, flux: 0.5, view: 'section', opt: { layers: true, field: true, labels: true },
+    mode: 'lab', // 'lab': thí nghiệm · 'live': số liệu NOAA ngay lúc này (aurora-live.js)
+    get question() { return this.mode === 'live' ? 'Cực quang đang ở đâu ngay lúc này?' : 'Vì sao cực quang có màu xanh lục, đỏ và tím?'; },
+    s: 60, E: 3, flux: 0.45, labFlux: 0.45, view: 'section', opt: { layers: true, field: true, labels: true },
     wind: [], rain: [], glows: [], polar: [0, 0], wonA: false, wonB: false,
     stars: new AL.Stars(170, 11), W: 0, H: 0,
   });
@@ -111,6 +112,13 @@
     this.checkChallenge();
   };
 
+  // cường độ từng vạch theo độ cao, mỗi 10 km, so với giá trị lớn nhất (cho phần xuất số liệu)
+  AU.exportProfile = function () {
+    const mx = Math.max(...this.em.map((e) => Math.max(...e))), rows = [];
+    for (let i = 0; i < N; i += 5) rows.push([ALT[i], ...this.em.map((e) => e[i] / mx)]);
+    return { ids: LINES.map((L) => L.id), rows };
+  };
+
   AU.sampleStop = function () {
     const r = Math.random(), c = this.cdf;
     let lo = 0, hi = N - 1;
@@ -145,7 +153,7 @@
   AU.altY = function (y) { const P = this.P; return ((P.y + P.h - y) / P.h) * AXIS_TOP; };
 
   // Góc nhìn từ mặt đất: độ cao → góc ngẩng → vị trí trên trời
-  const DIST = 280, ELMAX = (62 * Math.PI) / 180;
+  const DIST = 300, ELMAX = (62 * Math.PI) / 180;
   AU.gGeom = function () {
     const C = this.col;
     return { yT: C.y + 12, yH: C.y + C.h * 0.8 };
@@ -241,6 +249,7 @@
   AU.draw = function (c, w, h, t) {
     c.fillStyle = '#020307'; c.fillRect(0, 0, w, h);
     this.drawInset(c, t);
+    if (this.mode === 'live') { this.drawLive(c); return; }
     if (this.view === 'section') this.drawSection(c, t); else this.drawGround(c, t);
   };
 
@@ -495,6 +504,7 @@
 
   // ---------- Tương tác ----------
   AU.pointer = function (type, x, y) {
+    if (this.mode === 'live') { if (type === 'move') AL.app.cursor('default'); return; }
     const inCol = x >= this.col.x && y >= this.col.y;
     let km = -1;
     if (inCol) km = this.view === 'section' ? (x >= this.P.x && x <= this.P.x + this.P.w ? this.altY(y) : -1) : this.gAlt(y);
@@ -508,6 +518,7 @@
   };
 
   AU.spectrum = function () {
+    if (this.mode === 'live') return { lines: [], refs: [], empty: 'Chế độ này dùng số liệu đo từ xa, không có quang phổ' };
     const B = 0.35 + 0.65 * this.flux;
     return {
       lines: LINES.map((L, k) => ({ id: L.id, nm: D.line(L.id).nm, I: this.tot[k] * B })),
@@ -516,10 +527,12 @@
     };
   };
 
-  AU.kp = function () { return Math.round(1 + 8 * this.flux); };
-  AU.windName = function () { const f = this.flux; return f < 0.2 ? 'yên tĩnh' : f < 0.5 ? 'hoạt động nhẹ' : f < 0.75 ? 'bão từ' : 'bão từ mạnh'; };
+  // Cường độ trên thanh trượt ứng thẳng với Kp 0–9. Tên gọi theo thang của NOAA: bão từ bắt đầu từ Kp 5 (G1), mạnh từ Kp 7 (G3)
+  AU.kp = function () { return Math.round(9 * this.flux); };
+  AU.windName = function (kp = 9 * this.flux) { const k = Math.round(kp); return k < 3 ? 'yên tĩnh' : k < 5 ? 'hoạt động nhẹ' : k < 7 ? 'bão từ' : 'bão từ mạnh'; };
 
   AU.status = function () {
+    if (this.mode === 'live') { this.statusLive(); return; }
     const G = GROUPS[this.dom], sel = AL.store.state.line, info = sel && D.line(sel);
     const peak = `Đỉnh ≈ ${Math.round(this.hp)} km · màu chủ đạo: <b style="color:${AL.rgba(G.rgb, 1)}">${G.name}</b>`;
     if (info && info.aurora) AL.app.status(AL.app.readout(sel, `${(D.sp(info.sp) || {}).sym} · ${info.alt}`), peak);
@@ -528,9 +541,10 @@
   };
 
   AU.explainHTML = function () {
+    if (this.mode === 'live') return this.explainLive();
     const T = AL.term, d = this.dom;
     const p = {
-      red: `Electron năng lượng thấp chỉ đi được tới tầng rất cao (trên 200 km), nơi không khí cực loãng. Ở đây nguyên tử O ở ${T('trạng thái giả bền', 'meta')} ¹D có đủ thời gian “chờ” khoảng 110 giây để phát vạch <b style="color:#ff6b6b">đỏ 630 nm</b> mà không bị va chạm cắt ngang.`,
+      red: `Electron năng lượng thấp chỉ đi được tới tầng rất cao (trên 200 km), nơi không khí cực loãng. Ở đây nguyên tử O ở ${T('trạng thái giả bền', 'meta')} ¹D có đủ thời gian “chờ” hơn hai phút để phát vạch <b style="color:#ff6b6b">đỏ 630 nm</b> mà không bị va chạm cắt ngang.`,
       green: `Electron dừng lại ở khoảng 100–150 km. Tại đây O phát vạch <b style="color:#7dff8a">xanh lục 557,7 nm</b>, màu cực quang hay gặp nhất. Vạch đỏ thì gần như bị ${T('dập tắt', 'quench')}: không khí ở độ cao này đã đủ dày để va chạm “cướp” năng lượng trước khi nguyên tử kịp phát sáng.`,
       violet: `Electron năng lượng rất cao đi sâu xuống khoảng 90–100 km, nơi N₂ chiếm ưu thế. Ion N₂⁺ phát ánh sáng <b style="color:#a993ff">tím-lam 391,4 / 427,8 nm</b>, còn N₂ trung hòa phát thêm dải đỏ hồng, tạo nên viền dưới màu hồng tím của những dải cực quang mạnh.`,
     }[d];
@@ -541,6 +555,7 @@
   AU.updateExplain = function () { if (this.explainEl) this.explainEl.innerHTML = this.explainHTML(); };
 
   AU.panel = function () {
+    if (this.mode === 'live') return this.panelLive();
     const ui = AL.ui, full = AL.store.state.mode === 'full', T = AL.term;
     const hTxt = () => `Hạt dừng lại, phát sáng mạnh nhất ở ≈ <b>${Math.round(this.hp)} km</b>`;
     const kTxt = () => `Kp ≈ ${this.kp()} · ${this.windName()}`;
@@ -554,6 +569,7 @@
     this.explainEl = exp.body;
     const chart = full ? this.chartEl() : null;
     return [
+      this.modePick(),
       ui.step(1, 'Năng lượng electron', null, eS, hNote),
       ui.step(2, 'Hoạt động Mặt Trời', null, fS, full ? ui.note(`Gió Mặt Trời mạnh → từ quyển bị ép sát Trái Đất và nhận nhiều năng lượng hơn → nhiều electron đổ xuống, cực quang sáng hơn, ${T('chỉ số Kp', 'kp')} tăng.`) : null),
       ui.step(3, 'Hiện trên mô phỏng', null,
@@ -577,8 +593,8 @@
 
   AU.table = function () {
     const rows = [
-      ['O-557.7', 'O ¹S → ¹D', '≈ 100–150 km', '0,74 s'],
-      ['O-630.0', 'O ¹D → ³P', '> 200 km', '≈ 110 s'],
+      ['O-557.7', 'O ¹S → ¹D', '≈ 100–150 km', '≈ 0,75 s'],
+      ['O-630.0', 'O ¹D → ³P', '> 200 km', '≈ 134 s'],
       ['N2p-427.8', 'N₂⁺ B → X', '≈ 90–110 km', '≈ 60 ns'],
       ['N2p-391.4', 'N₂⁺ B → X', '≈ 90–110 km', '≈ 60 ns'],
     ].map(([id, tr, alt, tau]) => {
@@ -632,8 +648,9 @@
     else if (this.wonA && !this.wonB && this.hp < 100) { this.wonB = true; AL.app && AL.app.win('Xuất sắc! Dải sáng xuống dưới 100 km, nơi N₂⁺ phát màu tím-lam.'); }
   };
   AU.challenge = function () {
-    if (!this.wonA) return { text: 'Làm cho cực quang chuyển sang màu đỏ', prog: null, done: false };
-    if (!this.wonB) return { text: 'Kéo dải sáng xuống dưới 100 km', prog: '1/2', done: false };
+    const act = this.mode === 'live' ? { label: 'Về thí nghiệm', fn: () => this.setMode('lab') } : null;
+    if (!this.wonA) return { text: 'Làm cho cực quang chuyển sang màu đỏ', prog: null, done: false, action: act };
+    if (!this.wonB) return { text: 'Kéo dải sáng xuống dưới 100 km', prog: '1/2', done: false, action: act };
     return { text: 'Đã hoàn thành cả hai thử thách cực quang', prog: '2/2', done: true };
   };
 
@@ -663,28 +680,30 @@
     if (this.on3d && !this.se3d) {
       try {
         const mod = await import(new URL('assets/js/sunearth3d.js', document.baseURI).href);
-        this.se3d = mod.create(document.getElementById('canvas-wrap'), () => ({ flux: this.flux, rgb: GROUPS[this.dom || 'green'].rgb, E: this.E }));
+        this.se3d = mod.create(document.getElementById('canvas-wrap'), () => ({ flux: this.flux, rgb: GROUPS[this.dom || 'green'].rgb, E: this.E, live: this.mode === 'live' ? { id: this.ovId || 0, ov: this.lv.ov, sun: this.subsolar() } : null }));
       } catch (e) { this.on3d = false; AL.app.say('Trình duyệt chưa hỗ trợ chế độ 3D (WebGL).'); }
     }
     if (!this.on3d) this.big3d = false;
     if (this.se3d) this.se3d.show(this.on3d);
     this.place3d();
-    if (this.on3d) AL.app.say('Đây là Mặt Trời, gió Mặt Trời và từ quyển trong 3D. Kéo để xoay xem từ nhiều phía, thử tăng “Hoạt động Mặt Trời” để thấy từ quyển bị ép lại và vành cực quang mở rộng!');
+    if (this.on3d && this.mode === 'live') AL.app.say('Trái Đất đang ở đúng vị trí trên quỹ đạo và đúng giờ ngày đêm của lúc này. Kéo để xoay, bấm “Phóng to” để nhìn rõ vành cực quang.');
+    else if (this.on3d) AL.app.say('Đây là Mặt Trời, gió Mặt Trời và từ quyển trong 3D. Kéo để xoay xem từ nhiều phía, thử tăng “Hoạt động Mặt Trời” để thấy từ quyển bị ép lại và vành cực quang mở rộng!');
   };
   AU.enter = function () { this.status(); this.ui3d(); if (this.se3d && this.on3d) this.se3d.show(true); };
   AU.leave = function () { if (this.b3d) this.b3d.hidden = true; if (this.se3d) this.se3d.show(false); };
-  AU.primary = function () { this.view = this.view === 'section' ? 'ground' : 'section'; this.ground = null; AL.app.refreshPanel(); this.status(); };
+  AU.primary = function () { if (this.mode === 'live') { this.loadLive(); return; } this.view = this.view === 'section' ? 'ground' : 'section'; this.ground = null; AL.app.refreshPanel(); this.status(); };
   AU.accent = function () {
     const sel = AL.store.state.line, info = sel && D.line(sel);
     if (info && info.aurora) return GROUPS[LINES.find((l) => l.id === sel).g].rgb;
     return GROUPS[this.dom].rgb;
   };
   AU.reset = function () {
-    this.view = 'section'; this.opt = { layers: true, field: true, labels: true }; this.flux = 0.5;
+    this.mode = 'lab'; this.view = 'section'; this.opt = { layers: true, field: true, labels: true }; this.flux = this.labFlux = 0.45; this.hemi = 'N'; this.map = null;
     this.wonA = false; this.wonB = false; this.setE(60); this.layout();
   };
   AU.peek = function () {
     const ui = AL.ui;
+    if (this.mode === 'live') return [ui.primary(this.lv.saved ? 'Tải lại số liệu NOAA' : 'Tải số liệu NOAA', () => this.loadLive())];
     const s = ui.slider({ value: this.s, label: 'Năng lượng electron', valueText: this.eTxt(),
       onInput: (v) => { this.setE(v); this.afterChange(); } });
     s.classList.add('compact');

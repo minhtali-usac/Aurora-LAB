@@ -50,6 +50,20 @@ Mười ảnh trong `assets/img/gal/` (chế độ *Định luật Hubble*), m�
 - Lớp Legacy Surveys · Legacy Surveys layers: **Legacy Surveys / D. Lang (Perimeter Institute)**, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([legacysurvey.org/acknowledgment](https://www.legacysurvey.org/acknowledgment/)).
 - Lớp SDSS · SDSS layer: **Sloan Digital Sky Survey**, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([sdss.org image use policy](https://www.sdss.org/collaboration/image-use-policy/)); ảnh được dựng bởi Legacy Surveys / D. Lang (Perimeter Institute) · rendered by the Legacy Surveys viewer.
 
+## Bản đồ thiên hà 3D · 3D galaxy maps (THINGS, SDSS, Legacy Surveys)
+
+Các tệp trong `assets/img/rot/` (chế độ *Đường cong quay*) do `tools/build-rot-maps.py` dựng lại: chiếu ảnh nghiêng về mặt đĩa, bỏ bớt sao nền của Ngân Hà, nén thang độ sáng.
+*The files in `assets/img/rot/` (the rotation-curve mode) are derived by `tools/build-rot-maps.py`: deprojected to face-on, foreground stars suppressed, brightness compressed.*
+
+- `*-hi.jpg` (NGC 3198, NGC 2403, DDO 154): bản đồ moment 0 và moment 1 của vạch 21 cm · 21 cm moment 0 and moment 1 maps. This work made use of THINGS, "The HI Nearby Galaxy Survey" (Walter et al. 2008), doi:10.1088/0004-6256/136/6/2563 ([dữ liệu · data](https://www2.mpia-hd.mpg.de/THINGS/Data.html)).
+- `n3198-star.jpg`, `n2403-star.jpg`, `d154-star.jpg`: **Sloan Digital Sky Survey**, dựng ảnh · rendered by Legacy Surveys / D. Lang (Perimeter Institute), CC BY 4.0.
+- `n6503-star.jpg`: **Legacy Surveys / D. Lang (Perimeter Institute)**, DR9, CC BY 4.0; màu tô lại và làm đối xứng · re-tinted and symmetrised.
+
+## Dữ liệu trực tiếp · Live data (NOAA SWPC)
+
+Chế độ *Cực quang ngay lúc này* tải dữ liệu JSON công khai từ services.swpc.noaa.gov (OVATION, chỉ số Kp, gió Mặt Trời). Sản phẩm của cơ quan liên bang Hoa Kỳ, thuộc phạm vi công cộng; NOAA không bảo trợ dự án này.
+*The Aurora-right-now mode loads public JSON data from services.swpc.noaa.gov. Works of the US federal government, in the public domain; NOAA does not endorse this project.*
+
 ## Dữ liệu khoa học · Scientific data
 
 Số liệu khoa học là dữ kiện công khai; Aurora-LAB trích dẫn nguồn như sau. Danh sách đầy đủ có trong mục *USACodex → Ứng dụng & tài liệu tham khảo* (`assets/js/data.js`).
@@ -62,5 +76,7 @@ Số liệu khoa học là dữ kiện công khai; Aurora-LAB trích dẫn ngu�
 - Slanger, T. G., & Copeland, R. A. (2003). Energetic oxygen in the upper atmosphere and the laboratory. *Chemical Reviews*, 103, 4731–4766. doi:10.1021/cr0205311.
 - Solomon, S. C., Hays, P. B., & Abreu, V. J. (1988). The auroral 6300 Å emission: Observations and modeling. *J. Geophys. Res.*, 93(A9), 9867–9882. doi:10.1029/JA093iA09p09867.
 - Fang, X., et al. (2010). Parameterization of monoenergetic electron impact ionization. *Geophys. Res. Lett.*, 37, L22106. doi:10.1029/2010GL045406.
+- Lelli, F., McGaugh, S. S., & Schombert, J. M. (2016). SPARC: Mass models for 175 disk galaxies. *The Astronomical Journal*, 152, 157. doi:10.3847/0004-6256/152/6/157. Đường cong quay · Rotation curves.
+- Newell, P. T., et al. (2014). OVATION Prime-2013. *Space Weather*, 12, 368–379. doi:10.1002/2014SW001056.
 - NOAA Space Weather Prediction Center: *Aurora*; *Planetary K-index* (swpc.noaa.gov).
 - OpenStax: *University Physics, Volume 3*; *Chemistry 2e*; *Astronomy 2e* (CC BY 4.0, openstax.org) — dùng làm tài liệu tham khảo, không sao chép nội dung · cited as references, no text reproduced.

@@ -466,7 +466,7 @@
       const effG = 1 / TAU_G / (1 / TAU_G + rate), effR = 1 / TAU_R / (1 / TAU_R + rate);
       const px = narrow ? bx : bx + bw + 30, pw = narrow ? w - 32 : w - px - 20, py = narrow ? by + bH + 14 : by;
       txt(c, 'Tỉ lệ nguyên tử kịp phát sáng', px, py + 8, { font: `600 12px ${BODY}`, color: '#e8edf5' });
-      [[effG, [110, 255, 125], 'xanh lục 557,7 nm · τ ≈ 0,74 s'], [effR, [255, 70, 70], 'đỏ 630,0 nm · τ ≈ 110 s']].forEach(([e, col, lb], i) => {
+      [[effG, [110, 255, 125], 'xanh lục 557,7 nm · τ ≈ 0,75 s'], [effR, [255, 70, 70], 'đỏ 630,0 nm · τ ≈ 134 s']].forEach(([e, col, lb], i) => {
         const y = py + (narrow ? 40 + i * 44 : 44 + i * 70);
         txt(c, lb, px, y - 12, { font: `500 11px ${BODY}`, color: AL.rgba(col, 0.95) });
         c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(px, y, pw, 16);
@@ -477,10 +477,10 @@
       txt(c, `≈ ${Math.round(300 - 200 * s.d)} km`, bx + 10, by + 14, { font: `700 12px ${MONO}`, color: '#ffb066' });
     },
     text: [
-      'Khi bị electron cực quang va vào, nguyên tử oxygen có thể lên trạng thái ¹S hoặc ¹D. Khác với trạng thái kích thích thông thường, đây là các trạng thái <b>giả bền</b>: nguyên tử phải “chờ” khá lâu mới phát sáng, khoảng <b>0,7 giây</b> với ¹S và khoảng <b>110 giây</b> với ¹D. Vạch phát ra từ chúng được gọi là vạch cấm.',
+      'Khi bị electron cực quang va vào, nguyên tử oxygen có thể lên trạng thái ¹S hoặc ¹D. Khác với trạng thái kích thích thông thường, đây là các trạng thái <b>giả bền</b>: nguyên tử phải “chờ” khá lâu mới phát sáng, khoảng <b>0,75 giây</b> với ¹S và khoảng <b>134 giây</b> với ¹D. Vạch phát ra từ chúng được gọi là vạch cấm.',
       'Trong lúc chờ, nếu nguyên tử va phải một phân tử khác (chủ yếu là N₂ và O₂), năng lượng bị lấy mất mà không sinh ra ánh sáng. Hiện tượng này gọi là <b>dập tắt do va chạm</b>. Không khí càng đặc thì va chạm càng dày, và trạng thái nào phải chờ càng lâu thì càng dễ bị dập tắt.',
     ],
-    key: 'Trên cao (khoảng 200–300 km), không khí loãng đến mức nguyên tử chờ được 110 giây: vạch đỏ 630 nm sáng lên. Ở khoảng 100–150 km chỉ trạng thái chờ ngắn ¹S còn kịp phát sáng: vạch xanh lục 557,7 nm. Vì thế cực quang thường đỏ ở trên, xanh lục ở dưới.',
+    key: 'Trên cao (khoảng 200–300 km), không khí loãng đến mức nguyên tử chờ được hơn hai phút: vạch đỏ 630 nm sáng lên. Ở khoảng 100–150 km chỉ trạng thái chờ ngắn ¹S còn kịp phát sáng: vạch xanh lục 557,7 nm. Vì thế cực quang thường đỏ ở trên, xanh lục ở dưới.',
     refs: ['slanger', 'solomon', 'nist', 'rees'],
   });
 

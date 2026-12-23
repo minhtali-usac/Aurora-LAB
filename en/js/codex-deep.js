@@ -102,7 +102,7 @@
         { h: 'Selection rules and “forbidden” lines', refs: ['chem2e', 'slanger'],
           p: [
             'Not every pair of levels connects easily. Conservation laws (especially of angular momentum, since a photon carries some) set selection rules. Transitions that break the usual rules can still happen, but millions of times more slowly or more; their lines are called forbidden lines.',
-            'The aurora’s two main colours (oxygen’s 557.7 nm and 630.0 nm) are both forbidden lines: the states that emit them live about 0.7 s and 110 s. They are hard to see in laboratories on Earth because collisions take the energy before the light can come out.',
+            'The two main colours of the aurora (oxygen\'s 557.7 nm and 630.0 nm) are both forbidden lines: the states that emit them live about 0.75 s and 134 s. They are hard to see in laboratories on Earth, because collisions take the energy away before the atoms can shine.',
           ] },
         { h: 'Spontaneous and stimulated emission', refs: ['upv3'],
           p: [
@@ -217,12 +217,12 @@
       deep: [
         { h: 'Two deciding numbers: lifetime and collision rate', refs: ['slanger', 'nist'],
           p: [
-            R`Every excited state has a characteristic lifetime $\tau$. For atomic oxygen, the $^{1}\mathrm{S}$ state (emitting 557.7 nm) has $\tau$ of about 0.7–0.8 s, while the $^{1}\mathrm{D}$ state (630.0 and 636.4 nm) has $\tau$ of about 110 s.`,
+            R`Every excited state has a characteristic lifetime $\tau$. For atomic oxygen, the $^{1}\mathrm{S}$ state (emitting 557.7 nm) has $\tau$ of about 0.75 s, while the $^{1}\mathrm{D}$ state (emitting 630.0 and 636.4 nm) has $\tau$ of about 134 s.`,
             R`Let $\nu$ be the number of collisions an atom has per second. If $\nu\tau$ is much less than 1, the atom usually manages to shine; if $\nu\tau$ is much greater than 1, it is almost certainly quenched first. The denser the gas, the larger $\nu$.`,
           ] },
         { h: 'How quickly does the atmosphere thin out?', refs: ['rees'],
           p: [
-            'Air density falls very fast with height: at about 100 km it is only around a millionth of that at the ground, and by about 300 km it is thinner again by thousands to tens of thousands of times. So an atom’s collision rate drops from roughly thousands per second near 100 km to less than about one per second a few hundred kilometres up. That is why a state that “waits 110 seconds” only survives very high up.',
+            'Air density falls very quickly with altitude: at about 100 km it is only around a millionth of its value at the ground, and by about 300 km it is thousands to tens of thousands of times thinner still. An atom\'s collision rate therefore drops from thousands per second near 100 km to less than about one per second at a few hundred kilometres. That is why the state that “waits more than two minutes” survives only in the very high layers.',
           ] },
         { h: 'Who “steals” the energy?', refs: ['slanger', 'solomon'],
           p: [

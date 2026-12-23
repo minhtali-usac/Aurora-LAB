@@ -1,7 +1,7 @@
 {
   "name": "Aurora-LAB · Emission and the Aurora",
   "short_name": "Aurora-LAB",
-  "description": "The USAC Astronomy Club's virtual lab: atoms emitting photons, the aurora by altitude, flames and the spectroscope.",
+  "description": "The USAC Astronomy Club virtual laboratory: atoms emitting photons, aurora by altitude, flames, starlight and galaxies.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "./",

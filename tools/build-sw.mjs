@@ -10,7 +10,7 @@ const read = (p) => readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
 const ls = (dir, ext) => readdirSync(dir).filter((f) => f.endsWith(ext)).map((f) => `${dir}/${f}`);
 
 // ---------- Khung ứng dụng (cùng nguồn) ----------
-const PAGES = ['index.html', 'en/index.html'];
+const PAGES = ['index.html', 'phieu-thuc-hanh.html', 'en/index.html', 'en/phieu-thuc-hanh.html'];
 const files = new Set([
   ...PAGES,
   'manifest.webmanifest', 'en/manifest.webmanifest',
@@ -18,6 +18,7 @@ const files = new Set([
   ...ls('assets/js', '.js'), ...ls('en/js', '.js'),
   ...ls('assets/img', '.png'),
   ...ls('assets/img/gal', '.jpg'), // ảnh thật của các thiên hà (chế độ Định luật Hubble)
+  ...ls('assets/img/rot', '.jpg'), // bản đồ mặt đĩa của các thiên hà (chế độ Đường cong quay)
 ]);
 // mọi tệp cục bộ mà trang trỏ tới (ví dụ ảnh mã QR tài trợ)
 for (const page of PAGES) {

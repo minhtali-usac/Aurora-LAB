@@ -1,5 +1,5 @@
 // TỰ SINH bởi tools/build-en.mjs — đừng sửa tay.
-/* Aurora-LAB — Mô phỏng 4, chế độ ĐỊNH LUẬT HUBBLE (mở rộng AL.SimStar của sim-star.js)
+/* Aurora-LAB — Mô phỏng 5, chế độ ĐỊNH LUẬT HUBBLE (dùng khung của sim-star.js, chạy trong AL.SimGal)
  * Câu hỏi: Vũ trụ có đang giãn nở không?
  * Mỗi thiên hà có vận tốc lùi xa v (km/s) và khoảng cách D (Mpc) theo Freedman và cs. (2001), xem data.js.
  * Phổ thiên hà: phổ một sao 5 000 K với độ đậm vạch kiểu sao G–K (minh họa ánh sáng tổng hợp của hàng tỉ sao già),

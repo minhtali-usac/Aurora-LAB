@@ -19,13 +19,13 @@
       note: 'Oxygen (Z = 8, cấu hình 1s²2s²2p⁴). Cấu hình 2p⁴ cho ba số hạng ³P, ¹D và ¹S. Các chuyển mức ¹S → ¹D (557,7 nm) và ¹D → ³P (630,0 nm) là chuyển mức cấm, nên hai trạng thái kích thích này có thời gian sống dài; đây chính là nguồn gốc hai màu đặc trưng của cực quang.',
       levels: [
         { id: '3P', t: '³P', tl: '2p⁴ ³P (cơ bản)', E: 0 },
-        { id: '1D', t: '¹D', tl: '2p⁴ ¹D', E: 1.967, x: 0.4, meta: true, tau: '≈ 110 s' },
-        { id: '1S', t: '¹S', tl: '2p⁴ ¹S', E: 4.19, x: 0.6, meta: true, tau: '≈ 0,74 s' },
+        { id: '1D', t: '¹D', tl: '2p⁴ ¹D', E: 1.967, x: 0.4, meta: true, tau: '≈ 134 s' },
+        { id: '1S', t: '¹S', tl: '2p⁴ ¹S', E: 4.19, x: 0.6, meta: true, tau: '≈ 0,75 s' },
       ],
       trans: [
-        { u: '1S', l: '1D', nm: 557.7, p: 0.95, name: 'vạch xanh lục cực quang', d: 'Màu cực quang phổ biến nhất. Đây là vạch cấm: trạng thái ¹S có thời gian sống khoảng 0,74 s trước khi phát xạ.' },
+        { u: '1S', l: '1D', nm: 557.7, p: 0.95, name: 'vạch xanh lục cực quang', d: 'Màu cực quang phổ biến nhất. Đây là vạch cấm: trạng thái ¹S có thời gian sống khoảng 0,75 s trước khi phát xạ.' },
         { u: '1S', l: '3P', nm: 297.2, p: 0.05, d: 'Vạch tử ngoại, rất hiếm xảy ra.' },
-        { u: '1D', l: '3P', nm: 630.0, p: 0.76, name: 'vạch đỏ cực quang', d: 'Trạng thái ¹D có thời gian sống khoảng 110 s, nên chỉ phát xạ được ở độ cao lớn (> 200 km), nơi mật độ khí đủ thấp để năng lượng kích thích không bị mất qua va chạm.' },
+        { u: '1D', l: '3P', nm: 630.0, p: 0.76, name: 'vạch đỏ cực quang', d: 'Trạng thái ¹D có thời gian sống khoảng 134 s, nên chỉ phát xạ được ở độ cao lớn (> 200 km), nơi mật độ khí đủ thấp để năng lượng kích thích không bị mất qua va chạm.' },
         { u: '1D', l: '3P', nm: 636.4, p: 0.24, d: 'Vạch đỏ yếu hơn, cùng xuất phát từ ¹D như vạch 630,0 nm nhưng kết thúc ở mức con ³P₁.' },
       ],
     },
@@ -401,6 +401,26 @@
   };
   const GAL_ORDER = Object.keys(galaxies);
 
+  // ---------- Đường cong quay (chế độ “Đường cong quay”) ----------
+  // Cơ sở dữ liệu SPARC (Lelli, McGaugh & Schombert, 2016): khoảng cách D (Mpc), góc nghiêng inc (độ), độ sáng ở 3,6 µm L và
+  // khối lượng hydrogen trung hòa MHI (10⁹ lần Mặt Trời), thang dài đĩa sao Rd (kpc).
+  // rc: từng điểm đo [R (kpc), V đo được, sai số, V do khí, V do sao khi Υ⋆ = 1 M☉/L☉] (km/s); V khí đã nhân 1,33 để kể cả helium.
+  const rotgals = {
+    n3198: { sym: 'NGC 3198', name: 'NGC 3198', vi: 'thiên hà xoắn ốc, chòm Đại Hùng', D: 13.8, inc: 73, L: 38.279, MHI: 10.869, Rd: 3.14, color: '#9fd0ff',
+      orig: 'Daigle và cs. (2006); Begeman và cs. (1991)',
+      rc: [[0.32,24.4,35.9,0,63.28],[0.64,43.3,16.3,0,73.66],[0.96,45.5,16.1,0,78.98],[1.28,58.5,15.4,0.35,82.7],[1.61,68.8,7.61,0.15,84.22],[1.93,76.9,10.3,-0.05,83.17],[2.24,82,8.09,-0.47,87.04],[2.57,86.9,7.6,-0.95,88.91],[2.89,97.6,3.03,-1.43,88.98],[3.21,100,5.31,-1.14,93.81],[3.54,107,7.51,-0.39,101.22],[3.85,113,7.32,0.36,108.53],[4.17,117,5.21,1.52,115.51],[4.5,119,5.67,3.07,120.51],[4.82,127,5.39,4.63,125.42],[5.15,132,4.34,6.02,129.4],[5.46,134,2.36,7.16,133.15],[5.78,137,0.89,8.31,136.45],[6.1,140,2.84,9.46,139.41],[6.43,142,0.88,10.61,141.85],[6.74,144,1.23,11.77,142.32],[7.06,146,1.57,12.87,140.94],[8.04,147,3,16.39,135.68],[9.04,148,3,20.03,130.79],[10.04,152,2,23.68,128.1],[11.04,155,2,27.08,126.67],[12.05,156,2,30.11,124.98],[14.05,157,2,34.48,118.12],[16.07,153,2,36.43,108.22],[18.13,153,2,37.76,101.1],[20.05,154,2,39.83,96.4],[22.12,153,2,40.92,91.56],[24.03,150,2,41.77,87.03],[26.1,149,2,43.71,82.67],[28.16,148,2,45.41,79.06],[30.08,146,2,45.29,76.07],[32.14,147,2,44.56,73.27],[34.06,148,2,44.81,70.91],[36.12,148,2,45.9,68.62],[38.19,149,2,46.75,66.59],[40.1,150,2,47.48,64.84],[42.17,150,3,48.93,63.1],[44.08,149,3,47.84,61.63]] },
+    n2403: { sym: 'NGC 2403', name: 'NGC 2403', vi: 'thiên hà xoắn ốc, chòm Lộc Báo', D: 3.16, inc: 63, L: 10.041, MHI: 3.199, Rd: 1.39, color: '#8fe3d0',
+      orig: 'Daigle và cs. (2006); Fraternali và cs. (2002)',
+      rc: [[0.16,24.5,2.83,0,23.21],[0.26,35.3,2.46,0,35.33],[0.36,43.2,1.12,1.92,46.97],[0.46,52,1.25,2.29,56.68],[0.56,60.9,2.93,2.64,63.77],[0.66,65.8,1.25,3,67.56],[0.76,71.7,1.25,3.34,70.83],[0.86,74.6,1.6,3.68,72.8],[0.96,74.6,1.03,4.02,74.87],[1.06,76.6,1.12,4.37,77.12],[1.16,78.5,1.6,4.75,79.47],[1.27,83.4,1.8,5.15,82.18],[1.36,86.4,1.6,5.51,85.19],[1.47,87.4,1.41,5.76,87.94],[1.57,90.3,1.41,5.98,90.77],[1.67,93.3,1.6,6.21,93.98],[1.77,93.3,1.41,6.42,96.86],[1.87,95.2,1.25,6.61,99.21],[1.97,97.2,1.6,6.81,101.42],[2.08,99.1,2.02,7.01,103.79],[2.18,98.2,2.02,7.27,106.07],[2.28,98.2,1.6,7.54,106.73],[2.37,98.2,1,7.81,106.19],[2.47,97.2,1.12,8.25,105.57],[2.57,98.2,1.41,8.77,105.08],[2.68,98.2,1.12,9.31,104.39],[2.78,98.2,1.6,9.95,103.8],[2.88,99.1,2.69,10.97,103.16],[2.98,100,2.69,11.96,102.68],[3.08,102,3.16,13.06,102.46],[3.19,101,3.4,14.06,102.29],[3.29,101,3.4,15.05,102.51],[3.39,103,2.93,16.15,102.82],[3.49,107,2.46,17.15,103.06],[3.59,110,2.46,18.14,102.95],[3.69,112,3.4,19.24,103.12],[3.79,114,5.1,20.24,102.93],[3.9,118,5.1,21.03,102.5],[3.99,118,4.85,21.83,101.99],[4.47,118,5.36,25.72,99.49],[4.97,121,2.57,27.81,97.06],[5.47,124,0.22,29.41,94.4],[5.96,125,0.88,30.7,91.13],[6.46,126,0.45,31.7,87.9],[6.96,126,0.55,33.29,84.95],[7.45,126,0.45,34.99,81.98],[7.95,126,0.24,36.58,79.11],[8.45,127,1.45,38.38,76.42],[8.94,128,1.12,39.97,74.09],[9.44,128,1.68,41.47,71.75],[9.94,127,2.56,42.57,69.58],[10.43,127,1.24,43.96,67.61],[10.93,128,0.21,45.06,65.75],[11.43,130,1.13,45.76,64.12],[11.92,130,2.23,46.15,62.55],[12.42,132,2.68,46.65,61.06],[12.92,133,2.68,46.95,59.67],[13.42,133,3.37,46.75,58.37],[13.91,133,3.81,46.25,57.26],[14.41,133,2.56,45.95,56.12],[14.91,134,0.56,45.66,55.05],[15.4,134,0.79,45.26,54.06],[15.9,133,0.67,44.76,53.11],[16.4,134,2.35,44.16,52.26],[16.89,134,4.13,43.36,51.43],[17.39,136,3.91,42.67,50.61],[17.89,136,6.38,41.87,49.84],[18.38,135,8.39,41.07,49.16],[18.88,133,7.83,40.27,48.46],[19.38,134,6.26,39.87,47.78],[19.87,136,5.6,39.87,47.15],[20.37,135,5.24,39.87,46.52],[20.87,134,3.12,39.87,45.97]] },
+    n6503: { sym: 'NGC 6503', name: 'NGC 6503', vi: 'thiên hà xoắn ốc nhỏ, chòm Thiên Long', D: 6.26, inc: 74, L: 12.845, MHI: 1.744, Rd: 2.16, color: '#ffd08a',
+      orig: 'Begeman và cs. (1991)',
+      rc: [[0.76,77,10,4.04,70.72],[1.52,100,5,7.62,123.17],[2.28,110,2,9.72,142.64],[3.04,118,2,12.42,134.42],[3.79,121,2,13.35,121.97],[4.55,121,2,14.78,111.53],[5.31,117,2,17.55,103.23],[6.07,116,2,19.2,96.65],[6.83,116,2,20.33,91.96],[7.59,116,2,21.66,87.62],[8.35,115,1,22.79,83.25],[9.11,115,1,23.92,79.58],[9.86,116,1,24.84,76.81],[10.64,117,1,25.46,74.18],[11.38,117,1,26.38,71.5],[12.12,118,1,27.2,69.18],[12.86,117,1,28.13,67.04],[13.7,116,1,28.74,64.84],[14.44,115,1,28.64,63.05],[15.18,117,1,28.33,61.39],[15.91,116,1,28.13,59.88],[16.65,115,2,28.33,58.45],[17.49,115,2,28.23,56.93],[18.23,115,2,27.82,55.71],[18.97,114,2,27.2,54.55],[19.71,115,2,26.9,53.46],[20.45,114,2,26.69,52.44],[21.29,116,2,26.49,51.35],[22.03,115,3,26.18,50.44],[22.76,118,4,25.87,49.61],[23.5,115,10,25.46,48.79]] },
+    d154: { sym: 'DDO 154', name: 'DDO 154', vi: 'thiên hà lùn giàu khí, chòm Lạp Khuyển', D: 4.04, inc: 64, L: 0.053, MHI: 0.275, Rd: 0.37, color: '#d6a6ff',
+      orig: 'Begeman và cs. (1991); Carignan & Beaulieu (1989)',
+      rc: [[0.49,13.8,1.6,3.74,12.31],[0.99,21.6,0.8,7.46,14.55],[1.48,28.9,0.7,10.87,12.95],[1.97,34.3,0.5,13.32,11.54],[2.47,38.2,0.4,14.77,10.18],[2.96,42,0.2,16.2,9.16],[3.46,44.6,0.2,17.6,8.37],[3.95,46.3,0.2,17.91,7.77],[4.44,47.4,0.3,17.48,7.29],[4.94,48.2,0.6,16.93,6.89],[5.43,47.4,0.7,16.28,6.55],[5.92,45.5,1.3,15.64,6.26]] },
+  };
+  const ROT_ORDER = Object.keys(rotgals);
+
   const terms = {
     photon: 'Hạt ánh sáng: một “gói” năng lượng $E = \\dfrac{hc}{\\lambda}$. Bước sóng λ quyết định màu.',
     electron: 'Hạt mang điện âm ở lớp vỏ nguyên tử; chỉ được ở những mức năng lượng nhất định.',
@@ -410,7 +430,7 @@
     eV: 'Electronvolt, đơn vị năng lượng rất nhỏ: $1\\ \\mathrm{eV} = 1{,}602 \\times 10^{-19}\\ \\mathrm{J}$.',
     keV: 'Kilo-electronvolt = 1000 eV, cỡ năng lượng của electron lao vào khí quyển tạo cực quang.',
     wavelength: 'Khoảng cách giữa hai đỉnh sóng ánh sáng. Mắt người thấy được khoảng 380–780 nm.',
-    meta: 'Trạng thái kích thích có thời gian sống dài (từ mili-giây tới hàng trăm giây) do chuyển mức về trạng thái thấp hơn bị quy tắc chọn lọc hạn chế; vạch phát ra gọi là vạch cấm.',
+    meta: 'Trạng thái kích thích có thời gian sống dài hơn hẳn bình thường (từ cỡ micro-giây ở Sr, Ba tới hơn hai phút ở oxygen) do chuyển mức về trạng thái thấp hơn bị quy tắc chọn lọc hạn chế; vạch phát ra gọi là vạch cấm.',
     uv: 'Tử ngoại (UV): ánh sáng có λ < 380 nm, mắt người không thấy.',
     ir: 'Hồng ngoại (IR): ánh sáng có λ > 780 nm, mắt người không thấy.',
     solarwind: 'Dòng plasma (chủ yếu proton và electron) thổi liên tục từ Mặt Trời, tốc độ thường khoảng 300–800 km/s. Nó không lao thẳng xuống khí quyển mà “nạp” năng lượng cho từ quyển.',
@@ -449,6 +469,13 @@
     hubblelaw: 'Định luật Hubble: thiên hà càng xa thì lùi ra xa càng nhanh, v = H₀ · D. Đây là bằng chứng vũ trụ đang giãn nở.',
     hubbleconst: 'Hằng số Hubble H₀: tốc độ giãn nở của vũ trụ hiện nay, tính bằng km/s cho mỗi megaparsec khoảng cách (1 Mpc ≈ 3,26 triệu năm ánh sáng).',
     standardcandle: 'Ngọn nến chuẩn: thiên thể biết trước độ sáng thật, như sao biến quang Cepheid hay siêu tân tinh loại Ia. So độ sáng thật với độ sáng nhìn thấy, ta suy ra khoảng cách mà không cần tới dịch chuyển đỏ.',
+    rotcurve: 'Đường cong quay: đồ thị vận tốc quay của sao và khí theo khoảng cách tới tâm thiên hà.',
+    darkmatter: 'Vật chất tối: thành phần không phát ra, cũng không hấp thụ ánh sáng, chỉ được nhận ra qua lực hấp dẫn. Bản chất của nó đến nay vẫn chưa rõ.',
+    line21: 'Vạch 21 cm: sóng vô tuyến bước sóng 21,106 cm do nguyên tử hydrogen trung hòa phát ra khi spin của electron đảo chiều so với proton. Nhờ nó, ta thấy được khí lạnh ở rất xa phía ngoài đĩa sao.',
+    masslight: 'Tỉ số khối lượng trên độ sáng Υ⋆: mỗi đơn vị độ sáng (tính theo Mặt Trời) ứng với bao nhiêu lần khối lượng Mặt Trời. Ở bước sóng 3,6 µm, các mô hình sao cho Υ⋆ khoảng 0,5.',
+    halo: 'Quầng vật chất tối: vùng gần như hình cầu, rộng hơn nhiều so với đĩa sao, bao quanh thiên hà.',
+    ovation: 'OVATION: mô hình của NOAA ước lượng khả năng nhìn thấy cực quang ở từng nơi, tính từ số đo gió Mặt Trời của vệ tinh nằm giữa Trái Đất và Mặt Trời.',
+    bz: 'Bz: thành phần bắc – nam của từ trường trong gió Mặt Trời. Khi Bz âm (hướng về phía nam), nó nối được với từ trường Trái Đất nên năng lượng dễ truyền vào từ quyển.',
   };
 
   const quiz = {
@@ -471,7 +498,7 @@
         a: ['xuống thấp hơn', 'lên cao hơn', 'giữ nguyên độ cao', 'biến mất'], c: 0,
         why: 'Electron càng nhiều năng lượng càng đi sâu vào lớp khí dày đặc hơn trước khi dừng lại, nên vùng phát sáng nằm thấp hơn.' },
       { q: 'Vì sao vạch đỏ 630 nm chỉ xuất hiện ở trên cao (> 200 km)?',
-        a: ['Vì trên cao nhiệt độ cao hơn', 'Vì trạng thái ¹D phải chờ ~110 s; ở thấp nó bị va chạm làm mất năng lượng trước khi kịp phát sáng', 'Vì Mặt Trời có màu đỏ', 'Vì ở dưới thấp không có oxygen'], c: 1,
+        a: ['Vì trên cao nhiệt độ cao hơn', 'Vì trạng thái ¹D phải chờ hơn 2 phút (~134 s); ở thấp nó bị va chạm làm mất năng lượng trước khi kịp phát sáng', 'Vì Mặt Trời có màu đỏ', 'Vì ở dưới thấp không có oxygen'], c: 1,
         why: 'Ở thấp, không khí dày nên nguyên tử bị va chạm liên tục: vạch đỏ bị “dập tắt”. Chỉ ở trên cao, nơi rất loãng, nó mới kịp phát sáng.' },
     ],
     flame: [
@@ -535,6 +562,17 @@
         a: ['Tuổi của vũ trụ, cỡ 14 tỉ năm', 'Khoảng cách tới thiên hà xa nhất', 'Tuổi của Mặt Trời', 'Tốc độ ánh sáng'], c: 0,
         why: '1/H₀ là thời gian để các thiên hà đi tới khoảng cách hiện nay nếu vũ trụ luôn giãn nở với tốc độ này: 977,8 / 70 ≈ 14 tỉ năm, gần với tuổi 13,8 tỉ năm tính từ bức xạ nền vi sóng.' },
     ],
+    rotation: [
+      { q: 'Nếu hầu hết khối lượng thiên hà nằm ở vùng sáng gần tâm, vận tốc quay ở rất xa tâm phải thế nào?',
+        a: ['Giảm dần theo khoảng cách, giống các hành tinh quanh Mặt Trời', 'Tăng mãi theo khoảng cách', 'Bằng 0', 'Không đổi'], c: 0,
+        why: 'Ở ngoài vùng chứa gần hết khối lượng, V = √(GM/R) với M gần như không đổi, nên V giảm khi R tăng. Sao Hải Vương quay chậm hơn Trái Đất cũng vì vậy.' },
+      { q: 'Ở rìa một thiên hà, vận tốc quay không đổi khi R tăng gấp đôi. Khối lượng nằm trong bán kính R thay đổi thế nào?',
+        a: ['Tăng gấp đôi', 'Không đổi', 'Giảm một nửa', 'Tăng gấp bốn'], c: 0,
+        why: 'M(R) ≈ V²R/G: V không đổi thì M tỉ lệ thuận với R. Ánh sáng ở ngoài đó gần như đã hết, nên phần khối lượng tăng thêm là thứ ta không nhìn thấy.' },
+      { q: 'Đĩa thiên hà nghiêng i = 73°. Vạch 21 cm ở hai bên tâm lệch nhau ứng với 2 × 143 km/s. Vận tốc quay thật khoảng bao nhiêu?',
+        a: ['Khoảng 150 km/s', 'Khoảng 143 km/s', 'Khoảng 286 km/s', 'Khoảng 42 km/s'], c: 0,
+        why: 'Hiệu ứng Doppler chỉ đo phần vận tốc dọc hướng nhìn: V · sin i = 143 km/s, nên V = 143 / sin 73° ≈ 150 km/s.' },
+    ],
   };
 
   const tips = {
@@ -549,6 +587,7 @@
       'Bấm vào một dải sáng để xem vạch phổ của nó.',
       'Chuyển sang “Từ mặt đất” để xem cực quang như khi đứng ngắm thật.',
       'Gió Mặt Trời mạnh hơn sẽ ép từ quyển lại gần Trái Đất hơn.',
+      'Chuyển sang “Ngay lúc này” ở đầu bảng điều khiển để xem vành cực quang thật theo số liệu NOAA.',
     ],
     flame: [
       'Kéo lăng kính lên tia sáng, hoặc bấm “Qua kính phân quang”.',
@@ -580,6 +619,12 @@
       'Cặp vạch Ca II H và K ở rìa tím là dấu hiệu dễ nhận nhất: với thiên hà xa nhất, chúng trượt tới khoảng 433–437 nm.',
       'Vạch O₂ của khí quyển Trái Đất (686,7 và 759,4 nm) không dịch theo thiên hà: đừng khớp nhầm vào chúng.',
       'Đo cả thiên hà gần (M81) lẫn rất xa: ở gần, chuyển động riêng làm điểm đo lệch khỏi đường thẳng v = H₀ · D.',
+    ],
+    rotation: [
+      'Kéo vị trí khe đo từ tâm ra rìa và nhìn ô vạch 21 cm: hai bên tâm dịch ngược chiều nhau vì một bên tiến lại, một bên lùi xa.',
+      'Đo cả vùng rất xa tâm, nơi gần như không còn sao: đó là chỗ đường cong quay gây bất ngờ nhất.',
+      'Thử kéo Υ⋆ lên cao để chỉ dùng sao và khí: vùng trong vọt quá số đo mà vùng ngoài vẫn thiếu.',
+      'Bật quầng vật chất tối, chỉnh V∞ cho khớp vùng ngoài trước, rồi chỉnh Rc cho khớp vùng trong.',
     ],
   };
 
@@ -623,6 +668,14 @@
     hubble1929:{ kind: 'paper', au: 'Hubble, E.', y: '1929', t: 'A relation between distance and radial velocity among extra-galactic nebulae', src: 'Proceedings of the National Academy of Sciences, 15(3), 168–173', doi: '10.1073/pnas.15.3.168', use: 'Bài báo gốc về quan hệ vận tốc – khoảng cách của các thiên hà.' },
     freedman2001:{ kind: 'paper', au: 'Freedman, W. L., Madore, B. F., Gibson, B. K., và cs.', y: '2001', t: 'Final results from the Hubble Space Telescope Key Project to measure the Hubble constant', src: 'The Astrophysical Journal, 553(1), 47–72', doi: '10.1086/320638', use: 'Khoảng cách Cepheid (bảng 4), vận tốc (bảng 5), siêu tân tinh loại Ia (bảng 6), cụm thiên hà Tully–Fisher (bảng 7); H₀ = 72 ± 8 km/s/Mpc.' },
     planck2018:{ kind: 'paper', au: 'Planck Collaboration: Aghanim, N., Akrami, Y., Ashdown, M., và cs.', y: '2020', t: 'Planck 2018 results. VI. Cosmological parameters', src: 'Astronomy & Astrophysics, 641, A6', doi: '10.1051/0004-6361/201833910', use: 'Tuổi vũ trụ khoảng 13,8 tỉ năm, tính từ bức xạ nền vi sóng.' },
+    lelli2016: { kind: 'data', au: 'Lelli, F., McGaugh, S. S., & Schombert, J. M.', y: '2016', t: 'SPARC: Mass models for 175 disk galaxies with Spitzer photometry and accurate rotation curves', src: 'The Astronomical Journal, 152(6), 157', doi: '10.3847/0004-6256/152/6/157', use: 'Số liệu đường cong quay, độ sáng 3,6 µm, khối lượng khí của NGC 3198, NGC 2403, NGC 6503 và DDO 154.' },
+    walter2008:{ kind: 'data', au: 'Walter, F., Brinks, E., de Blok, W. J. G., Bigiel, F., Kennicutt, R. C., Jr., Thornley, M. D., & Leroy, A.', y: '2008', t: 'THINGS: The H I Nearby Galaxy Survey', src: 'The Astronomical Journal, 136(6), 2563–2647', doi: '10.1088/0004-6256/136/6/2563', use: 'Bản đồ khí hydrogen và trường vận tốc (kính vô tuyến VLA) dựng nên khung 3D của NGC 3198, NGC 2403 và DDO 154.' },
+    begeman1991:{ kind: 'paper', au: 'Begeman, K. G., Broeils, A. H., & Sanders, R. H.', y: '1991', t: 'Extended rotation curves of spiral galaxies: Dark haloes and modified dynamics', src: 'Monthly Notices of the Royal Astronomical Society, 249(3), 523–537', doi: '10.1093/mnras/249.3.523', use: 'Đường cong quay đo bằng vạch 21 cm và mô hình quầng vật chất tối đẳng nhiệt.' },
+    rubin1970:{ kind: 'paper', au: 'Rubin, V. C., & Ford, W. K., Jr.', y: '1970', t: 'Rotation of the Andromeda Nebula from a spectroscopic survey of emission regions', src: 'The Astrophysical Journal, 159, 379', doi: '10.1086/150317', use: 'Đo vận tốc quay của thiên hà Tiên Nữ bằng quang phổ.' },
+    milgrom1983:{ kind: 'paper', au: 'Milgrom, M.', y: '1983', t: 'A modification of the Newtonian dynamics as a possible alternative to the hidden mass hypothesis', src: 'The Astrophysical Journal, 270, 365', doi: '10.1086/161130', use: 'Một hướng giải thích khác: sửa định luật động lực học thay vì thêm vật chất tối.' },
+    newell2014:{ kind: 'paper', au: 'Newell, P. T., Liou, K., Zhang, Y., Sotirelis, T., Paxton, L. J., & Mitchell, E. J.', y: '2014', t: 'OVATION Prime-2013: Extension of auroral precipitation model to higher disturbance levels', src: 'Space Weather, 12(6), 368–379', doi: '10.1002/2014SW001056', use: 'Mô hình vành cực quang OVATION.' },
+    swpcData:{ kind: 'data', au: 'NOAA Space Weather Prediction Center', y: 'truy cập 12/2026', t: 'Aurora – 30 Minute Forecast; Planetary K-index; Real Time Solar Wind (dữ liệu JSON)', src: 'services.swpc.noaa.gov', url: 'https://www.swpc.noaa.gov/products/aurora-30-minute-forecast', use: 'Số liệu thời gian thực của chế độ “Ngay lúc này”.' },
+    swpcTips:{ kind: 'web', au: 'NOAA Space Weather Prediction Center', y: 'truy cập 12/2026', t: 'Tips on viewing the aurora', src: 'swpc.noaa.gov', url: 'https://www.swpc.noaa.gov/content/tips-viewing-aurora', use: 'Quan hệ gần đúng giữa Kp và vĩ độ địa từ của mép vành cực quang.' },
   };
   const REF_ORDER = Object.keys(refs);
   REF_ORDER.forEach((k, i) => { refs[k].id = k; refs[k].n = i + 1; });
@@ -663,9 +716,9 @@
 
   AL.DATA = {
     species, flame, FLAME_ORDER, extra, aurora, terms, quiz, tips, index, refs, REF_ORDER,
-    stars, STAR_ORDER, starLines, binaries, BIN_ORDER, planets, EXO_ORDER, galaxies, GAL_ORDER,
+    stars, STAR_ORDER, starLines, binaries, BIN_ORDER, planets, EXO_ORDER, galaxies, GAL_ORDER, rotgals, ROT_ORDER,
     line: (id) => index[id],
-    sp: (id) => species[id] || extra[id] || starSpecies[id] || stars[id] || binaries[id] || planets[id] || galaxies[id],
+    sp: (id) => species[id] || extra[id] || starSpecies[id] || stars[id] || binaries[id] || planets[id] || galaxies[id] || rotgals[id],
     lineId: lid,
   };
 })();

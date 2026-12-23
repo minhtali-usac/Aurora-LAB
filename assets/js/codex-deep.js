@@ -101,7 +101,7 @@
         { h: 'Quy tắc chọn lọc và vạch “cấm”', refs: ['chem2e', 'slanger'],
           p: [
             'Không phải cặp mức nào cũng dễ dàng chuyển cho nhau. Các định luật bảo toàn (đặc biệt là bảo toàn mômen động lượng, vì photon mang theo một lượng mômen động lượng) đặt ra các quy tắc chọn lọc. Chuyển mức vi phạm các quy tắc thông thường vẫn có thể xảy ra nhưng chậm hơn hàng triệu lần trở lên; vạch phát ra gọi là vạch cấm.',
-            'Hai màu chính của cực quang (557,7 nm và 630,0 nm của oxygen) đều là vạch cấm: trạng thái phát ra chúng sống khoảng 0,7 s và 110 s. Trên Trái Đất ta khó thấy chúng trong phòng thí nghiệm, vì va chạm đã lấy mất năng lượng trước khi kịp phát sáng.',
+            'Hai màu chính của cực quang (557,7 nm và 630,0 nm của oxygen) đều là vạch cấm: trạng thái phát ra chúng sống khoảng 0,75 s và 134 s. Trên Trái Đất ta khó thấy chúng trong phòng thí nghiệm, vì va chạm đã lấy mất năng lượng trước khi kịp phát sáng.',
           ] },
         { h: 'Phát xạ tự phát và phát xạ kích thích', refs: ['upv3'],
           p: [
@@ -216,12 +216,12 @@
       deep: [
         { h: 'Hai con số quyết định: thời gian sống và tần suất va chạm', refs: ['slanger', 'nist'],
           p: [
-            R`Mỗi trạng thái kích thích có một thời gian sống $\tau$ đặc trưng. Với oxygen nguyên tử, trạng thái $^{1}\mathrm{S}$ (phát 557,7 nm) có $\tau$ khoảng 0,7–0,8 s, còn trạng thái $^{1}\mathrm{D}$ (phát 630,0 và 636,4 nm) có $\tau$ khoảng 110 s.`,
+            R`Mỗi trạng thái kích thích có một thời gian sống $\tau$ đặc trưng. Với oxygen nguyên tử, trạng thái $^{1}\mathrm{S}$ (phát 557,7 nm) có $\tau$ khoảng 0,75 s, còn trạng thái $^{1}\mathrm{D}$ (phát 630,0 và 636,4 nm) có $\tau$ khoảng 134 s.`,
             R`Gọi $\nu$ là số lần một nguyên tử va chạm mỗi giây. Nếu $\nu\tau$ nhỏ hơn 1 nhiều, nguyên tử thường kịp phát sáng; nếu $\nu\tau$ lớn hơn 1 nhiều, nó gần như chắc chắn bị dập tắt trước. Khí càng đặc thì $\nu$ càng lớn.`,
           ] },
         { h: 'Khí quyển loãng đi nhanh thế nào?', refs: ['rees'],
           p: [
-            'Mật độ không khí giảm rất nhanh theo độ cao: ở khoảng 100 km, nó chỉ còn cỡ một phần triệu so với mặt đất, và lên tới khoảng 300 km thì còn loãng hơn hàng nghìn đến hàng chục nghìn lần nữa. Vì vậy, tần suất va chạm của một nguyên tử cũng giảm từ cỡ hàng nghìn lần mỗi giây ở gần 100 km xuống dưới khoảng một lần mỗi giây ở vài trăm kilomet. Đó là lý do trạng thái “chờ 110 giây” chỉ sống sót được ở tầng rất cao.',
+            'Mật độ không khí giảm rất nhanh theo độ cao: ở khoảng 100 km, nó chỉ còn cỡ một phần triệu so với mặt đất, và lên tới khoảng 300 km thì còn loãng hơn hàng nghìn đến hàng chục nghìn lần nữa. Vì vậy, tần suất va chạm của một nguyên tử cũng giảm từ cỡ hàng nghìn lần mỗi giây ở gần 100 km xuống dưới khoảng một lần mỗi giây ở vài trăm kilomet. Đó là lý do trạng thái “chờ hơn hai phút” chỉ sống sót được ở tầng rất cao.',
           ] },
         { h: 'Ai “cướp” năng lượng?', refs: ['slanger', 'solomon'],
           p: [
