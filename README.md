@@ -64,7 +64,7 @@ Năm thí nghiệm của Aurora-LAB cùng xoay quanh một ý tưởng nền t�
 
 | Nguyên tử phát photon | Cực quang theo độ cao |
 |---|---|
-| ![Hydrogen: electron rơi từ n = 3 về n = 1, phát photon tử ngoại 102,6 nm](docs/ra-mat/anh/01-nguyen-tu-hydrogen.png) | ![Cực quang xanh lục 557,7 nm của oxygen, sáng nhất ở khoảng 122 km](docs/ra-mat/anh/03-cuc-quang-xanh-luc.png) |
+| ![Hydrogen: electron rơi từ n = 3 về n = 1, phát photon tử ngoại 102,6 nm](docs/ra-mat/anh/01-nguyen-tu-hydrogen.png) | ![Electron 22,6 keV xuống tới khoảng 96 km: viền tím lam của ion N₂⁺ dưới dải xanh lục 557,7 nm](docs/ra-mat/anh/05-cuc-quang-tim-vien-duoi.png) |
 | **Mặt Trời – Trái Đất 3D** | **Cực quang ngay lúc này** |
 | ![Gió Mặt Trời, sóng xung kích, từ quyển và vành cực quang quanh Trái Đất trong 3D](docs/ra-mat/anh/07-mat-troi-trai-dat-3d.png) | ![Số liệu NOAA trực tiếp: chỉ số Kp, gió Mặt Trời, từ trường Bz và vành cực quang vùng Bắc cực](docs/ra-mat/anh/09-cuc-quang-ngay-luc-nay.png) |
 | **Ngọn lửa qua kính phân quang** | **Sao đôi quang phổ** |

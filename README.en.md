@@ -66,7 +66,7 @@ Its five experiments share one core idea: **every element has its own "fingerpri
 
 | Atoms emit photons | Aurora by altitude |
 |---|---|
-| ![Hydrogen: an electron drops from n = 3 to n = 1 and emits a 102.6 nm ultraviolet photon](docs/ra-mat/anh-en/01-nguyen-tu-hydrogen.png) | ![The green 557.7 nm oxygen aurora, brightest at about 122 km](docs/ra-mat/anh-en/03-cuc-quang-xanh-luc.png) |
+| ![Hydrogen: an electron drops from n = 3 to n = 1 and emits a 102.6 nm ultraviolet photon](docs/ra-mat/anh-en/01-nguyen-tu-hydrogen.png) | ![22.6 keV electrons reach about 96 km: the violet-blue N₂⁺ fringe below the green 557.7 nm band](docs/ra-mat/anh-en/05-cuc-quang-tim-vien-duoi.png) |
 | **Sun–Earth in 3D** | **Aurora right now** |
 | ![Solar wind, bow shock, magnetosphere and auroral ovals around the Earth in 3D](docs/ra-mat/anh-en/07-mat-troi-trai-dat-3d.png) | ![Live NOAA data on a 3D Earth: Kp index, solar wind, Bz and the auroral oval](docs/ra-mat/anh-en/09b-cuc-quang-ngay-luc-nay-3d.png) |
 | **Flame through the spectroscope** | **Spectroscopic binaries** |
