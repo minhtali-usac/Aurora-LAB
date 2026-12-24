@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+# Tài liệu nội bộ (Markdown, bản nháp bài đăng) và script dựng trang: không cần lên kết quả tìm kiếm
+Disallow: /*.md$
+Disallow: /tools/
 
 Sitemap: https://auroralab.clbtvusac.com/sitemap.xml

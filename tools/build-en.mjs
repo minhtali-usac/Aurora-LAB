@@ -49,6 +49,12 @@ html = html.split('\n').map((line) => {
 html = html
   .replace('<html lang="vi">', '<html lang="en">')
   .replace(/(<link rel="canonical" href="https:\/\/[^"/]+\/)([^"]*">)/, '$1en/$2')
+  // thẻ chia sẻ và dữ liệu có cấu trúc: đường dẫn, ngôn ngữ và ảnh xem trước của bản tiếng Anh
+  .replace(/(<meta property="og:url" content="https:\/\/[^"/]+\/)/, '$1en/')
+  .replace('<meta property="og:locale" content="vi_VN">\n<meta property="og:locale:alternate" content="en_US">', '<meta property="og:locale" content="en_US">\n<meta property="og:locale:alternate" content="vi_VN">')
+  .replace(/og-image\.jpg/g, 'og-image-en.jpg')
+  .replace('"url": "https://auroralab.clbtvusac.com/",', '"url": "https://auroralab.clbtvusac.com/en/",')
+  .replace('"inLanguage": "vi",', '"inLanguage": "en",')
   .replace(/(href|src)="assets\//g, '$1="../assets/')
   .replace(/src="\.\.\/assets\/js\//g, 'src="js/')
   .replace('src="docs/', 'src="../docs/')

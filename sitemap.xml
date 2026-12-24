@@ -1,27 +1,67 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://auroralab.clbtvusac.com/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
     <xhtml:link rel="alternate" hreflang="vi" href="https://auroralab.clbtvusac.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://auroralab.clbtvusac.com/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auroralab.clbtvusac.com/"/>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh/03-cuc-quang-xanh-luc.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh/01-nguyen-tu-hydrogen.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh/07-mat-troi-trai-dat-3d.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh/09-cuc-quang-ngay-luc-nay.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh/11-ngon-lua-strontium.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh/13-pho-sao-loai-M-doppler.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh/14-sao-doi-beta-aurigae.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh/16-san-ngoai-hanh-tinh-51-pegasi.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh/17-dinh-luat-hubble.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh/18-ban-do-thien-ha-3d.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh/20-thien-ha-3d-ngc3198.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh/25-usacodex-bai-hoc.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/og-image.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://auroralab.clbtvusac.com/en/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="vi" href="https://auroralab.clbtvusac.com/"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://auroralab.clbtvusac.com/en/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auroralab.clbtvusac.com/"/>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh-en/03-cuc-quang-xanh-luc.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh-en/01-nguyen-tu-hydrogen.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh-en/07-mat-troi-trai-dat-3d.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh-en/09-cuc-quang-ngay-luc-nay.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh-en/11-ngon-lua-strontium.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh-en/13-pho-sao-loai-M-doppler.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh-en/14-sao-doi-beta-aurigae.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh-en/16-san-ngoai-hanh-tinh-51-pegasi.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh-en/17-dinh-luat-hubble.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh-en/18-ban-do-thien-ha-3d.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh-en/20-thien-ha-3d-ngc3198.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh-en/25-usacodex-bai-hoc.png</image:loc></image:image>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/og-image-en.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://auroralab.clbtvusac.com/phieu-thuc-hanh.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="vi" href="https://auroralab.clbtvusac.com/phieu-thuc-hanh.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://auroralab.clbtvusac.com/en/phieu-thuc-hanh.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auroralab.clbtvusac.com/phieu-thuc-hanh.html"/>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh/32-phieu-thuc-hanh.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://auroralab.clbtvusac.com/en/phieu-thuc-hanh.html</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="vi" href="https://auroralab.clbtvusac.com/phieu-thuc-hanh.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://auroralab.clbtvusac.com/en/phieu-thuc-hanh.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auroralab.clbtvusac.com/phieu-thuc-hanh.html"/>
+    <image:image><image:loc>https://auroralab.clbtvusac.com/docs/ra-mat/anh-en/32-phieu-thuc-hanh.png</image:loc></image:image>
   </url>
 </urlset>
