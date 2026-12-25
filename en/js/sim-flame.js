@@ -5,7 +5,7 @@
  * màu lửa tách thành các vạch riêng lẻ ("dấu vân tay ánh sáng"). */
 (function () {
   'use strict';
-  const AL = window.AL, D = AL.DATA, { fmt, clamp, lerp, ease } = AL;
+  const AL = window.AL, D = AL.DATA, { h, fmt, clamp, lerp, ease } = AL;
   const ORDER = D.FLAME_ORDER;
   const MONO = '"JetBrains Mono", ui-monospace, monospace';
   const BODY = '"Be Vietnam Pro", system-ui, sans-serif';
@@ -16,6 +16,12 @@
     [['Li', 'Sr'], 'Li and Sr both give red flames. Li has ONE red 670.8 nm line almost on its own; Sr has a broad red band at 640–690 nm plus a blue 460.7 nm line.'],
     [['Ca', 'Sr'], 'Brick-red Ca has broad bands near ~622 nm and ~554 nm; Sr has a deeper red band at 640–690 nm.'],
     [['Ba', 'Cu'], 'Ba and Cu are both green. Cu has an extra broad blue band around 435 nm; Ba does not.'],
+    [['K', 'Rb'], 'K and Rb both give a pale violet flame. K’s violet pair lies at 404 nm, Rb’s at 420–422 nm.'],
+    [['In', 'Cs'], 'In and Cs both have lines in the blue. In has 451.1 nm plus a violet line at 410.2 nm; Cs has a close pair at 455.5 / 459.3 nm.'],
+    [['Tl', 'B'], 'Tl and B both give a green flame. Tl has just one sharp line at 535.0 nm, while B has a whole series of broad bands from 452 to 580 nm.'],
+    [['Tl', 'Ba'], 'Tl has just one sharp line at 535.0 nm; Ba has a group of bands at 487–524 nm and a line at 553.5 nm.'],
+    [['B', 'Ba'], 'B has only broad, fairly evenly spaced bands from 452 to 580 nm; Ba also has a sharp line at 553.5 nm.'],
+    [['K', 'Pb'], 'K and Pb both have a violet line near 405 nm, but only K also has deep red lines at 766–770 nm.'],
     [['Ca', 'Na'], 'Na has only the yellow 589 nm doublet, while Ca has two broad bands at 554 and 622 nm.'],
   ];
 
@@ -428,7 +434,7 @@
     this.myst = { sp, wrong: new Set() }; this.lastMyst = sp; this.pending = sp;
     AL.store.set({ line: null });
     AL.app.refreshPanel(); this.status(); this.updateExplain(); AL.app.accent();
-    AL.app.say('An unknown sample is in the flame. Analyse its light with the spectroscope to identify the metal.');
+    AL.app.say('An unknown sample is in the flame. Analyse its light with the spectroscope to identify the element.');
   };
   F.guess = function (id) {
     const M = this.myst; if (!M) return;
@@ -470,9 +476,9 @@
   F.status = function () {
     const f = this.cur(), on = this.scope.on, sel = AL.store.state.line, info = sel && D.line(sel);
     const hint = on ? 'Click a line on the spectrum bar for details' : 'Drag the prism into the beam · or press <b>Through the spectroscope</b> (<kbd>Space</kbd>)';
-    if (this.myst) { AL.app.status('<span class="rk">?</span> Unknown sample<span class="rs">compare spectral lines to identify the metal</span>', hint); return; }
+    if (this.myst) { AL.app.status('<span class="rk">?</span> Unknown sample<span class="rs">compare spectral lines to identify the element</span>', hint); return; }
     if (info && f && info.sp === this.salt && on) { AL.app.status(AL.app.readout(sel, `${f.salt}${info.mol ? ' · ' + info.mol : ''}`), hint); return; }
-    if (!f) { AL.app.status('Gas flame<span class="rs">no salt yet · pale blue</span>', 'Choose a metal salt in step 1'); return; }
+    if (!f) { AL.app.status('Gas flame<span class="rs">no salt yet · pale blue</span>', 'Choose a sample in step 1'); return; }
     const sp = D.species[this.salt];
     const main = f.lines.reduce((a, b) => (b.I > a.I ? b : a));
     const mainTxt = main.mol ? `strongest band ~${fmt(main.nm, 0)} nm (${main.mol})` : `strongest line ${fmt(main.nm, 1)} nm`;
@@ -481,13 +487,14 @@
 
   F.explainHTML = function () {
     const T = AL.term, f = this.cur(), on = this.scope.on;
-    if (this.myst) return `<p>The flame colour is not enough to decide, because many metals look alike. Put the ${T('spectroscope', 'spectroscope')} into the beam, then compare each element’s reference lines in step 1 with what appears on the spectrum bar.</p>`;
-    if (!f) return `<p>A gas flame is pale blue because of CH and C₂ radicals formed during combustion. Choose a metal salt to put into the flame.</p><p class="muted">The flame’s heat excites the metal’s valence electrons; as they drop back to lower levels, the element emits light of its characteristic colour.</p>`;
+    if (this.myst) return `<p>The flame colour is not enough to decide, because many elements look alike. Put the ${T('spectroscope', 'spectroscope')} into the beam, then compare each element’s reference lines in step 1 with what appears on the spectrum bar.</p>`;
+    if (!f) return `<p>A gas flame is pale blue because of CH and C₂ radicals formed during combustion. Choose a sample to put into the flame.</p><p class="muted">The flame’s heat excites the atoms’ valence electrons; as they drop back to lower levels, the element emits light of its characteristic colour.</p>`;
     const sp = D.species[this.salt];
     const lines = f.lines.filter((l) => !l.mol).map((l) => fmt(l.nm, 1)).join(' / ');
     const bands = f.lines.filter((l) => l.mol).map((l) => `${l.mol} ~${fmt(l.nm, 0)}`).join(', ');
     if (!on) return `<p><b>${sp.name}</b> (${f.salt}) gives a <b>${f.look}</b> flame. The eye only sees the combined colour. Send the light through the ${T('spectroscope', 'spectroscope')} to see which lines make it up.</p>`;
-    return `<p>The ${f.look} colour actually consists of: lines at <b>${lines} nm</b>${bands ? ` and ${T('molecular bands', 'band')} ${bands} nm` : ''}. This set of lines is ${sp.name}’s own ${T('“fingerprint of light”', 'linespec')}.</p><p class="muted">${AL.esc(f.tip)}</p><p class="src">Sources: NIST ASD (atomic lines); Gaydon (1974), <i>The Spectroscopy of Flames</i> (molecular bands)</p>`;
+    const src = this.salt === 'B' ? 'Source: US patent 4,204,895 (positions of the BO₂ bands)' : bands ? 'Sources: NIST (atomic lines); Gaydon (1974), <i>The Spectroscopy of Flames</i> (molecular bands)' : 'Source: NIST (atomic lines)';
+    return `<p>The ${f.look} colour actually consists of: ${[lines && `lines at <b>${lines} nm</b>`, bands && `${T('molecular bands', 'band')} ${bands} nm`].filter(Boolean).join(' and ')}. This pattern is ${sp.name}’s own ${T('“fingerprint of light”', 'linespec')}.</p><p class="muted">${AL.esc(f.tip)}</p><p class="src">${src}</p>`;
   };
   F.updateExplain = function () { if (this.explainEl) this.explainEl.innerHTML = this.explainHTML(); };
 
@@ -501,8 +508,10 @@
       wrong: M ? M.wrong : null,
     });
     const step1 = M
-      ? ui.step(1, 'Identify the metal', ui.linkBtn('Skip', () => this.skipMystery()), grid, ui.note('Hover (or tap) each element to show its reference lines on the spectrum bar and compare.'))
-      : ui.step(1, 'Choose a metal salt', this.salt ? ui.linkBtn('Remove', () => this.choose(null)) : null, grid);
+      ? ui.step(1, 'Identify the element', ui.linkBtn('Skip', () => this.skipMystery()), grid, ui.note('Hover (or tap) each element to show its reference lines on the spectrum bar and compare.'))
+      : ui.step(1, 'Choose a sample for the flame', this.salt ? ui.linkBtn('Remove', () => this.choose(null)) : null, grid,
+        ui.note('Most elements do not colour a flame: a gas flame is not hot enough to form and excite many free atoms, or their strong lines lie outside the visible range.'),
+        h('button', { type: 'button', class: 'btn-ghost pt-open', onclick: () => AL.PTable.open() }, 'Open the periodic table'));
     return [
       step1,
       ui.step(2, 'Through the spectroscope', null,
@@ -514,7 +523,7 @@
         ui.check('Labels', this.opt.names, (v) => (this.opt.names = v))),
       exp,
       M ? null : ui.mystery(this.score, () => this.startMystery()),
-      full ? ui.block('Flame test table', this.table(), ui.note('Atomic lines from NIST ASD; for molecular bands (CaOH, SrOH, BaOH/BaCl, CuCl/CuOH) the table gives the band peak. * marks molecular bands.')) : null,
+      full ? ui.block('Flame test table', this.table(), ui.note('Atomic lines from NIST; for molecular bands (CaOH, SrOH, BaOH/BaCl, CuCl/CuOH, BO₂) the table gives the band peak. * marks molecular bands.')) : null,
     ];
   };
 

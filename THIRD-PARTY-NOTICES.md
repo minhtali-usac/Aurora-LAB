@@ -70,6 +70,7 @@ Số liệu khoa học là dữ kiện công khai; Aurora-LAB trích dẫn ngu�
 *Scientific values are public facts; Aurora-LAB cites them as follows. The full list is in USACodex → References (`assets/js/data.js`).*
 
 - Kramida, A., Ralchenko, Yu., Reader, J., & NIST ASD Team (2024). *NIST Atomic Spectra Database* (ver. 5.12). National Institute of Standards and Technology. doi:10.18434/T4W30F. Bước sóng, mức năng lượng, thời gian sống · Wavelengths, energy levels, lifetimes.
+- Sansonetti, J. E., & Martin, W. C. (2005). Handbook of Basic Atomic Spectroscopic Data. *Journal of Physical and Chemical Reference Data, 34*(4), 1559–2259. doi:10.1063/1.1800011. Dữ liệu 99 nguyên tố trong `assets/data/elements.js` · Data for the 99 elements in `assets/data/elements.js`.
 - Tiesinga, E., Mohr, P. J., Newell, D. B., & Taylor, B. N. (2021). CODATA recommended values of the fundamental physical constants: 2018. *Reviews of Modern Physics*, 93, 025010. doi:10.1103/RevModPhys.93.025010.
 - Gaydon, A. G. (1974). *The Spectroscopy of Flames* (2nd ed.). Chapman and Hall. doi:10.1007/978-94-009-5720-6. Dải phân tử trong ngọn lửa · Molecular flame bands.
 - Lofthus, A., & Krupenie, P. H. (1977). The spectrum of molecular nitrogen. *J. Phys. Chem. Ref. Data*, 6, 113–307. doi:10.1063/1.555546.

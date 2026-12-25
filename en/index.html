@@ -460,6 +460,10 @@
 </dialog>
 
 <!-- ===== Sổ tay phòng lab ===== -->
+<dialog class="modal modal-ptable" id="dlg-ptable" aria-labelledby="ptable-title">
+  <div class="modal-head"><h2 id="ptable-title">Periodic table of spectra</h2><button type="button" class="icon-btn" data-close aria-label="Close">✕</button></div>
+  <div class="modal-body" id="ptable-body"></div>
+</dialog>
 <dialog class="modal" id="dlg-log" aria-labelledby="log-title">
   <div class="modal-head"><h2 id="log-title">Lab notebook</h2><button type="button" class="icon-btn" data-close aria-label="Close">✕</button></div>
   <div class="modal-body" id="log-body"></div>
@@ -473,13 +477,16 @@
 
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
 <script src="js/data.js"></script>
+<script src="../assets/data/elements.js"></script>
 <script src="js/core.js"></script>
+<script src="js/ptable.js"></script>
 <script src="js/spectrum.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/sim-atom.js"></script>
 <script src="js/sim-aurora.js"></script>
 <script src="js/aurora-live.js"></script>
 <script src="js/sim-flame.js"></script>
+<script src="js/sim-analysis.js"></script>
 <script src="js/sim-star.js"></script>
 <script src="js/sim-binary.js"></script>
 <script src="js/sim-exo.js"></script>

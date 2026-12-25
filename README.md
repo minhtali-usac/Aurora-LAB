@@ -39,11 +39,12 @@ Năm thí nghiệm của Aurora-LAB cùng xoay quanh một ý tưởng nền t�
 
 | | |
 |---|---|
-| ⚛️ **Nguyên tử phát photon** | 10 chất (H, O, Na, Li, K, Ca, Sr, Ba, Cu, N₂⁺): sơ đồ mức năng lượng, mô hình Bohr, mỗi chuyển mức tạo một vạch trên thanh phổ. Photon tử ngoại và hồng ngoại được ghi nhận riêng. |
+| ⚛️ **Nguyên tử phát photon** | 10 chất chọn nhanh (H, O, Na, Li, K, Ca, Sr, Ba, Cu, N₂⁺) và **bảng tuần hoàn quang phổ** với 98 nguyên tố chạy được mô phỏng: sơ đồ mức năng lượng, mô hình Bohr, mỗi chuyển mức tạo một vạch trên thanh phổ. Photon tử ngoại và hồng ngoại được ghi nhận riêng. |
 | 🌌 **Cực quang theo độ cao** | Kéo năng lượng electron (0,1–30 keV) để thấy dải sáng lên cao, xuống thấp và đổi màu. Xem theo mặt cắt khí quyển hoặc từ mặt đất. |
 | 📡 **Cực quang ngay lúc này** | Số liệu trực tiếp của NOAA: vành cực quang theo mô hình OVATION, chỉ số Kp, tốc độ gió Mặt Trời và từ trường Bz, trên bản đồ vùng cực hoặc trên Trái Đất 3D. Chỉ tải khi bạn bấm; mất mạng thì hiện bản đã lưu kèm giờ tải. |
 | 🌍 **Mặt Trời – Trái Đất 3D** | Gió Mặt Trời, sóng xung kích, từ quyển và vành cực quang trong không gian 3D; Trái Đất quay quanh Mặt Trời; kéo để xoay, cuộn để phóng to. |
-| 🔥 **Ngọn lửa và kính phân quang** | 7 muối kim loại. Ảnh qua thị kính có nhiều lớp: màu mắt thấy, đồ thị cường độ, vạch thật kèm nguồn gốc (nguyên tử hay phân tử) và năng lượng photon. |
+| 🧪 **Phân tích nồng độ (AAS, AES)** | Trong thẻ Ngọn lửa: đo dãy chuẩn, dựng đường chuẩn, đo mẫu chưa biết, pha loãng và tính nồng độ của 8 nguyên tố; so sánh hấp thụ với phát xạ khi đổi nhiệt độ ngọn lửa. |
+| 🔥 **Ngọn lửa và kính phân quang** | 13 mẫu (Na, Cu, Sr, Ba, K, Li, Ca, Rb, Cs, In, Tl, Pb, B). Ảnh qua thị kính có nhiều lớp: màu mắt thấy, đồ thị cường độ, vạch thật kèm nguồn gốc (nguyên tử hay phân tử) và năng lượng photon. |
 | ⭐ **Đọc phổ sao** | 7 loại quang phổ O, B, A, F, G, K, M. Phổ liên tục theo đường cong vật đen kèm đỉnh Wien, các vạch hấp thụ đặc trưng (Ca II H và K, dãy Balmer, He I, He II, Mg, Na D, dải TiO) và vạch O₂ của khí quyển Trái Đất. Kéo vận tốc xuyên tâm (±300 km/s) để thấy các vạch dịch chuyển Doppler trong ô phóng to. |
 | 🌗 **Sao đôi quang phổ** | Bốn hệ sao đôi có thật (Mizar A, Spica, Capella, β Aurigae) chạy theo quỹ đạo công bố. Chụp phổ để đo vận tốc của hai sao, vẽ hai đường cong vận tốc xuyên tâm, rồi từ biên độ vận tốc và chu kỳ tính ra khối lượng từng sao. Đổi góc nghiêng $i$ của quỹ đạo để thấy vì sao nhiều sao đôi rất khó phát hiện. Hai sao của β Aurigae che khuất nhau: đường cong ánh sáng (độ sáng theo thời gian) hiện ngay dưới đồ thị vận tốc, người học kéo góc $i$ của mô hình cho khớp các điểm đo để tự tìm ra $i$, rồi cân khối lượng thật của từng sao. Khung 3D (three.js) cho thấy quỹ đạo, hướng nhìn từ Trái Đất, góc $i$ và mũi tên vận tốc; bấm một nút để xem hệ sao đúng như từ Trái Đất. |
 | 🪐 **Săn ngoại hành tinh** | Ba hành tinh có thật quanh τ Boötis, 51 Pegasi và HD 209458. Chụp phổ mỗi đêm để đo vận tốc xuyên tâm của sao chủ (sai số theo số đo thật), bấm đỉnh trên chu kỳ đồ để tìm chu kỳ (coi chừng chu kỳ ảo do chỉ đo được ban đêm), kéo biên độ $K$ cho đường sin khớp các điểm đã gấp, rồi tính khối lượng tối thiểu $M_p \sin i$ và bán trục lớn. HD 209458 b còn đi qua trước sao: khớp độ sâu lần tụt sáng để ra bán kính, khối lượng thật và mật độ của hành tinh. Khung 3D cho thấy sao và hành tinh quay quanh khối tâm chung, hướng nhìn từ Trái Đất, góc $i$ và vận tốc của sao; bấm “Nhìn từ Trái Đất” để thấy HD 209458 b lướt qua đĩa sao theo đúng tỉ lệ. |
@@ -142,7 +143,9 @@ với $\Upsilon_\star$ là tỉ số khối lượng trên độ sáng của sao
 ## Độ chính xác
 
 - Bước sóng, mức năng lượng và thời gian sống của nguyên tử lấy từ **NIST Atomic Spectra Database** (Kramida và cs., 2024). Vạch dưới 200 nm là bước sóng trong chân không, còn lại là bước sóng trong không khí.
-- Hằng số vật lý theo **CODATA 2018**. Dải phân tử trong ngọn lửa ghi vị trí đỉnh dải theo Gaydon, *The Spectroscopy of Flames* (1974).
+- Bảng tuần hoàn dùng **Handbook of Basic Atomic Spectroscopic Data** của NIST (Sansonetti & Martin, 2005), chuyển thành `assets/data/elements.js` bằng `tools/build-elements.py`. Cường độ vạch là giá trị tương đối trong nguồn phóng điện, không phải màu ngọn lửa. Các mức J của cùng một số hạng được gộp khi cách nhau dưới 0,15 eV. At và các nguyên tố từ Z = 100 chưa đủ dữ liệu.
+- Phân tích nồng độ: độ nhạy suy từ khoảng làm việc trong *Flame Atomic Absorption Spectrometry: Analytical Methods* (Agilent, 2010), giới hạn trên ứng với độ hấp thụ khoảng 0,9; tỉ lệ nguyên tử bị kích thích tính theo Boltzmann với xác suất phát xạ của NIST. Nhiễu của máy là mô phỏng; mô hình bỏ qua ion hóa và nhiễu hóa học.
+- Hằng số vật lý theo **CODATA 2018**. Dải phân tử trong ngọn lửa ghi vị trí đỉnh dải theo Gaydon, *The Spectroscopy of Flames* (1974); riêng dải BO₂ (452–580 nm) theo bằng sáng chế US 4,204,895. Cường độ tương đối trong ngọn lửa là giá trị minh họa.
 - Kiến thức về cực quang đối chiếu với các bài báo có bình duyệt (Slanger & Copeland 2003; Solomon và cs. 1988; Fang và cs. 2010) và tài liệu của **NOAA Space Weather Prediction Center**.
 - Khoảng nhiệt độ, màu và vạch đặc trưng của bảy loại quang phổ theo OpenStax ***Astronomy 2e***, bảng 17.2 (Fraknoi và cs., 2022) và Gray & Corbally, *Stellar Spectral Classification* (2009). Nhiệt độ hiệu dụng của Mặt Trời 5 772 K theo nghị quyết **IAU 2015 B3**. Phổ liên tục được vẽ theo vật đen ở một nhiệt độ đại diện cho mỗi loại; đây là phép gần đúng, vì phổ sao thật còn có bước nhảy Balmer và rất nhiều vạch nhỏ chồng lên nhau.
 - Quỹ đạo, khối lượng, bán kính và nhiệt độ của bốn hệ sao đôi lấy từ các bài báo có bình duyệt: Mizar A theo Behr và cs. (2011), góc nghiêng $i$ theo Hummel và cs. (1998); Spica theo Tkachenko và cs. (2016); Capella theo Torres và cs. (2015); β Aurigae (góc nghiêng, bán kính, khối lượng, hệ số tối rìa) theo Southworth và cs. (2007), riêng $K$ và $\gamma$ theo quỹ đạo của Smith (1948), lấy qua bảng 7 của Behr và cs. (2011). Sự kiện phát hiện sao đôi quang phổ đầu tiên theo Pickering (1890). Hằng số trong công thức khối lượng tính từ $GM_\odot$ danh định của nghị quyết **IAU 2015 B3**. Ứng dụng so khối lượng người học đo được với giá trị công bố.
@@ -201,11 +204,13 @@ assets/js/
   data.js           Cơ sở dữ liệu duy nhất: nguyên tố, mức năng lượng, vạch phổ, loại sao, thuật ngữ, câu hỏi, tài liệu tham khảo
   core.js           Định dạng số kiểu Việt Nam, màu theo bước sóng, store trạng thái chung, KaTeX, vẽ Trái Đất
   spectrum.js       Thanh phổ 380–780 nm dùng chung cho năm thí nghiệm (phổ phát xạ và phổ hấp thụ)
+  ptable.js         Bảng tuần hoàn quang phổ, ghép 99 nguyên tố của NIST vào dữ liệu chung
   sim-atom.js       Thí nghiệm Nguyên tử phát photon
   sim-aurora.js     Thí nghiệm Cực quang theo độ cao
   aurora-live.js    Chế độ Cực quang ngay lúc này: số liệu NOAA, bản đồ vùng cực
   sunearth3d.js     Khung 3D Mặt Trời – gió Mặt Trời – từ quyển (three.js, tải khi cần)
   sim-flame.js      Thí nghiệm Ngọn lửa và kính phân quang
+  sim-analysis.js   Thẻ Ngọn lửa, chế độ Phân tích nồng độ (AAS, AES)
   sim-star.js       Thí nghiệm Đọc phổ sao: loại quang phổ O–M, vật đen, hiệu ứng Doppler
   sim-binary.js     Chế độ Sao đôi quang phổ: quỹ đạo Kepler, đường cong vận tốc, đường cong ánh sáng, cân khối lượng
   sim-exo.js        Chế độ Săn ngoại hành tinh: vận tốc xuyên tâm, chu kỳ đồ, lần đi qua

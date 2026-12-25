@@ -146,8 +146,8 @@
       trans: [
         { u: '1P', l: '1S', nm: 460.7, p: 1, d: 'Vạch mạnh nhất của nguyên tử strontium. Dù lửa có màu đỏ, phổ vẫn có vạch lam này.' },
         { u: '3P', l: '1S', nm: 689.3, p: 1, d: 'Chuyển mức liên tổ hợp, vạch rất hẹp.' },
-        { u: '3S', l: '3P', nm: 707.0, p: 0.55, d: 'Bộ ba vạch đỏ 679,1 / 688,0 / 707,0 nm (³S → ³P).' },
-        { u: '3S', l: '3P', nm: 688.0, p: 0.33 },
+        { u: '3S', l: '3P', nm: 707.0, p: 0.55, d: 'Bộ ba vạch đỏ 679,1 / 687,8 / 707,0 nm (³S → ³P).' },
+        { u: '3S', l: '3P', nm: 687.8, p: 0.33 },
         { u: '3S', l: '3P', nm: 679.1, p: 0.12 },
       ],
     },
@@ -229,8 +229,27 @@
     Cu: { salt: 'CuCl₂', look: 'xanh lam – lục', glow: '#2fe8c2', bright: 0.95,
       lines: [{ nm: 510.6, I: 0.55 }, { nm: 515.3, I: 0.45 }, { nm: 521.8, I: 0.6 }, { nm: 435, I: 0.6, w: 30, mol: 'CuCl' }, { nm: 535, I: 0.5, w: 24, mol: 'CuOH' }],
       tip: 'Bộ ba vạch xanh lục 510–522 nm cộng dải lam rộng của CuCl.' },
+    // Các mẫu dưới đây: vạch nguyên tử theo cẩm nang NIST (assets/data/elements.js), dải BO₂ theo tài liệu quang kế ngọn lửa
+    Rb: { salt: 'RbCl', look: 'tím đỏ', glow: '#d77bd8', bright: 0.72,
+      lines: [{ nm: 780.0, I: 1 }, { nm: 794.8, I: 0.6 }, { nm: 420.2, I: 0.42 }, { nm: 421.6, I: 0.25 }],
+      tip: 'Giống potassium: một đầu đỏ sẫm 780,0 nm, một đầu tím. Cặp vạch tím của rubidium nằm ở 420,2 / 421,6 nm, còn của potassium ở 404 nm.' },
+    Cs: { salt: 'CsCl', look: 'xanh lam – tím', glow: '#8a93ff', bright: 0.75,
+      lines: [{ nm: 455.5, I: 1 }, { nm: 459.3, I: 0.5 }, { nm: 852.1, I: 1 }, { nm: 894.3, I: 0.6 }],
+      tip: 'Cặp vạch lam 455,5 / 459,3 nm. Hai vạch mạnh nhất, 852,1 và 894,3 nm, nằm trong vùng hồng ngoại nên mắt không thấy.' },
+    In: { salt: 'InCl₃', look: 'xanh chàm', glow: '#5a5cff', bright: 0.9,
+      lines: [{ nm: 451.1, I: 1 }, { nm: 410.2, I: 0.6 }],
+      tip: 'Vạch chàm 451,1 nm và vạch tím 410,2 nm. Nguyên tố này được tìm ra năm 1863 nhờ vạch chàm và được đặt tên theo màu đó.' },
+    Tl: { salt: 'TlCl', look: 'xanh lục tươi', glow: '#5dff5a', bright: 1,
+      lines: [{ nm: 535.0, I: 1 }, { nm: 377.6, I: 0.5 }],
+      tip: 'Một vạch lục 535,0 nm đứng một mình trong vùng nhìn thấy. Thallium rất độc: chỉ xem trong mô phỏng, không tự làm phép thử này.' },
+    Pb: { salt: 'PbCl₂', look: 'trắng xanh nhạt', glow: '#c3d2ff', bright: 0.65,
+      lines: [{ nm: 405.8, I: 0.7 }, { nm: 368.3, I: 0.6 }, { nm: 364.0, I: 0.3 }],
+      tip: 'Vạch tím 405,8 nm nằm sát rìa vùng nhìn thấy nên màu lửa rất nhạt, khó nhận bằng mắt. Chì độc: chỉ xem trong mô phỏng.' },
+    B: { salt: 'H₃BO₃', look: 'xanh lục sáng', glow: '#7dff7a', bright: 0.95,
+      lines: [{ nm: 452, I: 0.15, w: 12, mol: 'BO₂' }, { nm: 471, I: 0.3, w: 12, mol: 'BO₂' }, { nm: 493, I: 0.55, w: 12, mol: 'BO₂' }, { nm: 518, I: 0.85, w: 14, mol: 'BO₂' }, { nm: 546, I: 1, w: 14, mol: 'BO₂' }, { nm: 580, I: 0.6, w: 14, mol: 'BO₂' }],
+      tip: 'Một chuỗi dải cách nhau khá đều từ 452 đến 580 nm của phân tử BO₂. Nguyên tử boron không có vạch mạnh nào trong vùng nhìn thấy.' },
   };
-  const FLAME_ORDER = ['Na', 'Cu', 'Sr', 'Ba', 'K', 'Li', 'Ca'];
+  const FLAME_ORDER = ['Na', 'Cu', 'Sr', 'Ba', 'K', 'Li', 'Ca', 'Rb', 'Cs', 'In', 'Tl', 'Pb', 'B'];
 
   // Lửa đèn khí chưa có muối: gốc CH và C₂ (dải Swan).
   const extra = {
@@ -441,6 +460,9 @@
     quench: 'Va chạm làm nguyên tử bị kích thích mất năng lượng trước khi kịp phát sáng (dập tắt do va chạm).',
     spectroscope: 'Kính phân quang: dụng cụ dùng lăng kính hoặc cách tử để tách ánh sáng thành các vạch theo bước sóng.',
     band: 'Phân tử (như CaOH, SrOH) có thêm nhiều mức dao động, nên phát ra cả một dải màu rộng thay vì vạch mảnh.',
+    aas: 'Phổ hấp thụ nguyên tử (AAS): chiếu ánh sáng đúng bước sóng của nguyên tố qua đám hơi nguyên tử và đo phần ánh sáng bị hấp thụ.',
+    aes: 'Phổ phát xạ nguyên tử (AES): đo ánh sáng do các nguyên tử bị kích thích tự phát ra. Với ngọn lửa, cách này còn gọi là quang kế ngọn lửa.',
+    absorbance: 'Độ hấp thụ $A = \\log_{10}(I_0/I)$, với $I_0$ và $I$ là cường độ ánh sáng trước và sau đám hơi. A = 1 nghĩa là chỉ còn 10% ánh sáng đi qua.',
     linespec: 'Quang phổ vạch: tập hợp các vạch sáng rời rạc, là “dấu vân tay” riêng của mỗi nguyên tố.',
     nr: 'Chuyển mức không bức xạ: năng lượng bị lấy đi qua va chạm, không tạo ra photon.',
     absorption: 'Vạch hấp thụ: vạch tối trên nền phổ liên tục. Khí lạnh hơn nằm giữa nguồn sáng và người quan sát hấp thụ photon ở đúng những bước sóng mà nguyên tử của nó có thể phát ra.',
@@ -575,7 +597,25 @@
     ],
   };
 
+  quiz.analysis = [
+    { q: 'Vì sao AAS dùng đèn cathode rỗng làm bằng chính nguyên tố cần đo?',
+      a: ['Vì đèn phát đúng những vạch hẹp mà nguyên tử đó hấp thụ', 'Vì đèn này làm ngọn lửa nóng hơn', 'Vì đèn này rẻ hơn đèn trắng', 'Vì đèn đổi màu ngọn lửa'], c: 0,
+      why: 'Nguyên tử chỉ hấp thụ trong một khoảng bước sóng rất hẹp. Đèn cùng nguyên tố phát đúng vạch đó, nên gần như chỉ nguyên tố cần đo mới làm yếu chùm sáng.' },
+    { q: 'Độ hấp thụ của mẫu cao hơn điểm chuẩn đậm nhất. Nên làm gì?',
+      a: ['Kéo dài đường chuẩn để đọc', 'Pha loãng mẫu rồi đo lại', 'Bỏ điểm chuẩn đậm nhất', 'Giảm nhiệt độ ngọn lửa'], c: 1,
+      why: 'Ngoài dãy chuẩn, tín hiệu có thể không còn tỉ lệ với nồng độ. Pha loãng để tín hiệu nằm trong dãy, rồi nhân kết quả với hệ số pha loãng.' },
+    { q: 'Vạch Zn 213,9 nm cho tín hiệu AAS tốt nhưng gần như không đo được bằng phát xạ của ngọn lửa. Vì sao?',
+      a: ['Zn không có electron hóa trị', 'Cần 5,8 eV để kích thích nên gần như mọi nguyên tử Zn vẫn ở trạng thái cơ bản', 'Zn không bay hơi trong lửa', 'Ánh sáng tử ngoại không đi qua được không khí'], c: 1,
+      why: 'Theo phân bố Boltzmann, ΔE càng lớn thì càng ít nguyên tử bị kích thích. AAS đo nguyên tử ở trạng thái cơ bản nên không bị ảnh hưởng.' },
+  ];
+
   const tips = {
+    analysis: [
+      'Đo dãy chuẩn trước. Không có đường chuẩn thì một con số tín hiệu chưa nói lên nồng độ.',
+      'Đo cùng một nguyên tố bằng AAS rồi AES. Na và K hợp với cả hai, còn Zn thì khác hẳn.',
+      'Mẫu số 2 đậm hơn dãy chuẩn. Hãy pha loãng, và nhớ nhân lại hệ số pha loãng.',
+      'Ở AES, kéo nhiệt độ từ 2500 lên 3000 K rồi đo lại Cu: tín hiệu tăng rất nhiều.',
+    ],
     atom: [
       'Bấm trực tiếp vào một mức trên sơ đồ để kích thích electron lên đúng mức đó.',
       'Bật “Tự động” để quang phổ được ghi nhận liên tục.',
@@ -676,6 +716,8 @@
     newell2014:{ kind: 'paper', au: 'Newell, P. T., Liou, K., Zhang, Y., Sotirelis, T., Paxton, L. J., & Mitchell, E. J.', y: '2014', t: 'OVATION Prime-2013: Extension of auroral precipitation model to higher disturbance levels', src: 'Space Weather, 12(6), 368–379', doi: '10.1002/2014SW001056', use: 'Mô hình vành cực quang OVATION.' },
     swpcData:{ kind: 'data', au: 'NOAA Space Weather Prediction Center', y: 'truy cập 12/2026', t: 'Aurora – 30 Minute Forecast; Planetary K-index; Real Time Solar Wind (dữ liệu JSON)', src: 'services.swpc.noaa.gov', url: 'https://www.swpc.noaa.gov/products/aurora-30-minute-forecast', use: 'Số liệu thời gian thực của chế độ “Ngay lúc này”.' },
     swpcTips:{ kind: 'web', au: 'NOAA Space Weather Prediction Center', y: 'truy cập 12/2026', t: 'Tips on viewing the aurora', src: 'swpc.noaa.gov', url: 'https://www.swpc.noaa.gov/content/tips-viewing-aurora', use: 'Quan hệ gần đúng giữa Kp và vĩ độ địa từ của mép vành cực quang.' },
+    sansonetti2005:{ kind: 'data', au: 'Sansonetti, J. E., & Martin, W. C.', y: '2005', t: 'Handbook of Basic Atomic Spectroscopic Data', src: 'Journal of Physical and Chemical Reference Data, 34(4), 1559–2259', doi: '10.1063/1.1800011', url: 'https://www.nist.gov/pml/handbook-basic-atomic-spectroscopic-data', use: 'Cấu hình electron, năng lượng ion hóa, mức năng lượng và vạch phổ của 99 nguyên tố trong bảng tuần hoàn.' },
+    agilent2010:{ kind: 'book', au: 'Agilent Technologies', y: '2010', t: 'Flame Atomic Absorption Spectrometry: Analytical Methods (ấn bản 8)', src: 'Agilent Technologies, Mulgrave', url: 'https://diverdi.colostate.edu/C433/experiments/iron%20analysis/references/aas%20methods%20-%20agilent.pdf', use: 'Khoảng làm việc của 8 vạch đo trong chế độ Phân tích nồng độ.' },
   };
   const REF_ORDER = Object.keys(refs);
   REF_ORDER.forEach((k, i) => { refs[k].id = k; refs[k].n = i + 1; });

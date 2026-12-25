@@ -5,7 +5,7 @@
  * có đúng λ = hc/ΔE → photon bay xuống thanh phổ và để lại vạch sáng. */
 (function () {
   'use strict';
-  const AL = window.AL, D = AL.DATA, { fmt, lerp, ease, clamp } = AL;
+  const AL = window.AL, D = AL.DATA, { h, fmt, lerp, ease, clamp } = AL;
 
   const ORDER = ['O', 'H', 'Na', 'Li', 'K', 'Ca', 'Sr', 'Ba', 'Cu', 'N2p'];
   const BALMER = ['H-656.3', 'H-486.1', 'H-434.0', 'H-410.2'];
@@ -56,7 +56,9 @@
     else { this.bohr = { x: 0, y: 0, w, h: h * 0.4 }; d = { x: 0, y: h * 0.4, w, h: h * 0.6 }; }
     this.diag = d;
     const padT = wide || !model ? 74 : 50, padB = 34;
-    this.pl = { x0: d.x + 84, x1: d.x + d.w - (this.opt.showE ? 84 : 28), top: d.y + padT, bot: d.y + d.h - padB };
+    // nhãn mức dài (ví dụ [3/2]°, (1/2,3/2)₁) thì lùi vạch mức sang phải cho đủ chỗ
+    const nameW = Math.max(...this.lv.map((l) => l.t.length)) * 7.3;
+    this.pl = { x0: d.x + Math.max(84, 46 + nameW), x1: d.x + d.w - (this.opt.showE ? 84 : 28), top: d.y + padT, bot: d.y + d.h - padB };
     this.idleX = this.pl.x0 + 18;
     const sp = this.sp, top = this.lv[this.lv.length - 1].E;
     this.showIon = AL.store.state.mode === 'full' && sp.ion && sp.ion <= top * 2.5;
@@ -361,7 +363,11 @@
       c.fillText(`ionisation · ${fmt(sp.ion, 2)} eV`, p.x0 + 6, y - 5);
     }
 
-    // Các mức năng lượng
+    // Các mức năng lượng; các mức sát nhau thì tách riêng phần chữ cho khỏi đè
+    const ty = lv.map((l) => this.yE(l.E));
+    for (let i = 1; i < ty.length; i++) ty[i] = Math.min(ty[i], ty[i - 1] - 12);
+    const over = p.top - 8 - ty[ty.length - 1];
+    if (over > 0) { ty[ty.length - 1] += over; for (let i = ty.length - 2; i >= 0; i--) ty[i] = Math.max(ty[i], ty[i + 1] + 12); }
     lv.forEach((l, i) => {
       const y = Math.round(this.yE(l.E)) + 0.5, on = i === this.cur, hov = i === this.hoverLv && i > 0 && !q;
       if (on || hov) {
@@ -375,10 +381,10 @@
       c.shadowBlur = 0;
       c.font = `${on ? 700 : 500} 12px ${MONO}`; c.textAlign = 'right'; c.textBaseline = 'middle';
       c.fillStyle = on ? sp.color : 'rgba(205,213,226,.8)';
-      c.fillText(l.t, p.x0 - 10, y);
+      c.fillText(l.t, p.x0 - 10, ty[i]);
       if (this.opt.showE) {
         c.textAlign = 'left'; c.font = `500 11.5px ${MONO}`; c.fillStyle = on ? '#fff' : 'rgba(170,180,195,.75)';
-        c.fillText(`${fmt(l.E, 2)} eV`, p.x1 + 10, y);
+        c.fillText(`${fmt(l.E, 2)} eV`, p.x1 + 10, ty[i]);
       }
       if (l.meta && full) {
         c.textAlign = 'right'; c.font = `500 10px ${BODY}`; c.fillStyle = 'rgba(255,205,120,.75)';
@@ -511,7 +517,8 @@
         (tr.d ? ` ${AL.esc(tr.d)}` : '');
     }
     const full = AL.store.state.mode === 'full';
-    return `<p>${p1}</p>${full ? `<p class="muted">${AL.esc(sp.note)}</p>` : ''}<div class="formula">$\\Delta E = \\dfrac{hc}{\\lambda}$ <span>$\\approx \\dfrac{1240}{\\lambda\\,(\\mathrm{nm})}\\ \\mathrm{eV}$</span></div><p class="src">Sources: NIST Atomic Spectra Database; OpenStax University Physics, vol. 3, ch. 6</p>`;
+    const src = sp.nb ? 'Source: Sansonetti & Martin, Handbook of Basic Atomic Spectroscopic Data, NIST' : 'Source: NIST Atomic Spectra Database; OpenStax University Physics, Volume 3, Chapter 6';
+    return `<p>${p1}</p>${full ? `<p class="muted">${AL.esc(sp.note)}</p>` : ''}<div class="formula">$\\Delta E = \\dfrac{hc}{\\lambda}$ <span>$\\approx \\dfrac{1240}{\\lambda\\,(\\mathrm{nm})}\\ \\mathrm{eV}$</span></div><p class="src">${src}</p>`;
   };
   S.updateExplain = function () { if (this.explainEl) this.explainEl.innerHTML = this.explainHTML(); };
 
@@ -523,7 +530,9 @@
     this.explainEl = exp.body;
     return [
       ui.step(1, 'Choose an element', null,
-        ui.elGrid(ORDER, sp.id, (id) => AL.store.set({ el: id, line: null }))),
+        ui.elGrid(ORDER, sp.id, (id) => AL.store.set({ el: id, line: null })),
+        h('button', { type: 'button', class: 'btn-ghost pt-open', onclick: () => AL.PTable.open() },
+          ORDER.includes(sp.id) ? 'Open the periodic table' : h('span', null, 'Viewing ', h('b', { style: { color: sp.color } }, sp.sym), ` ${sp.name} · open the periodic table`))),
       ui.step(2, 'Add energy', null,
         ui.primary('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg>Add energy', () => this.excite(), 'Space'),
         sel ? ui.target(sel, () => AL.store.set({ line: null })) : null,
@@ -534,7 +543,7 @@
         ui.check(`Possible transitions`, this.opt.ghost, (v) => (this.opt.ghost = v)),
         ui.check('Atom model', this.opt.model, (v) => { this.opt.model = v; relayout(); })),
       exp,
-      full ? ui.block('Transition table · ' + sp.sym, this.table(), ui.note('Wavelengths from NIST ASD, measured in air (below 200 nm: in vacuum).')) : null,
+      full ? ui.block('Transition table · ' + sp.sym, this.table(), ui.note(sp.nb ? 'Wavelengths from the NIST handbook of atomic spectra, measured in air (below 200 nm: in vacuum).' : 'Wavelengths from NIST ASD, measured in air (below 200 nm: in vacuum).')) : null,
     ];
   };
 

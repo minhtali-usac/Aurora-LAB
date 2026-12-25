@@ -47,6 +47,7 @@
       };
     },
     flame(S) {
+      if (S.mode === 'ana') return AL.SimAnalysis.exportData();
       if (S.myst) return { wait: 'Đang có mẫu bí ẩn: xác định xong rồi hãy xuất số liệu nhé.' };
       const p = S.scope.p;
       return {
@@ -153,11 +154,11 @@
   AL.Export = {
     dataOf, toCSV, compose,
     block(S) {
-      const id = S.id === 'star' || S.id === 'gal' ? (S.mode === 'one' ? 'star' : S.mode) : S.id;
+      const id = S.id === 'star' || S.id === 'gal' ? (S.mode === 'one' ? 'star' : S.mode) : S.mode === 'ana' ? 'ana' : S.id;
       return AL.ui.block('Lưu kết quả', h('div', { class: 'exp-row' },
         h('button', { type: 'button', class: 'btn-ghost', onclick: () => csv(S) }, 'Tải số liệu (CSV)'),
         h('button', { type: 'button', class: 'btn-ghost', onclick: () => png(S) }, 'Tải ảnh'),
-        h('a', { class: 'btn-ghost', href: `phieu-thuc-hanh.html#${SHEET[id]}`, target: '_blank', rel: 'noopener' }, 'Phiếu thực hành')));
+        SHEET[id] ? h('a', { class: 'btn-ghost', href: `phieu-thuc-hanh.html#${SHEET[id]}`, target: '_blank', rel: 'noopener' }, 'Phiếu thực hành') : null));
     },
   };
 })();

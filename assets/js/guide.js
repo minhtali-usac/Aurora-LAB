@@ -56,12 +56,21 @@
       ['Đổi sang <b>Nam cực</b> để xem vành cực quang phía nam.', st(2, '.seg button', 1), 'click', null, 3200],
       ['Biểu đồ dưới cùng là <b>chỉ số Kp</b> mỗi 3 giờ: cột đặc đã qua, cột viền là dự báo.', () => { const C = A().col; return [C.x + C.w * 0.5, C.y + C.h * 0.9]; }],
     ] },
-    { k: 'flame', tab: 'flame', name: 'Ngọn lửa', goal: 'Phân biệt hai ngọn lửa cùng màu đỏ bằng kính phân quang.', steps: [
+    { k: 'flame', tab: 'flame', mode: 'look', name: 'Ngọn lửa', goal: 'Phân biệt hai ngọn lửa cùng màu đỏ bằng kính phân quang.', steps: [
       ['Chọn muối <b>Li</b> (lithium). Ngọn lửa chuyển sang màu đỏ.', chip('Li'), 'click', null, 3600],
       ['Bấm <b>Qua kính phân quang</b> để tách ánh sáng của ngọn lửa. Lithium gần như chỉ có một vạch đỏ.', st(2, '.btn-primary'), 'click', null, 4200],
       ['Đổi sang <b>Sr</b> (strontium). Ngọn lửa cũng đỏ, nhưng phổ khác hẳn: thêm nhiều dải và một vạch lam.', chip('Sr'), 'click', null, 4800],
-      ['So sánh trên <b>thanh phổ</b>: đây là “dấu vân tay” của từng kim loại.', q('.specbar')],
-      ['Khi đã quen, bấm <b>Phân tích mẫu chưa biết</b> rồi đoán kim loại chỉ bằng quang phổ.', q('#panel-body .mystery .btn-ghost')],
+      ['So sánh trên <b>thanh phổ</b>: đây là “dấu vân tay” của từng nguyên tố.', q('.specbar')],
+      ['Khi đã quen, bấm <b>Phân tích mẫu chưa biết</b> rồi đoán nguyên tố chỉ bằng quang phổ.', q('#panel-body .mystery .btn-ghost')],
+    ] },
+    { k: 'ana', tab: 'flame', mode: 'ana', name: 'Phân tích nồng độ', goal: 'Dựng đường chuẩn rồi tính nồng độ của một mẫu bằng AAS.', steps: [
+      ['Chọn nguyên tố cần đo, ở đây là <b>Cu</b> (copper) với vạch 324,8 nm.', chip('Cu'), 'click', null, 2000],
+      ['Bấm <b>Đo dãy chuẩn</b>. Máy hút lần lượt mẫu trắng và 5 dung dịch đã biết nồng độ, mỗi lần được một điểm.', st(3, '.btn-primary'), 'click', null, 7000],
+      ['<b>Đường chuẩn</b> là đường thẳng khớp nhất qua các điểm. R² càng gần 1 thì càng tốt.', () => { const p = AL.SimAnalysis.pl; return [(p.x0 + p.x1) / 2, (p.y0 + p.y1) / 2]; }],
+      ['Bấm <b>Đo mẫu</b>. Đường nét đứt là tín hiệu của mẫu: gióng từ đó tới đường chuẩn rồi gióng xuống để đọc nồng độ.', st(4, '.btn-primary'), 'click', null, 3500],
+      ['Nhập nồng độ tính được rồi bấm <b>Kiểm tra</b>. Nếu mẫu vượt dãy chuẩn, hãy chọn pha loãng và đo lại.', st(4, '.ana-ans')],
+      ['Đổi sang <b>AES · phát xạ</b> và đo lại dãy chuẩn: với copper, tín hiệu phát xạ gần như chìm trong nhiễu.', st(2, '.seg button', 1), 'click', null, 2500],
+      ['Bấm <b>Đo dãy chuẩn</b> để so sánh hai phương pháp.', st(3, '.btn-primary'), 'click', null, 7000],
     ] },
     { k: 'one', tab: 'star', mode: 'one', name: 'Phổ sao', goal: 'Đọc nhiệt độ và chuyển động của một ngôi sao từ các vạch tối.', steps: [
       ['Chọn sao loại <b>A</b>. Đây là loại sao có vạch hydrogen đậm nhất.', chip('A'), 'click', null, 2600],
@@ -113,7 +122,7 @@
 
   // ---------- Hộp thoại Hướng dẫn ----------
   let cur = 'start';
-  const current = () => { const t = AL.store.state.tab, m = { aurora: A(), star: S(), gal: G() }[t]; return LABS.find((l) => l.tab === t && (!l.mode || l.mode === m.mode)).k; };
+  const current = () => { const t = AL.store.state.tab, m = { aurora: A(), flame: AL.SimFlame, star: S(), gal: G() }[t]; return LABS.find((l) => l.tab === t && (!l.mode || l.mode === m.mode)).k; };
   function paint(k) {
     cur = k;
     $$('#gd-nav button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.k === k)));

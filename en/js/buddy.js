@@ -53,12 +53,13 @@
     exoplanet: D.tips.exoplanet,
     hubble: D.tips.hubble,
     rotation: D.tips.rotation,
+    analysis: D.tips.analysis,
   };
   const CONCEPT = { atom: 'emit', aurora: 'quench', flame: 'spectra', star: 'spectra', gal: 'spectra' };
-  const nextIx = { atom: 0, aurora: 0, flame: 0, star: 0, binary: 0, exoplanet: 0, hubble: 0, rotation: 0 };
+  const nextIx = { atom: 0, aurora: 0, flame: 0, star: 0, binary: 0, exoplanet: 0, hubble: 0, rotation: 0, analysis: 0 };
   const tab = () => (AL.store && AL.store.state.tab) || 'atom';
   // gợi ý theo chế độ: mỗi chế độ của thí nghiệm Phổ sao và Thiên hà có bộ gợi ý riêng
-  const topic = () => (tab() === 'star' ? AL.SimStar.quizKey() : tab() === 'gal' ? AL.SimGal.quizKey() : tab());
+  const topic = () => (tab() === 'star' ? AL.SimStar.quizKey() : tab() === 'gal' ? AL.SimGal.quizKey() : tab() === 'flame' ? AL.SimFlame.quizKey() : tab());
 
   // ---------- Menu ----------
   let menu;

@@ -9,14 +9,14 @@
   const TABS = Object.keys(SIMS);
   const HASH = { atom: 'nguyen-tu', aurora: 'cuc-quang', flame: 'ngon-lua', star: 'pho-sao', gal: 'thien-ha' };
   // Địa chỉ riêng cho từng chế độ, ví dụ #pho-sao/sao-doi; chế độ mặc định của tab chỉ dùng tên tab
-  const SUB = { star: { bin: 'sao-doi', exo: 'ngoai-hanh-tinh' }, gal: { hub: 'hubble', rot: 'duong-cong-quay' }, aurora: { live: 'ngay-luc-nay' } };
+  const SUB = { star: { bin: 'sao-doi', exo: 'ngoai-hanh-tinh' }, gal: { hub: 'hubble', rot: 'duong-cong-quay' }, aurora: { live: 'ngay-luc-nay' }, flame: { ana: 'phan-tich' } };
   const hashOf = (id) => { const s = SUB[id] && SUB[id][SIMS[id].mode]; return HASH[id] + (s ? '/' + s : ''); };
   const parseHash = () => {
     const [a, b] = location.hash.slice(1).split('/'), tab = TABS.find((k) => HASH[k] === a);
     if (!tab) return null;
     return { tab, mode: SUB[tab] ? Object.keys(SUB[tab]).find((k) => SUB[tab][k] === b) || DEF[tab] : null };
   };
-  const DEF = { star: 'one', gal: 'hub', aurora: 'lab' };
+  const DEF = { star: 'one', gal: 'hub', aurora: 'lab', flame: 'look' };
   const $ = (s) => document.querySelector(s);
   const mobile = () => window.matchMedia('(max-width: 860px)').matches;
   const storage = {
@@ -114,7 +114,7 @@
     mystery(score, onStart, txt = {}) {
       return h('section', { class: 'block mystery' },
         h('div', { class: 'mys-h' }, h('b', null, txt.title || 'Mẫu chưa biết'), h('span', null, `đúng ${Math.min(3, score)}/3`)),
-        h('p', { class: 'note' }, txt.note || 'Một mẫu muối chưa biết được đưa vào ngọn lửa. Xác định kim loại dựa trên quang phổ phát xạ.'),
+        h('p', { class: 'note' }, txt.note || 'Một mẫu muối chưa biết được đưa vào ngọn lửa. Xác định nguyên tố dựa trên quang phổ phát xạ.'),
         h('button', { type: 'button', class: 'btn-ghost', onclick: onStart }, txt.btn || 'Phân tích mẫu chưa biết'));
     },
     miniEl(sp) {
@@ -181,6 +181,7 @@
     // Chuyển sang thí nghiệm chính với thông số đặt sẵn (dùng từ USACodex)
     goLab(tab, o = {}) {
       if (tab === 'aurora') AL.SimAurora.setMode('lab', true);
+      if (tab === 'flame') AL.SimFlame.setMode(o.mode || 'look', true);
       switchTab(tab, true);
       store.set({ ...(o.el ? { el: o.el } : {}), line: null });
       if (tab === 'atom' && o.ghost) AL.SimAtom.opt.ghost = true;
@@ -264,7 +265,7 @@
   }
 
   // ================= Quiz =================
-  const QUIZ_NAMES = { atom: 'Nguyên tử phát photon', aurora: 'Cực quang theo độ cao', flame: 'Ngọn lửa → kính phân quang', star: 'Đọc phổ sao', binary: 'Sao đôi quang phổ', exoplanet: 'Săn ngoại hành tinh', hubble: 'Định luật Hubble', rotation: 'Đường cong quay và vật chất tối' };
+  const QUIZ_NAMES = { atom: 'Nguyên tử phát photon', aurora: 'Cực quang theo độ cao', flame: 'Ngọn lửa → kính phân quang', analysis: 'Phân tích nồng độ: AAS và AES', star: 'Đọc phổ sao', binary: 'Sao đôi quang phổ', exoplanet: 'Săn ngoại hành tinh', hubble: 'Định luật Hubble', rotation: 'Đường cong quay và vật chất tối' };
   function renderQuiz() {
     const key = sim && sim.quizKey ? sim.quizKey() : store.state.tab; // các chế độ của thí nghiệm Đọc phổ sao có bộ câu hỏi riêng
     const qs = D.quiz[key], body = $('#quiz-body');
@@ -290,7 +291,7 @@
 
   // ================= USACodex: bảng số liệu & máy tính =================
   function buildCodex() {
-    const rows = Object.values(D.index).filter((l) => l.nm).map((l) => ({ ...l, s: D.sp(l.sp) }));
+    const rows = Object.values(D.index).filter((l) => l.nm && !l.nb).map((l) => ({ ...l, s: D.sp(l.sp) }));
     let sortK = 'sp', dir = 1;
     const cols = [['sp', 'Chất'], ['nm', 'λ (nm)'], ['eV', 'ΔE (eV)'], ['tr', 'Bước chuyển / nguồn gốc'], ['reg', 'Vùng'], ['src', 'Loại']];
     const order = Object.keys(D.species).concat(['fuel']);
@@ -306,7 +307,7 @@
           h('td', null, fmt(AL.eV(r.nm), 2)),
           h('td', { html: AL.esc(r.tr || (r.mol ? 'dải ' + r.mol : '')) + (r.alt ? ` <span class="muted">· ${r.alt}</span>` : '') }),
           h('td', null, AL.region(r.nm) === 'VIS' ? AL.colorName(r.nm) : AL.region(r.nm)),
-          h('td', null, r.src === '≈' ? 'Dải phân tử' : 'NIST ASD')))));
+          h('td', null, r.src === '≈' ? 'Dải phân tử' : 'NIST')))));
     };
     draw();
     const inp = $('#calc-nm'), out = $('#calc-out');

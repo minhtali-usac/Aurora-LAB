@@ -57,12 +57,21 @@
       ['Switch to <b>South</b> to see the southern auroral oval.', st(2, '.seg button', 1), 'click', null, 3200],
       ['The plot at the bottom is the <b>Kp index</b> every 3 hours: solid bars are past, outlined bars are forecast.', () => { const C = A().col; return [C.x + C.w * 0.5, C.y + C.h * 0.9]; }],
     ] },
-    { k: 'flame', tab: 'flame', name: 'Flame', goal: 'Tell two red flames apart with a spectroscope.', steps: [
+    { k: 'flame', tab: 'flame', mode: 'look', name: 'Flame', goal: 'Tell two red flames apart with a spectroscope.', steps: [
       ['Choose the <b>Li</b> (lithium) salt. The flame turns red.', chip('Li'), 'click', null, 3600],
       ['Press <b>Through the spectroscope</b> to split the light of the flame. Lithium shows almost only one red line.', st(2, '.btn-primary'), 'click', null, 4200],
       ['Switch to <b>Sr</b> (strontium). The flame is red too, but its spectrum is very different: many more bands and a blue line.', chip('Sr'), 'click', null, 4800],
-      ['Compare them on the <b>spectrum bar</b>: this is the “fingerprint” of each metal.', q('.specbar')],
-      ['When you are ready, press <b>Analyse an unknown sample</b> and name the metal from its spectrum alone.', q('#panel-body .mystery .btn-ghost')],
+      ['Compare them on the <b>spectrum bar</b>: this is the “fingerprint” of each element.', q('.specbar')],
+      ['When you are ready, press <b>Analyse an unknown sample</b> and name the element from its spectrum alone.', q('#panel-body .mystery .btn-ghost')],
+    ] },
+    { k: 'ana', tab: 'flame', mode: 'ana', name: 'Measure concentration', goal: 'Build a calibration curve, then find a sample’s concentration by AAS.', steps: [
+      ['Choose the element to measure, here <b>Cu</b> (copper) at 324.8 nm.', chip('Cu'), 'click', null, 2000],
+      ['Press <b>Measure standards</b>. The instrument draws in a blank and 5 solutions of known concentration, each giving one point.', st(3, '.btn-primary'), 'click', null, 7000],
+      ['The <b>calibration curve</b> is the line that best fits the points. The closer R² is to 1, the better.', () => { const p = AL.SimAnalysis.pl; return [(p.x0 + p.x1) / 2, (p.y0 + p.y1) / 2]; }],
+      ['Press <b>Measure sample</b>. The dashed line is the sample’s signal: follow it to the calibration curve, then go down to read the concentration.', st(4, '.btn-primary'), 'click', null, 3500],
+      ['Enter the concentration you found and press <b>Check</b>. If the sample is beyond the standards, choose a dilution and measure again.', st(4, '.ana-ans')],
+      ['Switch to <b>AES · emission</b> and measure the standards again: for copper, the emission signal is almost lost in the noise.', st(2, '.seg button', 1), 'click', null, 2500],
+      ['Press <b>Measure standards</b> to compare the two methods.', st(3, '.btn-primary'), 'click', null, 7000],
     ] },
     { k: 'one', tab: 'star', mode: 'one', name: 'Starlight', goal: 'Read a star’s temperature and motion from its dark lines.', steps: [
       ['Choose a type <b>A</b> star. This type has the strongest hydrogen lines.', chip('A'), 'click', null, 2600],
@@ -114,7 +123,7 @@
 
   // ---------- Hộp thoại Hướng dẫn ----------
   let cur = 'start';
-  const current = () => { const t = AL.store.state.tab, m = { aurora: A(), star: S(), gal: G() }[t]; return LABS.find((l) => l.tab === t && (!l.mode || l.mode === m.mode)).k; };
+  const current = () => { const t = AL.store.state.tab, m = { aurora: A(), flame: AL.SimFlame, star: S(), gal: G() }[t]; return LABS.find((l) => l.tab === t && (!l.mode || l.mode === m.mode)).k; };
   function paint(k) {
     cur = k;
     $$('#gd-nav button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.k === k)));

@@ -147,8 +147,8 @@
       trans: [
         { u: '1P', l: '1S', nm: 460.7, p: 1, d: 'The strongest line of atomic strontium. Although the flame is red, the spectrum still shows this blue line.' },
         { u: '3P', l: '1S', nm: 689.3, p: 1, d: 'An intercombination transition; a very narrow line.' },
-        { u: '3S', l: '3P', nm: 707.0, p: 0.55, d: 'A red triplet at 679.1 / 688.0 / 707.0 nm (³S → ³P).' },
-        { u: '3S', l: '3P', nm: 688.0, p: 0.33 },
+        { u: '3S', l: '3P', nm: 707.0, p: 0.55, d: 'A red triplet at 679.1 / 687.8 / 707.0 nm (³S → ³P).' },
+        { u: '3S', l: '3P', nm: 687.8, p: 0.33 },
         { u: '3S', l: '3P', nm: 679.1, p: 0.12 },
       ],
     },
@@ -230,8 +230,27 @@
     Cu: { salt: 'CuCl₂', look: 'blue-green', glow: '#2fe8c2', bright: 0.95,
       lines: [{ nm: 510.6, I: 0.55 }, { nm: 515.3, I: 0.45 }, { nm: 521.8, I: 0.6 }, { nm: 435, I: 0.6, w: 30, mol: 'CuCl' }, { nm: 535, I: 0.5, w: 24, mol: 'CuOH' }],
       tip: 'A green triplet at 510–522 nm plus a broad blue CuCl band.' },
+    // Các mẫu dưới đây: vạch nguyên tử theo cẩm nang NIST (assets/data/elements.js), dải BO₂ theo tài liệu quang kế ngọn lửa
+    Rb: { salt: 'RbCl', look: 'red-violet', glow: '#d77bd8', bright: 0.72,
+      lines: [{ nm: 780.0, I: 1 }, { nm: 794.8, I: 0.6 }, { nm: 420.2, I: 0.42 }, { nm: 421.6, I: 0.25 }],
+      tip: 'Similar to potassium: deep red at 780.0 nm at one end, violet at the other. Rubidium’s violet pair lies at 420.2 / 421.6 nm, potassium’s at 404 nm.' },
+    Cs: { salt: 'CsCl', look: 'blue-violet', glow: '#8a93ff', bright: 0.75,
+      lines: [{ nm: 455.5, I: 1 }, { nm: 459.3, I: 0.5 }, { nm: 852.1, I: 1 }, { nm: 894.3, I: 0.6 }],
+      tip: 'A blue pair at 455.5 / 459.3 nm. The two strongest lines, 852.1 and 894.3 nm, are infrared, so the eye cannot see them.' },
+    In: { salt: 'InCl₃', look: 'indigo', glow: '#5a5cff', bright: 0.9,
+      lines: [{ nm: 451.1, I: 1 }, { nm: 410.2, I: 0.6 }],
+      tip: 'An indigo line at 451.1 nm and a violet line at 410.2 nm. The element was discovered in 1863 through its indigo line and named after that colour.' },
+    Tl: { salt: 'TlCl', look: 'vivid green', glow: '#5dff5a', bright: 1,
+      lines: [{ nm: 535.0, I: 1 }, { nm: 377.6, I: 0.5 }],
+      tip: 'A single green line at 535.0 nm, alone in the visible range. Thallium is highly toxic: view it only in the simulation and never try this test yourself.' },
+    Pb: { salt: 'PbCl₂', look: 'pale bluish white', glow: '#c3d2ff', bright: 0.65,
+      lines: [{ nm: 405.8, I: 0.7 }, { nm: 368.3, I: 0.6 }, { nm: 364.0, I: 0.3 }],
+      tip: 'The violet line at 405.8 nm sits at the very edge of the visible range, so the flame colour is faint and hard to recognise by eye. Lead is toxic: view it only in the simulation.' },
+    B: { salt: 'H₃BO₃', look: 'bright green', glow: '#7dff7a', bright: 0.95,
+      lines: [{ nm: 452, I: 0.15, w: 12, mol: 'BO₂' }, { nm: 471, I: 0.3, w: 12, mol: 'BO₂' }, { nm: 493, I: 0.55, w: 12, mol: 'BO₂' }, { nm: 518, I: 0.85, w: 14, mol: 'BO₂' }, { nm: 546, I: 1, w: 14, mol: 'BO₂' }, { nm: 580, I: 0.6, w: 14, mol: 'BO₂' }],
+      tip: 'A series of fairly evenly spaced BO₂ molecular bands from 452 to 580 nm. The boron atom itself has no strong visible line.' },
   };
-  const FLAME_ORDER = ['Na', 'Cu', 'Sr', 'Ba', 'K', 'Li', 'Ca'];
+  const FLAME_ORDER = ['Na', 'Cu', 'Sr', 'Ba', 'K', 'Li', 'Ca', 'Rb', 'Cs', 'In', 'Tl', 'Pb', 'B'];
 
   // Lửa đèn khí chưa có muối: gốc CH và C₂ (dải Swan).
   const extra = {
@@ -442,6 +461,9 @@
     quench: 'A collision that makes an excited atom lose its energy before it can shine (collisional quenching).',
     spectroscope: 'Spectroscope: an instrument using a prism or grating to spread light into lines by wavelength.',
     band: 'Molecules (such as CaOH, SrOH) have many vibrational levels, so they emit a broad band of colour instead of a thin line.',
+    aas: 'Atomic absorption spectroscopy (AAS): shine light of exactly the element’s wavelength through an atomic vapour and measure how much is absorbed.',
+    aes: 'Atomic emission spectroscopy (AES): measure the light that excited atoms emit by themselves. With a flame, it is also called flame photometry.',
+    absorbance: 'Absorbance $A = \\log_{10}(I_0/I)$, where $I_0$ and $I$ are the light intensities before and after the vapour. A = 1 means only 10% of the light gets through.',
     linespec: 'Line spectrum: a set of separate bright lines, each element’s own “fingerprint”.',
     nr: 'Non-radiative transition: the energy is carried away by a collision, with no photon.',
     absorption: 'Absorption line: a dark line on a continuous spectrum. Cooler gas between the light source and the observer absorbs photons at exactly the wavelengths its atoms can emit.',
@@ -576,7 +598,25 @@
     ],
   };
 
+  quiz.analysis = [
+    { q: 'Why does AAS use a hollow-cathode lamp made of the very element being measured?',
+      a: ['Because it emits exactly the narrow lines that those atoms absorb', 'Because it makes the flame hotter', 'Because it is cheaper than a white lamp', 'Because it changes the flame colour'], c: 0,
+      why: 'Atoms absorb only within a very narrow range of wavelengths. A lamp of the same element emits exactly that line, so almost only the element being measured weakens the beam.' },
+    { q: 'A sample’s absorbance is higher than that of the most concentrated standard. What should you do?',
+      a: ['Extend the calibration line to read it', 'Dilute the sample and measure again', 'Discard the most concentrated standard', 'Lower the flame temperature'], c: 1,
+      why: 'Outside the range of the standards, the signal may no longer be proportional to concentration. Dilute until the signal falls within the range, then multiply the result by the dilution factor.' },
+    { q: 'The Zn 213.9 nm line gives a good AAS signal but is almost impossible to measure by flame emission. Why?',
+      a: ['Zn has no valence electrons', 'Excitation takes 5.8 eV, so almost all Zn atoms stay in the ground state', 'Zn does not vaporise in a flame', 'Ultraviolet light cannot pass through air'], c: 1,
+      why: 'By the Boltzmann distribution, the larger ΔE is, the fewer atoms are excited. AAS measures ground-state atoms, so it is not affected.' },
+  ];
+
   const tips = {
+    analysis: [
+      'Measure the standards first. Without a calibration curve, a signal value says nothing about concentration.',
+      'Measure the same element by AAS and then AES. Na and K suit both, but Zn is quite different.',
+      'Sample 2 is more concentrated than the standards. Dilute it, and remember to multiply by the dilution factor.',
+      'In AES, raise the temperature from 2500 to 3000 K and measure Cu again: the signal grows a lot.',
+    ],
     atom: [
       'Click a level on the diagram to excite the electron to exactly that level.',
       'Turn on “Auto” to keep recording the spectrum.',
@@ -677,6 +717,8 @@
     newell2014:{ kind: 'paper', au: 'Newell, P. T., Liou, K., Zhang, Y., Sotirelis, T., Paxton, L. J., & Mitchell, E. J.', y: '2014', t: 'OVATION Prime-2013: Extension of auroral precipitation model to higher disturbance levels', src: 'Space Weather, 12(6), 368–379', doi: '10.1002/2014SW001056', use: 'The OVATION auroral-oval model.' },
     swpcData:{ kind: 'data', au: 'NOAA Space Weather Prediction Center', y: 'accessed 12/2026', t: 'Aurora – 30 Minute Forecast; Planetary K-index; Real Time Solar Wind (JSON data)', src: 'services.swpc.noaa.gov', url: 'https://www.swpc.noaa.gov/products/aurora-30-minute-forecast', use: 'Real-time data for the “Right now” mode.' },
     swpcTips:{ kind: 'web', au: 'NOAA Space Weather Prediction Center', y: 'accessed 12/2026', t: 'Tips on viewing the aurora', src: 'swpc.noaa.gov', url: 'https://www.swpc.noaa.gov/content/tips-viewing-aurora', use: 'Approximate relation between Kp and the geomagnetic latitude of the edge of the auroral oval.' },
+    sansonetti2005:{ kind: 'data', au: 'Sansonetti, J. E., & Martin, W. C.', y: '2005', t: 'Handbook of Basic Atomic Spectroscopic Data', src: 'Journal of Physical and Chemical Reference Data, 34(4), 1559–2259', doi: '10.1063/1.1800011', url: 'https://www.nist.gov/pml/handbook-basic-atomic-spectroscopic-data', use: 'Electron configurations, ionization energies, energy levels and spectral lines for the 99 elements in the periodic table.' },
+    agilent2010:{ kind: 'book', au: 'Agilent Technologies', y: '2010', t: 'Flame Atomic Absorption Spectrometry: Analytical Methods (8th edition)', src: 'Agilent Technologies, Mulgrave', url: 'https://diverdi.colostate.edu/C433/experiments/iron%20analysis/references/aas%20methods%20-%20agilent.pdf', use: 'Working ranges of the 8 lines used in the Measure concentration mode.' },
   };
   const REF_ORDER = Object.keys(refs);
   REF_ORDER.forEach((k, i) => { refs[k].id = k; refs[k].n = i + 1; });

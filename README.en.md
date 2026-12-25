@@ -41,11 +41,12 @@ Its five experiments share one core idea: **every element has its own "fingerpri
 
 | | |
 |---|---|
-| ⚛️ **Atoms emit photons** | 10 species (H, O, Na, Li, K, Ca, Sr, Ba, Cu, N₂⁺): energy-level diagram, Bohr model, every transition leaves a line on the spectrum bar. Ultraviolet and infrared photons are counted separately. |
+| ⚛️ **Atoms emit photons** | 10 quick-pick species (H, O, Na, Li, K, Ca, Sr, Ba, Cu, N₂⁺) and a **periodic table of spectra** with 98 elements ready to simulate: energy-level diagram, Bohr model, every transition leaves a line on the spectrum bar. Ultraviolet and infrared photons are counted separately. |
 | 🌌 **Aurora by altitude** | Drag the electron energy (0.1–30 keV) and watch the glowing band rise, sink and change colour. View it as an atmospheric cross-section or from the ground. |
 | 📡 **Aurora right now** | Live NOAA data: the auroral oval from the OVATION model, the Kp index, solar-wind speed and the Bz magnetic field, on a polar map or a 3D Earth. Loaded only when you ask; offline, it shows the saved copy with its time. |
 | 🌍 **Sun–Earth in 3D** | Solar wind, bow shock, magnetosphere and auroral ovals in 3D, with the Earth orbiting the Sun; drag to rotate, scroll to zoom. |
-| 🔥 **Flame and spectroscope** | 7 metal salts. The eyepiece view is layered: the colour the eye sees, an intensity plot, the actual lines labelled with their origin (atom or molecule) and photon energy. |
+| 🧪 **Measuring concentration (AAS, AES)** | In the Flame tab: measure standards, build a calibration curve, measure an unknown, dilute and calculate the concentration of 8 elements; compare absorption with emission as the flame temperature changes. |
+| 🔥 **Flame and spectroscope** | 13 samples (Na, Cu, Sr, Ba, K, Li, Ca, Rb, Cs, In, Tl, Pb, B). The eyepiece view is layered: the colour the eye sees, an intensity plot, the actual lines labelled with their origin (atom or molecule) and photon energy. |
 | ⭐ **Reading starlight** | The seven spectral classes O, B, A, F, G, K, M. A blackbody continuum with its Wien peak, the characteristic absorption lines (Ca II H and K, the Balmer series, He I, He II, Mg, Na D, TiO bands) and the O₂ lines of Earth's atmosphere. Drag the radial velocity (±300 km/s) to watch the lines shift by the Doppler effect in a zoom box. |
 | 🌗 **Spectroscopic binaries** | Four real binary systems (Mizar A, Spica, Capella, β Aurigae) moving on their published orbits. Take spectra to measure both stars' velocities, build the two radial-velocity curves, then work out each star's mass from the velocity semi-amplitudes and the period. Change the orbital inclination $i$ to see why many binaries are so hard to detect. The two stars of β Aurigae eclipse each other: a light curve (brightness against time) appears below the velocity graph, and the learner drags the model inclination $i$ until it matches the measured points, finding $i$ for themselves and then weighing the true mass of each star. A 3D view (three.js) shows the orbits, the line of sight to Earth, the angle $i$ and velocity arrows; one click shows the system exactly as seen from Earth. |
 | 🪐 **Exoplanet hunt** | Three real planets around τ Boötis, 51 Pegasi and HD 209458. Take a spectrum each night to measure the host star's radial velocity (with the scatter of real measurements), click a peak in the periodogram to find the period (watch out for aliases caused by observing only at night), drag the semi-amplitude $K$ until the sine curve fits the folded points, then work out the minimum mass $M_p \sin i$ and the semi-major axis. HD 209458 b also transits its star: fit the depth of the dip to get the planet's radius, true mass and density. A 3D view shows the star and planet orbiting their common barycentre, the line of sight from Earth, the inclination $i$ and the star's velocity; press “View from Earth” to watch HD 209458 b cross the stellar disc to scale. |
@@ -144,7 +145,9 @@ where $\Upsilon_\star$ is the stellar mass-to-light ratio at 3.6 µm. With stars
 ## Accuracy
 
 - Atomic wavelengths, energy levels and lifetimes come from the **NIST Atomic Spectra Database** (Kramida et al., 2024). Lines below 200 nm are vacuum wavelengths; all others are air wavelengths.
-- Physical constants follow **CODATA 2018**. Molecular flame bands are given at their peak positions following Gaydon, *The Spectroscopy of Flames* (1974).
+- The periodic table uses the NIST **Handbook of Basic Atomic Spectroscopic Data** (Sansonetti & Martin, 2005), converted to `assets/data/elements.js` by `tools/build-elements.py`. Line intensities are relative values from discharge sources, not flame colours. J levels of the same term are merged when they lie within 0.15 eV. At and elements from Z = 100 lack sufficient data.
+- Concentration analysis: sensitivities are derived from the working ranges in *Flame Atomic Absorption Spectrometry: Analytical Methods* (Agilent, 2010), taking the upper limit as an absorbance of about 0.9; excited-atom ratios use the Boltzmann distribution with NIST transition probabilities. Instrument noise is simulated; ionization and chemical interferences are ignored.
+- Physical constants follow **CODATA 2018**. Molecular flame bands are given at their peak positions following Gaydon, *The Spectroscopy of Flames* (1974); the BO₂ bands (452–580 nm) follow US patent 4,204,895. Relative intensities in the flame are illustrative.
 - Auroral physics is checked against peer-reviewed work (Slanger & Copeland 2003; Solomon et al. 1988; Fang et al. 2010) and material from the **NOAA Space Weather Prediction Center**.
 - Temperature ranges, colours and characteristic lines of the seven spectral classes follow OpenStax ***Astronomy 2e***, Table 17.2 (Fraknoi et al., 2022) and Gray & Corbally, *Stellar Spectral Classification* (2009). The Sun's effective temperature of 5 772 K follows **IAU 2015 Resolution B3**. The continuum is drawn as a blackbody at one representative temperature per class; this is an approximation, since real stellar spectra also show the Balmer jump and a forest of small overlapping lines.
 - Orbits, masses, radii and temperatures of the four binaries come from peer-reviewed papers: Mizar A from Behr et al. (2011), with the inclination $i$ from Hummel et al. (1998); Spica from Tkachenko et al. (2016); Capella from Torres et al. (2015); β Aurigae (inclination, radii, masses, limb-darkening coefficients) from Southworth et al. (2007), with $K$ and $\gamma$ from the orbit of Smith (1948), as listed in Table 7 of Behr et al. (2011). The discovery of the first spectroscopic binary follows Pickering (1890). The constant in the mass formula is derived from the nominal $GM_\odot$ of **IAU 2015 Resolution B3**. The app compares the masses the learner measures with the published values.
@@ -203,11 +206,13 @@ assets/js/
   data.js           Single source of data: elements, energy levels, spectral lines, star classes, glossary, quizzes, references
   core.js           Vietnamese number formatting, wavelength-to-colour, shared state store, KaTeX, Earth rendering
   spectrum.js       The shared 380–780 nm spectrum bar
+  ptable.js         Periodic table of spectra; merges the 99 NIST elements into the shared data
   sim-atom.js       "Atoms emit photons" experiment
   sim-aurora.js     "Aurora by altitude" experiment
   aurora-live.js    "Aurora right now" mode: NOAA data, polar map
   sunearth3d.js     3D Sun – solar wind – magnetosphere view (three.js, loaded on demand)
   sim-flame.js      "Flame and spectroscope" experiment
+  sim-analysis.js   Flame tab, Measure concentration mode (AAS, AES)
   sim-star.js       "Reading starlight" experiment: spectral classes O–M, blackbody, Doppler effect
   sim-binary.js     Spectroscopic-binary mode: Kepler orbits, velocity curves, light curves, weighing the stars
   sim-exo.js        Exoplanet-hunt mode: radial velocities, periodogram, transit

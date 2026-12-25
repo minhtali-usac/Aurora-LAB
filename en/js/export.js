@@ -48,6 +48,7 @@
       };
     },
     flame(S) {
+      if (S.mode === 'ana') return AL.SimAnalysis.exportData();
       if (S.myst) return { wait: 'A mystery sample is loaded: identify it before exporting the data.' };
       const p = S.scope.p;
       return {
@@ -154,11 +155,11 @@
   AL.Export = {
     dataOf, toCSV, compose,
     block(S) {
-      const id = S.id === 'star' || S.id === 'gal' ? (S.mode === 'one' ? 'star' : S.mode) : S.id;
+      const id = S.id === 'star' || S.id === 'gal' ? (S.mode === 'one' ? 'star' : S.mode) : S.mode === 'ana' ? 'ana' : S.id;
       return AL.ui.block('Save your results', h('div', { class: 'exp-row' },
         h('button', { type: 'button', class: 'btn-ghost', onclick: () => csv(S) }, 'Download data (CSV)'),
         h('button', { type: 'button', class: 'btn-ghost', onclick: () => png(S) }, 'Save image'),
-        h('a', { class: 'btn-ghost', href: `phieu-thuc-hanh.html#${SHEET[id]}`, target: '_blank', rel: 'noopener' }, 'Worksheet')));
+        SHEET[id] ? h('a', { class: 'btn-ghost', href: `phieu-thuc-hanh.html#${SHEET[id]}`, target: '_blank', rel: 'noopener' }, 'Worksheet') : null));
     },
   };
 })();

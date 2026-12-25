@@ -4,7 +4,7 @@
  * màu lửa tách thành các vạch riêng lẻ ("dấu vân tay ánh sáng"). */
 (function () {
   'use strict';
-  const AL = window.AL, D = AL.DATA, { fmt, clamp, lerp, ease } = AL;
+  const AL = window.AL, D = AL.DATA, { h, fmt, clamp, lerp, ease } = AL;
   const ORDER = D.FLAME_ORDER;
   const MONO = '"JetBrains Mono", ui-monospace, monospace';
   const BODY = '"Be Vietnam Pro", system-ui, sans-serif';
@@ -15,6 +15,12 @@
     [['Li', 'Sr'], 'Li và Sr đều cho lửa đỏ. Li có MỘT vạch đỏ 670,8 nm gần như đứng một mình; Sr có dải đỏ rộng 640–690 nm kèm vạch lam 460,7 nm.'],
     [['Ca', 'Sr'], 'Ca đỏ gạch có dải rộng ~622 nm và ~554 nm; Sr có dải đỏ sâu hơn, 640–690 nm.'],
     [['Ba', 'Cu'], 'Ba và Cu đều xanh lục. Cu có thêm một dải lam rộng quanh 435 nm; Ba thì không.'],
+    [['K', 'Rb'], 'K và Rb đều cho lửa tím nhạt. Cặp vạch tím của K nằm ở 404 nm, của Rb ở 420–422 nm.'],
+    [['In', 'Cs'], 'In và Cs đều có vạch ở vùng lam. In có 451,1 nm và thêm vạch tím 410,2 nm; Cs có cặp vạch sát nhau 455,5 / 459,3 nm.'],
+    [['Tl', 'B'], 'Tl và B đều cho lửa xanh lục. Tl chỉ có một vạch mảnh 535,0 nm, còn B có cả chuỗi dải rộng từ 452 đến 580 nm.'],
+    [['Tl', 'Ba'], 'Tl chỉ có một vạch mảnh 535,0 nm; Ba có cả cụm dải ở 487–524 nm và vạch 553,5 nm.'],
+    [['B', 'Ba'], 'B chỉ có các dải rộng, cách nhau khá đều từ 452 đến 580 nm; Ba có thêm vạch mảnh 553,5 nm.'],
+    [['K', 'Pb'], 'K và Pb đều có vạch tím gần 405 nm, nhưng chỉ K có thêm vạch đỏ sẫm 766–770 nm.'],
     [['Ca', 'Na'], 'Na chỉ có vạch đôi vàng 589 nm, còn Ca có hai dải rộng ở 554 và 622 nm.'],
   ];
 
@@ -427,7 +433,7 @@
     this.myst = { sp, wrong: new Set() }; this.lastMyst = sp; this.pending = sp;
     AL.store.set({ line: null });
     AL.app.refreshPanel(); this.status(); this.updateExplain(); AL.app.accent();
-    AL.app.say('Mẫu chưa biết đã được đưa vào ngọn lửa. Hãy phân tích ánh sáng qua kính phân quang để xác định kim loại.');
+    AL.app.say('Mẫu chưa biết đã được đưa vào ngọn lửa. Hãy phân tích ánh sáng qua kính phân quang để xác định nguyên tố.');
   };
   F.guess = function (id) {
     const M = this.myst; if (!M) return;
@@ -469,9 +475,9 @@
   F.status = function () {
     const f = this.cur(), on = this.scope.on, sel = AL.store.state.line, info = sel && D.line(sel);
     const hint = on ? 'Bấm vào một vạch trên thanh phổ để xem chi tiết' : 'Kéo lăng kính lên tia sáng · hoặc bấm <b>Qua kính phân quang</b> (<kbd>Space</kbd>)';
-    if (this.myst) { AL.app.status('<span class="rk">?</span> Mẫu chưa biết<span class="rs">so sánh vạch phổ để xác định kim loại</span>', hint); return; }
+    if (this.myst) { AL.app.status('<span class="rk">?</span> Mẫu chưa biết<span class="rs">so sánh vạch phổ để xác định nguyên tố</span>', hint); return; }
     if (info && f && info.sp === this.salt && on) { AL.app.status(AL.app.readout(sel, `${f.salt}${info.mol ? ' · ' + info.mol : ''}`), hint); return; }
-    if (!f) { AL.app.status('Lửa đèn khí<span class="rs">chưa có muối · xanh lam nhạt</span>', 'Chọn một muối kim loại ở bước 1'); return; }
+    if (!f) { AL.app.status('Lửa đèn khí<span class="rs">chưa có muối · xanh lam nhạt</span>', 'Chọn một mẫu ở bước 1'); return; }
     const sp = D.species[this.salt];
     const main = f.lines.reduce((a, b) => (b.I > a.I ? b : a));
     const mainTxt = main.mol ? `dải mạnh nhất ~${fmt(main.nm, 0)} nm (${main.mol})` : `vạch mạnh nhất ${fmt(main.nm, 1)} nm`;
@@ -480,13 +486,14 @@
 
   F.explainHTML = function () {
     const T = AL.term, f = this.cur(), on = this.scope.on;
-    if (this.myst) return `<p>Màu ngọn lửa chưa đủ để kết luận vì nhiều kim loại cho màu gần giống nhau. Hãy đưa ${T('kính phân quang', 'spectroscope')} vào chùm sáng, sau đó so sánh vạch chuẩn của từng nguyên tố ở bước 1 với các vạch quan sát được trên thanh phổ.</p>`;
-    if (!f) return `<p>Ngọn lửa đèn khí có màu xanh lam nhạt do phát xạ của các gốc CH và C₂ sinh ra trong quá trình cháy. Hãy chọn một muối kim loại để đưa vào ngọn lửa.</p><p class="muted">Nhiệt của ngọn lửa kích thích electron hóa trị của kim loại; khi electron chuyển về mức thấp hơn, nguyên tố phát ra bức xạ có màu đặc trưng.</p>`;
+    if (this.myst) return `<p>Màu ngọn lửa chưa đủ để kết luận vì nhiều nguyên tố cho màu gần giống nhau. Hãy đưa ${T('kính phân quang', 'spectroscope')} vào chùm sáng, sau đó so sánh vạch chuẩn của từng nguyên tố ở bước 1 với các vạch quan sát được trên thanh phổ.</p>`;
+    if (!f) return `<p>Ngọn lửa đèn khí có màu xanh lam nhạt do phát xạ của các gốc CH và C₂ sinh ra trong quá trình cháy. Hãy chọn một mẫu để đưa vào ngọn lửa.</p><p class="muted">Nhiệt của ngọn lửa kích thích electron hóa trị của nguyên tử; khi electron chuyển về mức thấp hơn, nguyên tố phát ra bức xạ có màu đặc trưng.</p>`;
     const sp = D.species[this.salt];
     const lines = f.lines.filter((l) => !l.mol).map((l) => fmt(l.nm, 1)).join(' / ');
     const bands = f.lines.filter((l) => l.mol).map((l) => `${l.mol} ~${fmt(l.nm, 0)}`).join(', ');
     if (!on) return `<p><b>${sp.name}</b> (${f.salt}) cho lửa màu <b>${f.look}</b>. Mắt chỉ thấy màu tổng hợp. Hãy cho ánh sáng đi qua ${T('kính phân quang', 'spectroscope')} để xem màu này gồm những vạch nào.</p>`;
-    return `<p>Màu ${f.look} thực ra gồm: vạch <b>${lines} nm</b>${bands ? ` và ${T('dải phân tử', 'band')} ${bands} nm` : ''}. Bộ vạch này là ${T('“dấu vân tay ánh sáng”', 'linespec')} riêng của ${sp.name}.</p><p class="muted">${AL.esc(f.tip)}</p><p class="src">Nguồn: NIST ASD (vạch nguyên tử); Gaydon (1974), <i>The Spectroscopy of Flames</i> (dải phân tử)</p>`;
+    const src = this.salt === 'B' ? 'Nguồn: bằng sáng chế US 4,204,895 (vị trí các dải BO₂)' : bands ? 'Nguồn: NIST (vạch nguyên tử); Gaydon (1974), <i>The Spectroscopy of Flames</i> (dải phân tử)' : 'Nguồn: NIST (vạch nguyên tử)';
+    return `<p>Màu ${f.look} thực ra gồm: ${[lines && `vạch <b>${lines} nm</b>`, bands && `${T('dải phân tử', 'band')} ${bands} nm`].filter(Boolean).join(' và ')}. Bộ vạch này là ${T('“dấu vân tay ánh sáng”', 'linespec')} riêng của ${sp.name}.</p><p class="muted">${AL.esc(f.tip)}</p><p class="src">${src}</p>`;
   };
   F.updateExplain = function () { if (this.explainEl) this.explainEl.innerHTML = this.explainHTML(); };
 
@@ -500,8 +507,10 @@
       wrong: M ? M.wrong : null,
     });
     const step1 = M
-      ? ui.step(1, 'Xác định kim loại', ui.linkBtn('Bỏ qua', () => this.skipMystery()), grid, ui.note('Rê chuột (hoặc chạm) lên từng nguyên tố để hiện vạch chuẩn trên thanh phổ và so sánh.'))
-      : ui.step(1, 'Chọn muối kim loại', this.salt ? ui.linkBtn('Lấy ra', () => this.choose(null)) : null, grid);
+      ? ui.step(1, 'Xác định nguyên tố', ui.linkBtn('Bỏ qua', () => this.skipMystery()), grid, ui.note('Rê chuột (hoặc chạm) lên từng nguyên tố để hiện vạch chuẩn trên thanh phổ và so sánh.'))
+      : ui.step(1, 'Chọn mẫu đưa vào lửa', this.salt ? ui.linkBtn('Lấy ra', () => this.choose(null)) : null, grid,
+        ui.note('Phần lớn nguyên tố không nhuộm màu ngọn lửa: lửa đèn khí không đủ nóng để tạo và kích thích nhiều nguyên tử tự do, hoặc vạch mạnh của chúng nằm ngoài vùng nhìn thấy.'),
+        h('button', { type: 'button', class: 'btn-ghost pt-open', onclick: () => AL.PTable.open() }, 'Mở bảng tuần hoàn'));
     return [
       step1,
       ui.step(2, 'Qua kính phân quang', null,
@@ -513,7 +522,7 @@
         ui.check('Nhãn trên hình', this.opt.names, (v) => (this.opt.names = v))),
       exp,
       M ? null : ui.mystery(this.score, () => this.startMystery()),
-      full ? ui.block('Bảng thử màu ngọn lửa', this.table(), ui.note('Vạch nguyên tử theo NIST ASD; với dải phân tử (CaOH, SrOH, BaOH/BaCl, CuCl/CuOH), bảng ghi vị trí cực đại của dải. Dấu * chỉ dải phân tử.')) : null,
+      full ? ui.block('Bảng thử màu ngọn lửa', this.table(), ui.note('Vạch nguyên tử theo NIST; với dải phân tử (CaOH, SrOH, BaOH/BaCl, CuCl/CuOH, BO₂), bảng ghi vị trí cực đại của dải. Dấu * chỉ dải phân tử.')) : null,
     ];
   };
 

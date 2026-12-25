@@ -10,14 +10,14 @@
   const TABS = Object.keys(SIMS);
   const HASH = { atom: 'nguyen-tu', aurora: 'cuc-quang', flame: 'ngon-lua', star: 'pho-sao', gal: 'thien-ha' };
   // Địa chỉ riêng cho từng chế độ, ví dụ #pho-sao/sao-doi; chế độ mặc định của tab chỉ dùng tên tab
-  const SUB = { star: { bin: 'sao-doi', exo: 'ngoai-hanh-tinh' }, gal: { hub: 'hubble', rot: 'duong-cong-quay' }, aurora: { live: 'ngay-luc-nay' } };
+  const SUB = { star: { bin: 'sao-doi', exo: 'ngoai-hanh-tinh' }, gal: { hub: 'hubble', rot: 'duong-cong-quay' }, aurora: { live: 'ngay-luc-nay' }, flame: { ana: 'phan-tich' } };
   const hashOf = (id) => { const s = SUB[id] && SUB[id][SIMS[id].mode]; return HASH[id] + (s ? '/' + s : ''); };
   const parseHash = () => {
     const [a, b] = location.hash.slice(1).split('/'), tab = TABS.find((k) => HASH[k] === a);
     if (!tab) return null;
     return { tab, mode: SUB[tab] ? Object.keys(SUB[tab]).find((k) => SUB[tab][k] === b) || DEF[tab] : null };
   };
-  const DEF = { star: 'one', gal: 'hub', aurora: 'lab' };
+  const DEF = { star: 'one', gal: 'hub', aurora: 'lab', flame: 'look' };
   const $ = (s) => document.querySelector(s);
   const mobile = () => window.matchMedia('(max-width: 860px)').matches;
   const storage = {
@@ -115,7 +115,7 @@
     mystery(score, onStart, txt = {}) {
       return h('section', { class: 'block mystery' },
         h('div', { class: 'mys-h' }, h('b', null, txt.title || 'Unknown sample'), h('span', null, `correct ${Math.min(3, score)}/3`)),
-        h('p', { class: 'note' }, txt.note || 'An unknown salt is in the flame. Identify the metal from its emission spectrum.'),
+        h('p', { class: 'note' }, txt.note || 'An unknown sample is in the flame. Identify the element from its emission spectrum.'),
         h('button', { type: 'button', class: 'btn-ghost', onclick: onStart }, txt.btn || 'Analyse an unknown sample'));
     },
     miniEl(sp) {
@@ -182,6 +182,7 @@
     // Chuyển sang thí nghiệm chính với thông số đặt sẵn (dùng từ USACodex)
     goLab(tab, o = {}) {
       if (tab === 'aurora') AL.SimAurora.setMode('lab', true);
+      if (tab === 'flame') AL.SimFlame.setMode(o.mode || 'look', true);
       switchTab(tab, true);
       store.set({ ...(o.el ? { el: o.el } : {}), line: null });
       if (tab === 'atom' && o.ghost) AL.SimAtom.opt.ghost = true;
@@ -265,7 +266,7 @@
   }
 
   // ================= Quiz =================
-  const QUIZ_NAMES = { atom: 'Atoms emit photons', aurora: 'Aurora by altitude', flame: 'Flame → spectroscope', star: 'Reading starlight', binary: 'Spectroscopic binary', exoplanet: 'Exoplanet hunt', hubble: 'Hubble’s law', rotation: 'Rotation curves and dark matter' };
+  const QUIZ_NAMES = { atom: 'Atoms emit photons', aurora: 'Aurora by altitude', flame: 'Flame → spectroscope', analysis: 'Measuring concentration: AAS and AES', star: 'Reading starlight', binary: 'Spectroscopic binary', exoplanet: 'Exoplanet hunt', hubble: 'Hubble’s law', rotation: 'Rotation curves and dark matter' };
   function renderQuiz() {
     const key = sim && sim.quizKey ? sim.quizKey() : store.state.tab; // các chế độ của thí nghiệm Đọc phổ sao có bộ câu hỏi riêng
     const qs = D.quiz[key], body = $('#quiz-body');
@@ -291,7 +292,7 @@
 
   // ================= USACodex: bảng số liệu & máy tính =================
   function buildCodex() {
-    const rows = Object.values(D.index).filter((l) => l.nm).map((l) => ({ ...l, s: D.sp(l.sp) }));
+    const rows = Object.values(D.index).filter((l) => l.nm && !l.nb).map((l) => ({ ...l, s: D.sp(l.sp) }));
     let sortK = 'sp', dir = 1;
     const cols = [['sp', 'Species'], ['nm', 'λ (nm)'], ['eV', 'ΔE (eV)'], ['tr', 'Transition / origin'], ['reg', 'Region'], ['src', 'Type']];
     const order = Object.keys(D.species).concat(['fuel']);
@@ -307,7 +308,7 @@
           h('td', null, fmt(AL.eV(r.nm), 2)),
           h('td', { html: AL.esc(r.tr || (r.mol ? 'band ' + r.mol : '')) + (r.alt ? ` <span class="muted">· ${r.alt}</span>` : '') }),
           h('td', null, AL.region(r.nm) === 'VIS' ? AL.colorName(r.nm) : AL.region(r.nm)),
-          h('td', null, r.src === '≈' ? 'Molecular band' : 'NIST ASD')))));
+          h('td', null, r.src === '≈' ? 'Molecular band' : 'NIST')))));
     };
     draw();
     const inp = $('#calc-nm'), out = $('#calc-out');
